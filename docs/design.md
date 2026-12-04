@@ -64,7 +64,7 @@ canvas には CSS の変数が届かないので、Carbon の White テーマの
 - **ダイアログ（`ui/Dialog.tsx`）は開いている間だけ描く**（`{open && <Dialog …/>}`）。Carbon のモーダルは閉じても中身を DOM に残すため。
   最初のフォーカスは「やめる」側。閉じてはいけないダイアログ（カナリアの判断待ち）は `onClose` を渡さない（× も Esc も効かない）。
 - **通知（`ui/Notice.tsx`）の中にはボタンやリンクを置かない**（Carbon の InlineNotification が拒む）。操作は通知の下に置く。
-  読み上げのアイコンの説明は日本語（エラー・注意・完了・お通知）。
+  読み上げのアイコンの説明は日本語（エラー・注意・完了・お知らせ）。
 - **シートタブは Carbon の `Tabs` を使わない**（`pages/SheetTabs.tsx`）。閉じるボタンに英語の説明が付き、Delete キーで閉じてしまい、
   中身の無いタブパネルを指すため。見た目だけ Carbon の line タブに合わせる。
 - `Search`（消すボタンの文言が増える）・`PasswordInput`（鍵を見せるボタンが付く）・`CodeSnippet`（英語の「Copied!」）・`Tile`（見出しの意味が失われる）は使わない。

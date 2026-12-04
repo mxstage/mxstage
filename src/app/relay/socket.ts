@@ -67,9 +67,9 @@ const CLOSE_PROTOCOL_MISMATCH = 1008;
 const CLOSE_NORMAL = 1000;
 const CLOSE_HEARTBEAT_TIMEOUT = 4001;
 const CLOSE_HANDSHAKE_TIMEOUT = 4002;
-/** 次につなぎ直したときに Hub へ知らせる様子の数 */
+/** 次につなぎ直したときに Hub へ通知する様子の数 */
 const STALL_NOTES = 5;
-/** 心拍のタイマーがこれ以上遅れたら、止まっていたとして知らせる（Hub は ack を 2 秒待つ） */
+/** 心拍のタイマーがこれ以上遅れたら、止まっていたとして通知する（Hub は ack を 2 秒待つ） */
 const STALL_NOTE_MS = 5_000;
 /** 心拍（Hub は "ping" に "pong" を返す） */
 const PING = "ping";
@@ -89,7 +89,7 @@ const UNSERIALIZABLE_RESULT_MESSAGE = "The work screen tool's result could not b
 // 型
 // ---------------------------------------------------------------------------
 
-/** WebSocket のうち使う部分だけ（試験で偽物を渡せるように） */
+/** WebSocket のうち使う部分だけ（テストで偽物を渡せるように） */
 export interface WebSocketLike {
   readonly readyState: number;
   onopen: ((ev: unknown) => void) | null;
@@ -151,7 +151,7 @@ export interface RelayStatus {
   /** welcome を受けるまでと切断中は null */
   role: TabRole | null;
   primaryTabId: string | null;
-  /** primary のタブにあるシートの数（分からなければ null）。ミラーの窓が「作業は別の窓にあります」と出すのに使う */
+  /** primary のタブにあるシートの数（分からなければ null）。ミラーのウィンドウが「作業は別のウィンドウにあります」と出すのに使う */
   primarySheets?: number | null;
   heartbeatMs: number;
   /** 連続した再接続の回数（welcome で 0 に戻る） */
@@ -169,13 +169,13 @@ export interface RelaySocketOptions {
   tools: string[];
   getRevision(): number;
   getWorkspace(): string | null;
-  /** 作業にあるシートの数（hello と tab.state で知らせる。シートの無い窓はフォーカスしても primary を奪わない） */
+  /** 作業にあるシートの数（hello と tab.state で通知する。シートの無いウィンドウはフォーカスしても primary を奪わない） */
   getSheetCount?(): number;
-  /** 今つないでいる接続先（hello と tab.state で知らせる。AI に渡す客先の Skill を橋渡しが選ぶのに使う）。つないでいなければ null */
+  /** 今つないでいる接続先（hello と tab.state で通知する。AI に渡す客先の Skill をブリッジが選ぶのに使う）。つないでいなければ null */
   getConnection?(): string | null;
-  /** 作業を別の窓へ移すよう頼まれた（workspace.export） */
+  /** 作業を別のウィンドウへ移すよう頼まれた（workspace.export） */
   onWorkspaceExport?(token: string): void;
-  /** 作業が別の窓へ移り終わった（workspace.release） */
+  /** 作業が別のウィンドウへ移り終わった（workspace.release） */
   onWorkspaceRelease?(token: string): void;
   handler: ToolHandler;
   onImport?(file: ImportedFile): void;
@@ -183,7 +183,7 @@ export interface RelaySocketOptions {
   /** Phase 3 のミラー用。受け取ったものを渡すだけ */
   onSheetOps?(msg: SheetOpsMsg): void;
   onStatus?(status: RelayStatus): void;
-  /** 既定は pageTabId()（試験用に差し替えられる） */
+  /** 既定は pageTabId()（テスト用に差し替えられる） */
   tabId?: string;
   /** 既定は globalThis.WebSocket */
   WebSocketImpl?: WebSocketFactory;
@@ -205,7 +205,7 @@ type ExecOutcome =
 interface Execution {
   key: string | null;
   controller: AbortController;
-  /** 結果を待っている呼び出し ID（cancel されたものは外す） */
+  /** 結果を待っている呼び出し ID（cancel されたものは削除する） */
   waiterIds: Set<string>;
   done: boolean;
   outcome: ExecOutcome | null;
@@ -240,7 +240,7 @@ let pageTabIdValue: string | null = null;
  * sessionStorage には保存しない: タブを複製すると sessionStorage も複製されて同じ tabId が 2 つでき、
  * Hub は同じ tabId の新しい hello で古い接続を 4000 で閉じる（src/bridge/hub.ts）ため、2 つのタブが互いを追い出し続ける。
  */
-/** Hub が知らせるシートの数（形が合わなければ null） */
+/** Hub が通知するシートの数（形が合わなければ null） */
 function sheetCountOf(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null;
 }
@@ -373,11 +373,11 @@ export class RelaySocket {
   private readonly onSheetOps: ((msg: SheetOpsMsg) => void) | undefined;
   private readonly getSheetCountFn: (() => number) | undefined;
   private readonly getConnectionFn: (() => string | null) | undefined;
-  /** 直前に知らせた接続先（undefined はまだ知らせていない） */
+  /** 直前に通知した接続先（undefined はまだ通知していない） */
   private sentConnection: string | null | undefined = undefined;
   private readonly onWorkspaceExport: ((token: string) => void) | undefined;
   private readonly onWorkspaceRelease: ((token: string) => void) | undefined;
-  /** 最後に Hub へ知らせたシートの数 */
+  /** 最後に Hub へ通知したシートの数 */
   private sentSheets: number | null = null;
   private readonly onStatus: ((status: RelayStatus) => void) | undefined;
   private readonly WebSocketImpl: WebSocketFactory | undefined;
@@ -400,7 +400,7 @@ export class RelaySocket {
   private pingSentAt: number | null = null;
   /** 心拍のタイマーを仕掛けた時刻（遅れて動いたら、その間 main thread が止まっていた） */
   private heartbeatArmedAt = 0;
-  /** 次につなぎ直したときに Hub へ知らせる様子（止まっていた時間、切れた理由）。最大 STALL_NOTES 件 */
+  /** 次につなぎ直したときに Hub へ通知する様子（止まっていた時間、切れた理由）。最大 STALL_NOTES 件 */
   private readonly notes: string[] = [];
   private reconnectTimer: TimerHandle | undefined;
   private heartbeatTimer: TimerHandle | undefined;
@@ -489,7 +489,7 @@ export class RelaySocket {
     this.connect();
   }
 
-  /** 接続を閉じ、再接続もしない。タイマーとイベントの購読をすべて外す（実行中のハンドラは止めない） */
+  /** 接続を閉じ、再接続もしない。タイマーとイベントの購読をすべて解除する（実行中のハンドラは止めない） */
   stop(): void {
     if (!this.started) return;
     this.started = false;
@@ -508,7 +508,7 @@ export class RelaySocket {
     this.sendJson(ws, msg);
   }
 
-  /** 作業のシートの数が変わったかもしれない。変わっていれば Hub に知らせる */
+  /** 作業のシートの数が変わったかもしれない。変わっていれば Hub に通知する */
   notifyState(): void {
     const ws = this.ws;
     if (!ws || !this.helloSent) return;
@@ -597,7 +597,7 @@ export class RelaySocket {
     this.scheduleReconnect(code);
   }
 
-  /** 次の hello で Hub に知らせる様子を足す（時刻付き。古いものから捨てる） */
+  /** 次の hello で Hub に通知する様子を追加する（時刻付き。古いものから捨てる） */
   private note(text: string): void {
     this.notes.push(`${new Date(this.now()).toISOString().slice(11, 19)} ${text}`);
     if (this.notes.length > STALL_NOTES) this.notes.splice(0, this.notes.length - STALL_NOTES);
@@ -1159,7 +1159,7 @@ function defaultWindow(): RelayEventSource | null {
   return typeof g.addEventListener === "function" && typeof g.removeEventListener === "function" ? (g as RelayEventSource) : null;
 }
 
-/** 実行環境（ブラウザ・Workers・試験）に依存しない形で globalThis を読む。DOM の型には頼らない */
+/** 実行環境（ブラウザ・Workers・テスト）に依存しない形で globalThis を読む。DOM の型には頼らない */
 interface RelayGlobals {
   location?: { protocol: string; host: string };
   document?: RelayDocument;

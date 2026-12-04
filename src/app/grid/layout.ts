@@ -4,7 +4,7 @@
 import type { ColumnSchema } from "@mxstage/eam-connectors";
 import { headerLines } from "../../shared/columnLabel";
 
-/** これより狭いと固定列を外す（固定列だけで埋まってしまうため） */
+/** これより狭いと固定列を削除する（固定列だけで埋まってしまうため） */
 export const NARROW_WIDTH = 520;
 /** これより狭いと固定列は 1 本まで */
 export const MEDIUM_WIDTH = 820;
@@ -38,7 +38,7 @@ export function frozenColumnsFor(keyColumns: readonly string[], pinned: readonly
   return last === undefined ? [] : [last];
 }
 
-/** 列の見出しのメニューから、その列を固定する・固定を外す（今の固定の列に足す・から外す） */
+/** 列の見出しのメニューから、その列を固定する・固定を解除する（今の固定の列に追加する・から除外する） */
 export function togglePinned(frozen: readonly string[], col: string): string[] {
   return frozen.includes(col) ? frozen.filter((c) => c !== col) : [...frozen, col];
 }

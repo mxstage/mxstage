@@ -10,7 +10,7 @@ import type { ToolOutcome } from "../relay";
  * （2026-09-17、MXAPIWO の属性 716 列・5 万字で発生）。40KB ならその半分ほどに収まる。
  */
 export const MAX_RESULT_TEXT_BYTES = 40_000;
-/** 件数を決めるときの上限（revision などを後から足す分を残す） */
+/** 件数を決めるときの上限（revision などを後から追加する分を残す） */
 export const RESULT_BUDGET_BYTES = MAX_RESULT_TEXT_BYTES - 64;
 /** これより長いセル文字列は切り詰める（コードポイントで数える） */
 export const MAX_CELL_CHARS = 1_000;

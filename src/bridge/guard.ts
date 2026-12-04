@@ -46,7 +46,7 @@ export function isLocalHost(host: string | undefined, port: number): boolean {
   return parts.port === String(port);
 }
 
-/** この橋渡しが配っている画面のオリジン（Origin ヘッダと突き合わせる） */
+/** このブリッジが配っている画面のオリジン（Origin ヘッダと照合する） */
 export function localOrigins(port: number): string[] {
   return [`http://127.0.0.1:${port}`, `http://localhost:${port}`, `http://[::1]:${port}`];
 }

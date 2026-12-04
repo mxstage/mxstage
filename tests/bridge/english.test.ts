@@ -64,7 +64,7 @@ describe("LLM が読む文は英語だけ", () => {
     }
   });
 
-  it("更新の知らせ", () => {
+  it("更新の通知", () => {
     const text =
       updatesText(
         updateNotices({
@@ -85,7 +85,7 @@ describe("LLM が読む文は英語だけ", () => {
     }
   });
 
-  it("橋渡しの --help", () => {
+  it("ブリッジの --help", () => {
     expect(japaneseSpots(HELP_TEXT)).toEqual([]);
   });
 });

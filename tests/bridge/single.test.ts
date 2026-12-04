@@ -131,7 +131,7 @@ describe("鍵ファイル", () => {
     expect(new BridgeKeyStore(box.keyFile).load()).toBe(key);
   });
 
-  it("読むだけの窓口はファイルを作らない", () => {
+  it("読むだけのウィンドウ口はファイルを作らない", () => {
     const store = new BridgeKeyStore(box.keyFile);
     expect(store.load()).toBeNull();
     expect(store.current()).toBeNull();
@@ -186,7 +186,7 @@ describe("内部経路（/_mxstage/*）", () => {
     expect(key).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("health は鍵なしで名前・版・取り決めの版だけを返す（鍵や PID は出さない）", async () => {
+  it("health は鍵なしで名前・バージョン・取り決めのバージョンだけを返す（鍵や PID は出さない）", async () => {
     const { bridge, key } = await keyedBridge();
     const res = await rawRequest(bridge, PEER_HEALTH_PATH);
     expect(res.status).toBe(200);
@@ -231,7 +231,7 @@ describe("内部経路（/_mxstage/*）", () => {
     expect(JSON.parse(origin.body)).toMatchObject({ error: "forbidden_origin" });
   });
 
-  it("鍵を持たない橋渡し（keyStore なし）は、どの鍵でも 403", async () => {
+  it("鍵を持たないブリッジ（keyStore なし）は、どの鍵でも 403", async () => {
     const bridge = await startTestBridge();
     const res = await rawRequest(bridge, PEER_INVOKE_PATH, { method: "POST", headers: { [BRIDGE_KEY_HEADER]: "0".repeat(64) }, body: JSON.stringify(readRequest()) });
     expect(res.status).toBe(403);
@@ -271,7 +271,7 @@ describe("内部経路（/_mxstage/*）", () => {
     expect(invoke.readOnly).toBe(false);
   });
 
-  it("形の合わない呼び出し（橋渡しで完結するツール・知らないツール・壊れた JSON）は 400", async () => {
+  it("形の合わない呼び出し（ブリッジで完結するツール・知らないツール・壊れた JSON）は 400", async () => {
     const { bridge, key } = await keyedBridge();
     const headers = { [BRIDGE_KEY_HEADER]: key };
     for (const body of [JSON.stringify(readRequest("open_grid")), JSON.stringify(readRequest("no_such_tool")), "{", JSON.stringify({ tool: "get_status" })]) {
@@ -471,7 +471,7 @@ describe("役割決め（同じプロセスの中）", () => {
     expect(existsSync(box.keyFile)).toBe(false);
   });
 
-  it("終わりかけの橋渡し（接続を切るだけで health に答えない）は別のアプリと見誤らず、空いたら primary になる", async () => {
+  it("終わりかけのブリッジ（接続を切るだけで health に答えない）は別のアプリと見誤らず、空いたら primary になる", async () => {
     // Claude Desktop は拡張を入れたとき・起動したときに、試しに起動したプロセスをすぐ止める。
     // 止まる途中のプロセスは接続を切るだけなので、それを別のアプリとして終えると Claude の接続が失敗する
     const port = await findFreePort();
@@ -523,7 +523,7 @@ describe("役割決め（同じプロセスの中）", () => {
     expect(tab.frames("tool.invoke")).toHaveLength(0);
   });
 
-  it("/_mxstage/health を持たない古い版の橋渡しは見分けて止まる", async () => {
+  it("/_mxstage/health を持たない古いバージョンのブリッジは見分けて止まる", async () => {
     const port = await findFreePort();
     await occupyWith(port, (req, res) => {
       if (req.url === "/ws") {
@@ -536,10 +536,10 @@ describe("役割決め（同じプロセスの中）", () => {
     });
     const started = await coordinator(port).start();
     expect(started.kind).toBe("conflict");
-    if (started.kind === "conflict") expect(started.message).toContain("古い版");
+    if (started.kind === "conflict") expect(started.message).toContain("古いバージョン");
   });
 
-  it("取り決めの版が違う橋渡しには中継しない", async () => {
+  it("取り決めのバージョンが違うブリッジには中継しない", async () => {
     const port = await findFreePort();
     await occupyWith(port, (_req, res) => {
       res.writeHead(200, { "content-type": "application/json" });
@@ -547,7 +547,7 @@ describe("役割決め（同じプロセスの中）", () => {
     });
     const started = await coordinator(port).start();
     expect(started.kind).toBe("conflict");
-    if (started.kind === "conflict") expect(started.message).toContain("版の違う");
+    if (started.kind === "conflict") expect(started.message).toContain("バージョンの違う");
   });
 });
 
@@ -589,11 +589,11 @@ describe("CLI（別プロセス）", () => {
 
     // 作業タブが同じ URL につなぎ直した後の呼び出しが通る
     const again = await FakeTab.connect(address);
-    again.onInvoke = (msg) => again.answer(msg.id, "引き継いだ橋渡しのタブ");
+    again.onInvoke = (msg) => again.answer(msg.id, "引き継いだブリッジのタブ");
     const after = await second.call(3, "tools/call", { name: "get_status", arguments: {} }, 20_000);
     // get_status には更新の知らせが付くことがある（上と同じ理由で外して比べる）
     const afterContent = ((after.result as { content: { type: string; text: string }[] }).content ?? []).filter((c) => !c.text.startsWith("[MX Stage updates]"));
-    expect(afterContent).toMatchObject([{ type: "text", text: "引き継いだ橋渡しのタブ" }]);
+    expect(afterContent).toMatchObject([{ type: "text", text: "引き継いだブリッジのタブ" }]);
 
     // 鍵の値はどちらのログにも出さない
     const key = box.keyStore().current() as string;
@@ -611,7 +611,7 @@ describe("CLI（別プロセス）", () => {
     const tab = await FakeTab.connect(addressOf(port));
     // ack だけして結果を返さない（作業画面が処理している最中）
     tab.onInvoke = (msg) => tab.ack(msg.id);
-    const writeArgs = { sheet: "WO", edits: [{ rowKey: "1", col: "DESCRIPTION", value: "x" }], baseRevision: 0, reason: "試験" };
+    const writeArgs = { sheet: "WO", edits: [{ rowKey: "1", col: "DESCRIPTION", value: "x" }], baseRevision: 0, reason: "テスト" };
     const write = second.call(2, "tools/call", { name: "patch_cells", arguments: writeArgs }, 40_000);
     const read = second.call(3, "tools/call", { name: "query_rows", arguments: { sheet: "WO" } }, 40_000);
     await waitFor(() => tab.frames("tool.invoke").length === 2, 10_000);
@@ -660,13 +660,13 @@ describe("CLI（別プロセス）", () => {
     expect(existsSync(box.keyFile)).toBe(false);
   }, 30_000);
 
-  it("--no-mcp の 2 つ目は、既に動いている橋渡しを使うと知らせて終了コード 0", async () => {
+  it("--no-mcp の 2 つ目は、既に動いているブリッジを使うと通知して終了コード 0", async () => {
     const port = await findFreePort();
     const first = new CliProcess(["--port", String(port), "--no-mcp"], box);
     await first.waitForStderr("listening on");
     const second = new CliProcess(["--port", String(port), "--no-mcp"], box);
     expect(await second.exited).toBe(0);
-    expect(second.stderr).toContain("既に MX Stage の橋渡し");
+    expect(second.stderr).toContain("既に MX Stage のブリッジ");
     // 先に動いている橋渡しはそのまま
     expect((await probeBridgeHealth(port)).kind).toBe("bridge");
   }, 30_000);

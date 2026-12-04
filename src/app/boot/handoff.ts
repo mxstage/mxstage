@@ -1,5 +1,5 @@
-// 作業を別の窓からこの窓へ移す（作業画面の「この窓に移す」）。橋渡しの /_mxstage/handoff を使う（src/bridge/handoff.ts）。
-// 作業のある窓が作業を送り、この窓で作り直したら done を送る。送り元の窓は作業を空にする。
+// 作業を別のウィンドウからこのウィンドウへ移す（作業画面の「このウィンドウに移動」）。橋渡しの /_mxstage/handoff を使う（src/bridge/handoff.ts）。
+// 作業のあるウィンドウが作業を送り、このウィンドウで作り直したら done を送る。送り元のウィンドウは作業を空にする。
 
 import { Workspace, type WorkspaceJSON } from "../store";
 import { HANDOFF_ENDPOINTS } from "./runtime";
@@ -22,7 +22,7 @@ function failureOf(error: unknown): HandoffFailure {
   }
 }
 
-/** 作業のある窓から作業を受け取り、この窓用に作り直す（まだ送り元は空にしない） */
+/** 作業のあるウィンドウから作業を受け取り、このウィンドウ用に作り直す（まだ送り元は空にしない） */
 export async function fetchWorkFromOtherWindow(tabId: string, opts: { fetch?: typeof fetch; now?: () => number } = {}): Promise<FetchWorkResult> {
   const fetchImpl = opts.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   let json: Record<string, unknown> | null;
@@ -97,7 +97,7 @@ export async function unparkWork(storage: SessionStorageLike | null, opts: { fet
   }
 }
 
-/** この窓で作り直し終えた。送り元の窓に作業を空にさせる */
+/** このウィンドウで作り直し終えた。送り元のウィンドウに作業を空にさせる */
 export async function confirmWorkMoved(token: string, tabId: string, opts: { fetch?: typeof fetch } = {}): Promise<boolean> {
   const fetchImpl = opts.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   try {

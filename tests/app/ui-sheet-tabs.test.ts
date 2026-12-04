@@ -72,7 +72,7 @@ describe("シートタブ（SheetTabs）", () => {
 });
 
 describe("シートを閉じる（closeSheet）", () => {
-  it("変更の無いシートは確かめずに閉じる", () => {
+  it("変更の無いシートは確認せずに閉じる", () => {
     const workspace = new Workspace("作業");
     assets(workspace);
     const confirm = vi.fn(() => true);
@@ -81,7 +81,7 @@ describe("シートを閉じる（closeSheet）", () => {
     expect(confirm).not.toHaveBeenCalled();
   });
 
-  it("未反映の変更があれば件数を示して確かめ、断られたら閉じない", () => {
+  it("未反映の変更があれば件数を示して確認し、断られたら閉じない", () => {
     const workspace = new Workspace("作業");
     assets(workspace);
     workspace.applyEdits("資産", [{ rowKey: makeParentKey(["BEDFORD", "A5001"]), col: "DESCRIPTION", value: "ファン" }], { author: "user" });

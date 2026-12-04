@@ -87,7 +87,7 @@ describe("上部バーの文言", () => {
     expect(relayBadge(relay({ state: "reconnecting", role: null, nextRetryMs: 4_200 })).text).toBe("中継: 再接続中（5 秒後）");
     expect(relayBadge(relay({ state: "reconnecting", role: null, nextRetryMs: 8_000 }), 1_200).text).toBe("中継: 再接続中（2 秒後）");
     const mismatch = relayBadge(relay({ state: "protocol_mismatch", role: null }));
-    expect(mismatch.text).toBe("中継: 版違い");
+    expect(mismatch.text).toBe("中継: バージョン違い");
     expect(mismatch.showReload).toBe(true);
     expect(relayBadge(null).tone).toBe("muted");
   });
@@ -109,7 +109,7 @@ describe("上部バーの文言", () => {
   it("再接続の案内は、開き直しを勧めない（作業データと API キーはタブのメモリにしか無い）", () => {
     const hint = reopenHint();
     // 中継は自動で再接続し続けるので、橋渡しが動き出せばこのタブのままつながる
-    expect(hint.title).toContain("自動でつなぎ直します");
+    expect(hint.title).toContain("自動で再接続します");
     expect(hint.title).toContain("閉じたり再読み込みしたりしないでください");
     // 「開き直せ」と「データは残る」を同時に言わない（開き直すと消える）
     expect(hint.title).not.toContain("開き直");
@@ -178,7 +178,7 @@ describe("設定フォームの検査", () => {
 describe("接続の失敗の文言", () => {
   const proxyError = (status: number, error: string) => toMaximoError(status, { ok: false, error, message: "だめでした。" });
 
-  it("橋渡しの 403（許可ホスト外）は、橋渡しの --allow-host を案内する", () => {
+  it("ブリッジの 403（許可ホスト外）は、ブリッジの --allow-host を案内する", () => {
     expect(proxyErrorCode(proxyError(403, "host_not_allowed").message)).toBe("host_not_allowed");
     const message = connectErrorMessage(proxyError(403, "host_not_allowed"), "proxy");
     expect(message).toContain("許可されていません");
@@ -200,23 +200,23 @@ describe("接続の失敗の文言", () => {
     expect(connectErrorMessage(new MaximoNetworkError("x", false), "proxy")).toContain("接続できませんでした");
   });
 
-  it("橋渡しが受け付けないときとロック", () => {
-    expect(connectErrorMessage(proxyError(401, "unauthorized"), "proxy")).toContain("橋渡しを起動し直して");
+  it("ブリッジが受け付けないときとロック", () => {
+    expect(connectErrorMessage(proxyError(401, "unauthorized"), "proxy")).toContain("ブリッジを起動し直して");
     expect(connectErrorMessage(proxyError(423, "vault_locked"), "proxy")).toContain("ロック");
   });
 
-  it("橋渡しの /mx が断ったときは、コードごとの案内を出す（403 でも「API キーが無効」とは言わない）", () => {
+  it("ブリッジの /mx が断ったときは、コードごとの案内を出す（403 でも「API キーが無効」とは言わない）", () => {
     const local = (status: number, code: string) => connectErrorMessage(proxyError(status, code), "proxy");
 
     const pathNotAllowed = local(403, "path_not_allowed");
     expect(pathNotAllowed).not.toContain("API キーが無効");
     expect(pathNotAllowed).toContain("/maximo/api/");
     expect(pathNotAllowed).toContain("API キーの誤りではありません");
-    expect(pathNotAllowed).toContain("橋渡し");
+    expect(pathNotAllowed).toContain("ブリッジ");
     expect(pathNotAllowed).toContain("導入をやり直して");
 
     expect(local(400, "missing_apikey")).toContain("API キーを入れ直して");
-    expect(local(400, "missing_apikey")).toContain("橋渡し");
+    expect(local(400, "missing_apikey")).toContain("ブリッジ");
 
     const inQuery = local(400, "apikey_in_query");
     expect(inQuery).toContain("クエリ");
@@ -232,7 +232,7 @@ describe("接続の失敗の文言", () => {
 
     const timeout = local(504, "upstream_timeout");
     expect(timeout).toContain("時間内に返りませんでした");
-    expect(timeout).toContain("橋渡し");
+    expect(timeout).toContain("ブリッジ");
     expect(timeout).toContain("VPN");
   });
 
@@ -275,7 +275,7 @@ describe("保存する設定", () => {
   });
 });
 
-describe("Skill の一覧（橋渡しの /_mxstage/skills）", () => {
+describe("Skill の一覧（ブリッジの /_mxstage/skills）", () => {
   it("アプリ既定と利用者の Skill を出どころ付きで読み、形の合わない項目は捨てる", () => {
     const list = parseSkillList({
       userSkillsDir: "/home/u/.config/mxstage/skills",
@@ -374,7 +374,7 @@ describe("グリッドの選択範囲", () => {
     expect(clamped.current?.rangeStack).toEqual([]);
   });
 
-  it("選んでいた 1 マスをもう一度押したら選択を外す（範囲の選択や、Shift・Ctrl・ダブルクリックは除く）", () => {
+  it("選んでいた 1 マスをもう一度押したら選択を削除する（範囲の選択や、Shift・Ctrl・ダブルクリックは除く）", () => {
     const one = sel({ current: { cell: [2, 4], range: { x: 2, y: 4, width: 1, height: 1 }, rangeStack: [] } });
     const before = singleSelectedCell(one);
     expect(before).toEqual([2, 4]);
@@ -393,7 +393,7 @@ describe("グリッドの選択範囲", () => {
     expect(singleSelectedCell(sel({ current: { cell: [2, 4], range: { x: 2, y: 4, width: 1, height: 1 }, rangeStack: [{ x: 0, y: 0, width: 1, height: 1 }] } }))).toBeNull();
   });
 
-  it("選択中のセルが消えたら選択を外す", () => {
+  it("選択中のセルが消えたら選択を削除する", () => {
     const selection = sel({ current: { cell: [0, 7], range: { x: 0, y: 7, width: 1, height: 1 }, rangeStack: [] } });
     expect(clampSelection(selection, 5, 3).current).toBeUndefined();
     // 列が減った場合も同じ
@@ -439,7 +439,7 @@ describe("反映パネル", () => {
     expect(commitButtonState(panelOf({ awaitingCanary: { rowKey: "a", status: "verified" } }), { connected: true }).reason).toContain("最初の 1 件");
   });
 
-  it("削除と null への変更は確認が要る", () => {
+  it("削除と null への変更は確認が必要な", () => {
     const p = panelOf({ needsDeleteConfirm: true, needsNullConfirm: true, counts: { parents: 1, changedCells: 1, addedRows: 0, deletedRows: 12 } });
     expect(canConfirmCommit(p, { deletes: false, nulls: false })).toBe(false);
     expect(canConfirmCommit(p, { deletes: true, nulls: false })).toBe(false);

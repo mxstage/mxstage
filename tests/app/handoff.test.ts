@@ -1,4 +1,4 @@
-// 作業を別の窓へ移す（画面側）: シートの数を Hub に知らせること、移すよう頼まれたら送ること、受け取った作業を作り直すこと。
+// 作業を別のウィンドウへ移す（画面側）: シートの数を Hub に知らせること、移すよう頼まれたら送ること、受け取った作業を作り直すこと。
 import { describe, expect, it, vi } from "vitest";
 import { PARKED_TOKEN_KEY, confirmWorkMoved, fetchWorkFromOtherWindow, parkWork, unparkWork } from "../../src/app/boot/handoff";
 import { HANDOFF_ENDPOINTS } from "../../src/app/boot/runtime";
@@ -72,7 +72,7 @@ function socket(opts: { sheets: () => number; onExport?: (t: string) => void; on
   return { relay, ws };
 }
 
-describe("シートの数を Hub に知らせる", () => {
+describe("シートの数を Hub に通知する", () => {
   it("hello に載せ、変わったときだけ tab.state を送る", () => {
     let sheets = 0;
     const { relay, ws } = socket({ sheets: () => sheets });
@@ -86,7 +86,7 @@ describe("シートの数を Hub に知らせる", () => {
     relay.stop();
   });
 
-  it("primary の窓のシートの数を状態に載せる", () => {
+  it("primary のウィンドウのシートの数を状態に載せる", () => {
     const { relay, ws } = socket({ sheets: () => 0 });
     ws.receive({ type: "welcome", role: "mirror", primaryTabId: "tab-2", heartbeatMs: 20_000, primarySheets: 3 });
     expect(relay.getStatus()).toMatchObject({ role: "mirror", primarySheets: 3 });
@@ -95,7 +95,7 @@ describe("シートの数を Hub に知らせる", () => {
     relay.stop();
   });
 
-  it("移すよう頼まれたら・移り終わったら知らせる（形の合わない token は無視する）", () => {
+  it("移すよう頼まれたら・移り終わったら通知する（形の合わない token は無視する）", () => {
     const onExport = vi.fn();
     const onRelease = vi.fn();
     const { relay, ws } = socket({ sheets: () => 1, onExport, onRelease });

@@ -31,7 +31,7 @@ export interface FolderInfo {
   rootSync?: SyncKind | null;
 }
 
-/** AI が作った Skill の案（人が設定で確かめて保存するまで使わない） */
+/** AI が作った Skill の案（人が設定で確認して保存するまで使わない） */
 export interface SkillDraftNote {
   name: string;
   description: string;
@@ -76,7 +76,7 @@ export interface DictionaryListing {
   dictionaries: DictionarySummary[];
   /** 変わったかを見分ける印（共有フォルダに届かなければ null） */
   version: string | null;
-  /** AI の Skill の案（古い橋渡しは返さない） */
+  /** AI の Skill の案（古いブリッジは返さない） */
   skillDrafts?: SkillDraftNote[];
 }
 

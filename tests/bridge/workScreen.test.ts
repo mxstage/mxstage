@@ -255,7 +255,7 @@ describe("作業画面を開く命令（デスクトップの mxstage.lnk と同
   const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
   const find = (present: string[]) => findAppBrowser((p) => present.includes(p), WIN_ENV, win32.join);
 
-  it("Windows: Chrome があれば Chrome のアプリ窓、無ければ Edge のアプリ窓、どちらも無ければ既定のブラウザ", () => {
+  it("Windows: Chrome があれば Chrome のアプリウィンドウ、無ければ Edge のアプリウィンドウ、どちらも無ければ既定のブラウザ", () => {
     expect(find([CHROME, EDGE])).toEqual({ kind: "chrome", exe: CHROME });
     expect(find([CHROME_USER, EDGE])).toEqual({ kind: "chrome", exe: CHROME_USER });
     expect(find([EDGE])).toEqual({ kind: "edge", exe: EDGE });
@@ -291,7 +291,7 @@ describe("作業画面を開く命令（デスクトップの mxstage.lnk と同
     }
   });
 
-  it("アプリ窓は --app=<URL> で起動し、窓を隠さない。0 で終われば開けた。0 以外・起動できない・例外なら開けなかった。終わらなければ開けたとみなす", async () => {
+  it("アプリウィンドウは --app=<URL> で起動し、ウィンドウを隠さない。0 で終われば開けた。0 以外・起動できない・例外なら開けなかった。終わらなければ開けたとみなす", async () => {
     const app = fakeSpawn({});
     expect(await launchWorkScreen(APP_URL, { spawn: app.spawn, platform: "win32", browser: { kind: "edge", exe: EDGE }, waitMs: 5 })).toBe(true);
     expect(app.calls).toEqual([{ file: EDGE, args: [`--app=${APP_URL}`], windowsHide: false }]);
@@ -308,7 +308,7 @@ describe("作業画面を開く命令（デスクトップの mxstage.lnk と同
 });
 
 describe("Claude Desktop の拡張機能の設定", () => {
-  it("既定は開く。切れば --open-work-screen false が橋渡しに渡る", () => {
+  it("既定は開く。切れば --open-work-screen false がブリッジに渡る", () => {
     const manifest = JSON.parse(readFileSync(join(REPO_ROOT, "mcpb", "manifest.template.json"), "utf8")) as {
       server: { mcp_config: { args: string[] } };
       user_config: Record<string, { type: string; default: unknown }>;

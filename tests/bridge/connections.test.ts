@@ -23,7 +23,7 @@ afterEach(async () => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-/** OS の保護を使わない（ファイルの鍵）。試験の PC の DPAPI・キーチェーンには触らない */
+/** OS の保護を使わない（ファイルの鍵）。テストの PC の DPAPI・キーチェーンには触らない */
 function fileStore(dir = tempDir(), now = () => 1_000): ConnectionStore {
   return new ConnectionStore({ dir, now, box: new SecretBox({ dir, platform: "linux" }) });
 }
@@ -212,7 +212,7 @@ describe("入口（/_mxstage/connections と /mx）", () => {
     expect(curl.status).toBe(403);
   });
 
-  it("/mx は保存した接続先の ID で、橋渡しが API キーを付けて送る", async () => {
+  it("/mx は保存した接続先の ID で、ブリッジが API キーを付けて送る", async () => {
     const store = fileStore();
     const saved = await store.save({ name: "dev", baseUrl: "https://maximo.example.com", environment: null, apiKey: KEY });
     if (!saved.ok) throw new Error("保存できませんでした");

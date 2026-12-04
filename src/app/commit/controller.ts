@@ -35,7 +35,7 @@ export { attemptPlan, batchSizeOf, describePlanError, type PlanAttempt } from "@
 export const PANEL_REFRESH_MS = 200;
 /** 書き込みログの保持件数（古いものから捨てる） */
 export const MAX_WRITE_LOG_ENTRIES = 10_000;
-/** 「行をすべて削除した親」を blockers に並べる上限（残りは件数だけ知らせる） */
+/** 「行をすべて削除した親」を blockers に並べる上限（残りは件数だけ通知する） */
 export const MAX_UNWRITABLE_BLOCKERS = 5;
 /** 1 件の blocker に並べる列名の上限 */
 export const MAX_BLOCKER_COLUMNS = 10;
@@ -92,7 +92,7 @@ interface Evaluation {
   needsIrreversibleConfirm: boolean;
 }
 
-/** ステータスの決まりを当てるための、構造の属性（親の列）。作業画面に保存した定義が無ければシートの列 */
+/** ステータスのルールを当てるための、構造の属性（親の列）。作業画面に保存した定義が無ければシートの列 */
 function statusGuardOf(meta: SheetMeta, structureColumns: readonly { name: string }[] | null): { kind: ReturnType<typeof statusObjectKind>; hasStatus: boolean; hasHistoryFlag: boolean } {
   const names = new Set((structureColumns ?? meta.columns).map((c) => c.name.toUpperCase()).filter((n) => !n.includes(".")));
   return { kind: statusObjectKind(names), hasStatus: names.has("STATUS"), hasHistoryFlag: names.has("HISTORYFLAG") };
@@ -142,9 +142,9 @@ interface Entry {
   cancelled: boolean;
   /** 中止した時点の results の件数。これ以降に skipped になった行の文言を中止に書き換える */
   cancelledAt: number;
-  /** 本番への反映の直前に、橋渡しでライセンスを確かめている間（二重の実行と編集を止める） */
+  /** 本番への反映の直前に、ブリッジでライセンスを確認している間（二重の実行と編集を止める） */
   starting: boolean;
-  /** 最後に実行した反映の写し（差分レポート用。次の反映で置き換える） */
+  /** 最後に実行した反映のコピー（差分レポート用。次の反映で置き換える） */
   lastRun: LastRun | null;
 }
 

@@ -1,4 +1,4 @@
-// 並べた窓の間の境目。つかんで動かすと窓の大きさが変わる（列の境目は左右、段の境目は上下）。
+// 並べたウィンドウの間の境目。つかんで動かすとウィンドウの大きさが変わる（列の境目は左右、段の境目は上下）。
 // ダブルクリックで半分ずつに戻す。キーボードでは矢印キーで動かせる。
 
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
@@ -6,7 +6,7 @@ import { pagesMessages } from "./messages";
 import { EVEN_SPLIT, clampSplit, splitAxes, type PaneSplit } from "./panes";
 
 export interface PaneSplittersProps {
-  /** 窓の枚数（1 枚なら境目は出さない） */
+  /** ウィンドウの枚数（1 枚なら境目は出さない） */
   count: number;
   split: PaneSplit;
   onChange: (split: PaneSplit) => void;
@@ -17,7 +17,7 @@ const KEY_STEP = 0.05;
 
 export function PaneSplitters({ count, split, onChange }: PaneSplittersProps) {
   const axes = splitAxes(count);
-  // つかんでいる間の、窓の枠（.panes）の位置と大きさ
+  // つかんでいる間の、ウィンドウの枠（.panes）の位置と大きさ
   const dragRef = useRef<{ axis: "col" | "row"; rect: DOMRect } | null>(null);
 
   const start = (axis: "col" | "row") => (e: PointerEvent<HTMLDivElement>) => {

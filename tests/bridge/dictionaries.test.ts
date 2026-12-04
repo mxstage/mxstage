@@ -30,7 +30,7 @@ function store(stateDir = tempDir()): DictionaryStore {
 const entry = (find: string, to: string, mode: "text" | "regex" = "text", note = "") => ({ find, to, mode, note });
 
 describe("辞書の保存と読み込み", () => {
-  it("作って、足して、直して、消す。項目に ID が付き、履歴に残る", async () => {
+  it("作って、追加して、直して、消す。項目に ID が付き、履歴に残る", async () => {
     const s = store();
     const meta = await s.create(SCOPE, { name: "設備の呼び名", kind: "alias" });
     expect(meta.name).toBe("設備の呼び名");
@@ -106,7 +106,7 @@ describe("辞書の保存と読み込み", () => {
     expect(r2).toMatchObject({ reverted: 0, skipped: 1 });
   });
 
-  it("共有フォルダを付けると、この PC の辞書を写し、客先の名前と接続先（API キーなし）を書く", async () => {
+  it("共有フォルダを付けると、この PC の辞書をコピーし、客先の名前と接続先（API キーなし）を書く", async () => {
     const stateDir = tempDir();
     const s = store(stateDir);
     const meta = await s.create(SCOPE, { name: "呼び名", kind: "alias" });

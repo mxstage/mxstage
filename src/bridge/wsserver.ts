@@ -6,7 +6,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 
-/** http サーバの upgrade で渡るソケット（net.Socket だが型は Duplex なので必要な分だけ足す） */
+/** http サーバの upgrade で渡るソケット（net.Socket だが型は Duplex なので必要な分だけ追加する） */
 export type UpgradeSocket = Duplex & {
   setNoDelay?(noDelay?: boolean): unknown;
   setTimeout?(ms: number): unknown;
@@ -34,7 +34,7 @@ const EMPTY = Buffer.alloc(0);
 /** close フレームを書いたあと、相手の FIN を待つ上限 */
 const DESTROY_GRACE_MS = 1_000;
 
-/** Hub が使う最小限の WebSocket（試験では偽物を渡せるようにする） */
+/** Hub が使う最小限の WebSocket（テストでは偽物を渡せるようにする） */
 export interface BridgeSocket {
   readonly connId: string;
   readonly readyState: number;

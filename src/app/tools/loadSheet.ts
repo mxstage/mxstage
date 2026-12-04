@@ -73,7 +73,7 @@ export interface SheetLoadPlan {
   os: string;
   meta: SheetMeta;
   keys: KeyResolution;
-  /** Maximo から読む列（シートの列すべて。キー列は loadRecords が足す） */
+  /** Maximo から読む列（シートの列すべて。キー列は loadRecords が追加する） */
   select: string[];
   /** 列名を大文字にそろえた条件（子は CHILD.ATTR） */
   where: TypedFilter[];
@@ -81,7 +81,7 @@ export interface SheetLoadPlan {
   /** 読み込む子オブジェクト → 子の ID 属性 */
   childIdAttrs: Record<string, string | null>;
   knownAttrs: Set<string>;
-  /** 指定されていないが足した列（キー列、子の ID 列、子の条件の列） */
+  /** 指定されていないが追加した列（キー列、子の ID 列、子の条件の列） */
   addedColumns: string[];
 }
 

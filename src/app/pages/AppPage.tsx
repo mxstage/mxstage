@@ -96,7 +96,7 @@ export interface AppPageProps {
   /** 接続中の Maximo の環境（テスト／本番）を上部バーに出す */
   license?: LicenseClient;
   onEndWork: () => void;
-  /** 別の窓にある作業をこの窓へ移す（作業が空で、別の窓が primary のときに出す） */
+  /** 別のウィンドウにある作業をこのウィンドウへ移す（作業が空で、別のウィンドウが primary のときに出す） */
   onMoveWorkHere?: () => Promise<void>;
   confirm?: (message: string) => boolean;
   reload?: () => void;
@@ -155,7 +155,7 @@ export function AppPage({ runtime, vault, toasts, catalog, license, onEndWork, o
   // 「読み替えを足す」を開いている行
   const [aliasAt, setAliasAt] = useState<{ left: string; rowKey: string; x: number; y: number } | null>(null);
 
-  // 開いているシートタブ（選択中のシートが消えたら先頭へ）。窓に並べる表の組はこのシートから決める
+  // 開いているシートタブ（選択中のシートが消えたら先頭へ）。ウィンドウに並べる表の組はこのシートから決める
   const sheetNames = Array.from(workspace.sheets.keys());
   const [selected, setSelected] = useState<string | null>(null);
   const current = selected !== null && workspace.hasSheet(selected) ? selected : (sheetNames[0] ?? null);
@@ -222,7 +222,7 @@ export function AppPage({ runtime, vault, toasts, catalog, license, onEndWork, o
     }
     setLayouts((all) => ({ ...all, [groupKey]: change.layout }));
   };
-  // 窓の大きさ（境目をつかんで動かした割合）。並べ方と同じく組ごとに覚える
+  // ウィンドウの大きさ（境目をつかんで動かした割合）。並べ方と同じく組ごとに覚える
   const [splits, setSplits] = useState<Record<string, PaneSplit>>({});
   const split = splits[groupKey] ?? EVEN_SPLIT;
   // ペインをつかんで落とす先（落とせる所を示す）
@@ -290,7 +290,7 @@ export function AppPage({ runtime, vault, toasts, catalog, license, onEndWork, o
 
   // 再接続が続いたら、作業画面を開き直す案内を出す（WebSocket では鍵切れも回線断も同じ見え方になる）
   const suggestReopen = shouldSuggestReopen(relayStatus);
-  // 作業が別の窓にある（この窓はミラーで、primary の窓にシートがある）
+  // 作業が別のウィンドウにある（このウィンドウはミラーで、primary のウィンドウにシートがある）
   const elsewhere = relayStatus.role === "mirror" ? (relayStatus.primarySheets ?? 0) : 0;
   const reopen = suggestReopen ? reopenHint() : null;
 
@@ -665,7 +665,7 @@ export function AppPage({ runtime, vault, toasts, catalog, license, onEndWork, o
   );
 }
 
-/** 「読み替えを足す」の正しい名前の候補（相手の名前。名前を別のシートから引くときはそのシートの名前） */
+/** 「読み替えを追加する」の正しい名前の候補（相手の名前。名前を別のシートから引くときはそのシートの名前） */
 function candidateNames(workspace: Runtime["workspace"], args: import("../match/views").MatchArgs): string[] {
   const out = new Set<string>();
   const take = (sheetName: string, col: string) => {
@@ -687,7 +687,7 @@ function candidateNames(workspace: Runtime["workspace"], args: import("../match/
   return Array.from(out).sort((a, b) => a.localeCompare(b, "ja"));
 }
 
-/** 作業が別の窓にあるときの案内と「この窓に移す」 */
+/** 作業が別のウィンドウにあるときの案内と「このウィンドウに移動」 */
 function MoveWorkHere({ sheets, onMove }: { sheets: number; onMove: () => Promise<void> }) {
   const t = uiMessages().handoff;
   const [moving, setMoving] = useState(false);

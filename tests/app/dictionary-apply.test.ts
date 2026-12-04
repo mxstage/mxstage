@@ -4,7 +4,7 @@ import { applyAliases, compileAliases, entryProblem, parseEntryMode } from "../.
 
 const e = (id: string, find: string, to: string, mode: "text" | "regex" = "text") => ({ id, find, to, mode });
 
-describe("呼び名の当てはめ", () => {
+describe("呼び名の適用", () => {
   it("正しい名前がすでに書かれている所は読み替えない（ごみクレ → ごみクレーン）", () => {
     const { rules } = compileAliases([e("a", "ごみクレ", "ごみクレーン"), e("b", "B号", "B号機")]);
     expect(applyAliases(rules, "ごみクレ A号機 異音").text).toBe("ごみクレーン A号機 異音");
@@ -27,7 +27,7 @@ describe("呼び名の当てはめ", () => {
     expect(applyAliases(rules, "＃３ スートブロワ").applied).toEqual(["re"]);
   });
 
-  it("使えない項目は当てはめずに返す", () => {
+  it("使えない項目は適用せずに返す", () => {
     const { rules, problems } = compileAliases([e("ok", "a", "b"), e("bad", "(ポンプ", "x", "regex"), e("slow", "(a+)+", "x", "regex"), e("empty", "x*", "y", "regex"), e("blank", " ", "x")]);
     expect(rules.map((r) => r.id)).toEqual(["ok"]);
     expect(problems.map((p) => [p.id, p.problem.code])).toEqual([

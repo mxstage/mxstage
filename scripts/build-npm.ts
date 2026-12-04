@@ -21,7 +21,7 @@ export const NPM_NAME = "@mxstage/mxstage";
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string };
 const manifest = JSON.parse(readFileSync(join(STAGE, "manifest.json"), "utf8")) as { version: string; description: string; keywords: string[] };
 if (manifest.version !== pkg.version) {
-  process.stderr.write(`dist/mcpb/stage の版（${manifest.version}）が package.json（${pkg.version}）と違います。先に npm run build:mcpb を実行してください。\n`);
+  process.stderr.write(`dist/mcpb/stage のバージョン（${manifest.version}）が package.json（${pkg.version}）と違います。先に npm run build:mcpb を実行してください。\n`);
   process.exit(1);
 }
 

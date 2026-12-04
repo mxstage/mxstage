@@ -1,4 +1,4 @@
-// 表の窓の上に出す「表示する表」の帯。組の表（親・子・参照先のマスタ）と足した表を並べ、押すと窓に出す・隠す。
+// 表のウィンドウの上に出す「表示する表」の帯。組の表（親・子・参照先のマスタ）と足した表を並べ、押すとウィンドウに出す・隠す。
 // 「表を足す」で、組に無い表（取り込んだ Excel のシートなど）も同じ画面に出せる。
 
 import { MenuButton, MenuItem, SelectableTag, Tooltip } from "@carbon/react";
@@ -7,7 +7,7 @@ import type { ArrangedPane, PaneSpec } from "./panes";
 
 export interface PaneBarProps {
   panes: readonly ArrangedPane[];
-  /** 足せる表（組にも窓にも無いもの） */
+  /** 追加できる表（組にもウィンドウにも無いもの） */
   addable: readonly PaneSpec[];
   onToggle: (key: string) => void;
   onAdd: (key: string) => void;

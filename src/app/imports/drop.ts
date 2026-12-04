@@ -11,7 +11,7 @@ export interface ImportDropOptions {
   win: Window;
   store: ImportStore;
   notify: (text: string, tone?: "info" | "error") => void;
-  /** 試験用 */
+  /** テスト用 */
   newId?: () => string;
   digest?: (bytes: Uint8Array<ArrayBuffer>) => Promise<ArrayBuffer>;
   maxBytes?: number;

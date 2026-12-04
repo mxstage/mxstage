@@ -204,7 +204,7 @@ export function parseLooseNumber(text: string): number | null {
   return Number.isFinite(n) ? Math.round(n * 1e6) / 1e6 : null;
 }
 
-/** 帳票の有無の書き方（○・×・有・無・あり・なし・はい・いいえ・Y・N）。別のシートから写す値だけに使う */
+/** 帳票の有無の書き方（○・×・有・無・あり・なし・はい・いいえ・Y・N）。別のシートからコピーする値だけに使う */
 export function parseLooseBoolean(text: string): boolean | null {
   const t = text.normalize("NFKC").trim().toLowerCase();
   if (["○", "◯", "〇", "有", "あり", "はい", "y", "yes"].includes(t)) return true;

@@ -66,7 +66,7 @@ interface Counters {
   disposed: number;
 }
 
-/** useSyncExternalStore の決まりどおり、同じ状態なら同じオブジェクトを返す（本物の KeyVault も this.view を返す） */
+/** useSyncExternalStore のルールどおり、同じ状態なら同じオブジェクトを返す（本物の KeyVault も this.view を返す） */
 const DISCONNECTED: VaultView = { kind: "disconnected" };
 
 function makeServices(counters: Counters, relay: RelayStatus = RELAY_OPEN): AppServices {
@@ -74,7 +74,7 @@ function makeServices(counters: Counters, relay: RelayStatus = RELAY_OPEN): AppS
     getView: (): VaultView => DISCONNECTED,
     subscribe: () => () => undefined,
     connect: async () => {
-      throw new Error("この試験では接続しません");
+      throw new Error("このテストでは接続しません");
     },
     disconnect: () => undefined,
     noteActivity: () => undefined,
@@ -144,7 +144,7 @@ function connectionTitle(): string {
   return container.querySelector(".conn-dot")?.getAttribute("title") ?? "";
 }
 
-/** 文言の中に「ログイン」が現れないこと（ログインの概念を画面から外したため） */
+/** 文言の中に「ログイン」が現れないこと（ログインの概念を画面から削除したため） */
 function expectNoLoginWording(): void {
   expect(container.textContent ?? "").not.toContain("ログイン");
   expect(container.querySelector('a[href^="/auth/"]')).toBeNull();
@@ -192,11 +192,11 @@ describe("画面のルート", () => {
     expect(c.disposed).toBe(0);
   });
 
-  it("中継が戻らないときは、橋渡しの起動を確かめる案内を出す（ログインは前提にしない）", async () => {
+  it("中継が戻らないときは、ブリッジの起動を確認する案内を出す（ログインは前提にしない）", async () => {
     const c = counters();
     const stuck: RelayStatus = { ...RELAY_OPEN, state: "reconnecting", role: null, attempt: REOPEN_HINT_AFTER, nextRetryMs: 4_000 };
     await render("/app", makeServices(c, stuck));
-    expect(container.textContent).toContain("橋渡しの起動を確かめてください");
+    expect(container.textContent).toContain("ブリッジの起動を確認してください");
     // 「再ログイン」の導線は出さない
     expectNoLoginWording();
     expect(container.querySelector('a[href^="/w/"]')).toBeNull();
@@ -207,7 +207,7 @@ describe("画面のルート", () => {
     const blip: RelayStatus = { ...RELAY_OPEN, state: "reconnecting", role: null, attempt: REOPEN_HINT_AFTER - 1, nextRetryMs: 4_000 };
     await render("/app", makeServices(c, blip));
     expect(connectionTitle()).toContain("中継: 再接続中");
-    expect(container.textContent).not.toContain("橋渡しの起動を確かめてください");
+    expect(container.textContent).not.toContain("ブリッジの起動を確認してください");
   });
 
   it("/ と未知のパスは作業画面に置き換える", async () => {

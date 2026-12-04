@@ -35,7 +35,7 @@ function skillBody(name: string): string {
 }
 
 describe("作業画面は MX Stage の道具で扱う（ブラウザの道具を使わない）", () => {
-  it("決まりの文は、読む・書く・見せるを道具で行い、断られること、道具を呼べば開くことを言う", () => {
+  it("ルールの文は、読む・書く・見せるを道具で行い、断られること、道具を呼べば開くことを言う", () => {
     forbidsBrowserTools(WORK_SCREEN_TOOLS_ONLY, "WORK_SCREEN_TOOLS_ONLY");
     expect(WORK_SCREEN_TOOLS_ONLY).toMatch(/Read, change and show the work screen only with the MX Stage tools/);
     expect(WORK_SCREEN_TOOLS_ONLY).toMatch(/open, click or read/);
@@ -45,7 +45,7 @@ describe("作業画面は MX Stage の道具で扱う（ブラウザの道具を
     expect(MXSTAGE_TOOLS_MISSING).toMatch(/do not turn to a browser/);
   });
 
-  it("サーバの案内（initialize の instructions）に両方の決まりがある", () => {
+  it("サーバの案内（initialize の instructions）に両方のルールがある", () => {
     expect(SERVER_INSTRUCTIONS).toContain(WORK_SCREEN_TOOLS_ONLY);
     expect(SERVER_INSTRUCTIONS).toContain(MXSTAGE_TOOLS_MISSING);
   });
@@ -66,7 +66,7 @@ describe("作業画面は MX Stage の道具で扱う（ブラウザの道具を
     expect(noTab).toContain(`open ${APP_URL}/app`);
   });
 
-  it("目次の Skill（どのクライアントにも最初の結果で届く）の決まりにある", () => {
+  it("目次の Skill（どのクライアントにも最初の結果で届く）のルールにある", () => {
     const body = skillBody("mxstage-workbench");
     const rules = body.slice(body.indexOf("## Rules"), body.indexOf("## Updating MX Stage"));
     forbidsBrowserTools(rules, "mxstage-workbench の Rules");
@@ -85,7 +85,7 @@ describe("作業画面は MX Stage の道具で扱う（ブラウザの道具を
     expect(skillBody("mxstage-core-load")).toMatch(/browser or screen control tools/);
   });
 
-  it("プラグインの Skill（mxstage）は、道具があるときの決まりと、道具が見えないときにブラウザに回らないことを言う", () => {
+  it("プラグインの Skill（mxstage）は、道具があるときのルールと、道具が見えないときにブラウザに回らないことを言う", () => {
     const text = readFileSync(join(ROOT, "plugin", "skills", "mxstage", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
     forbidsBrowserTools(text, "plugin/skills/mxstage");
     expect(text).toMatch(/call an MX Stage tool and MX Stage opens it/);

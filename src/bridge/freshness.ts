@@ -13,7 +13,7 @@ import { homedir } from "node:os";
 import { join, relative } from "node:path";
 import { isReservedSkillName, NAME_PATTERN, SKILL_FILE, normalizeText } from "../shared/skillFile.ts";
 
-/** 橋渡しが起動したときに読み込むコード（リポジトリの根からの位置）。ここが変わったら、起動し直すまで古い */
+/** ブリッジが起動したときに読み込むコード（リポジトリの根からの位置）。ここが変わったら、起動し直すまで古い */
 export const BRIDGE_CODE_PATHS: readonly string[] = ["src/bridge", "src/shared", "src/demo", "package.json"];
 
 /**
@@ -176,9 +176,9 @@ function copyTargets(record: SetupRecord): { record: string; label: string; dir:
 export interface SkillCopyProblem {
   label: string;
   dir: string;
-  /** 写しの中身が元と違う */
+  /** コピーの中身が元と違う */
   changed: string[];
-  /** 元にはあるが、写しが無い（新しく足した・保存した Skill など） */
+  /** 元にはあるが、コピーが無い（新しく追加した・保存した Skill など） */
   missing: string[];
 }
 
@@ -276,13 +276,13 @@ export interface UpdateNotice {
 }
 
 export interface UpdateState {
-  /** この会話の MCP を話している橋渡し（このプロセス）のコードが、起動したあとに変わったか */
+  /** この会話の MCP を話しているブリッジ（このプロセス）のコードが、起動したあとに変わったか */
   selfStale: boolean;
-  /** このプロセスがポートを持つ橋渡し（primary）か */
+  /** このプロセスがポートを持つブリッジ（primary）か */
   isPrimary: boolean;
   /** primary のコードが起動したあとに変わったか（client のときに primary へ聞いた値。分からなければ null） */
   primaryStale: boolean | null;
-  /** ビルドし直しが要る元の場所（要らなければ空） */
+  /** ビルドし直しが必要な元の場所（要らなければ空） */
   staleBuild: string[];
   skillCopies: SkillCopyProblem[];
 }
@@ -329,7 +329,7 @@ export function updateNotices(state: UpdateState): UpdateNotice[] {
   return notices;
 }
 
-/** 結果に添える文。知らせが無ければ null */
+/** 結果に添える文。通知が無ければ null */
 export function updatesText(notices: readonly UpdateNotice[]): string | null {
   if (notices.length === 0) return null;
   return [
@@ -338,7 +338,7 @@ export function updatesText(notices: readonly UpdateNotice[]): string | null {
   ].join("\n");
 }
 
-/** 橋渡しの中で知らせを集める */
+/** ブリッジの中で通知を集める */
 export interface UpdateCheckerOptions {
   repoRoot: string;
   /** ~/.config/mxstage（setup.json がある場所） */

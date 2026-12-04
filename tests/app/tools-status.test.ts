@@ -84,10 +84,10 @@ describe("get_status: 結果の大きさ", () => {
     expect(st.sheetsOmittedNote).toBeUndefined();
   });
 
-  it("シートが多いときは件数を区切り、残りの件数を知らせる", async () => {
+  it("シートが多いときは件数を区切り、残りの件数を通知する", async () => {
     const h = harness();
     const total = 800;
-    for (let i = 0; i < total; i++) addSheet(h.workspace, `とても長い名前のシート_${String(i).padStart(4, "0")}_試験用`, 3);
+    for (let i = 0; i < total; i++) addSheet(h.workspace, `とても長い名前のシート_${String(i).padStart(4, "0")}_テスト用`, 3);
     const st = await h.call("get_status");
 
     expect(byteLength(st)).toBeLessThanOrEqual(MAX_RESULT_TEXT_BYTES);

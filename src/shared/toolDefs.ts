@@ -133,7 +133,7 @@ const ruleValue = z.union([
 const sheetName = z.string().min(1).max(64);
 const cursor = z.string().optional().describe("nextCursor from the previous result");
 
-/** 実行場所: tab = 作業タブで実行（中継）、worker = 橋渡しだけで完結（名前は以前の Cloudflare Worker の構成の名残） */
+/** 実行場所: tab = 作業タブで実行（中継）、worker = ブリッジだけで完結（名前は以前の Cloudflare Worker の構成の名残） */
 export type ToolRunAt = "tab" | "worker";
 
 export interface ToolDef<S extends z.ZodObject = z.ZodObject> {

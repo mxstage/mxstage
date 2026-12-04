@@ -43,7 +43,7 @@ export interface DictionaryServiceOptions {
   workspace: Workspace;
   connection: ConnectionProvider;
   client?: DictionaryClient;
-  /** 試験で差し替える */
+  /** テストで差し替える */
   setInterval?: (fn: () => void, ms: number) => unknown;
   clearInterval?: (handle: unknown) => void;
   isVisible?: () => boolean;
@@ -102,7 +102,7 @@ export class DictionaryService {
     void this.refresh();
   }
 
-  /** 別の窓から移してきた作業・再読み込みで戻した作業にある辞書のシートを、開いている辞書として扱う（履歴は読み直す） */
+  /** 別のウィンドウから移してきた作業・再読み込みで戻した作業にある辞書のシートを、開いている辞書として扱う（履歴は読み直す） */
   private adopt(): void {
     for (const [sheet, s] of this.workspace.sheets) {
       const src = s.meta.source;
@@ -217,7 +217,7 @@ export class DictionaryService {
       const latest = res.value.history[0];
       const by = latest && latest.byId !== listing.member.id ? latest.by : null;
       if (by === null) {
-        // 自分の保存（別の窓から）。黙って新しくする
+        // 自分の保存（別のウィンドウから）。黙って新しくする
         if (!this.hasChanges(od.sheet)) this.load(od.sheet, scope, res.value);
         continue;
       }
@@ -327,12 +327,12 @@ export class DictionaryService {
     return { ok: true, reverted: res.value.reverted, skipped: res.value.skipped };
   }
 
-  /** シートを閉じたら、開いている辞書から外す */
+  /** シートを閉じたら、開いている辞書から削除する */
   forget(sheet: string): void {
     if (this.open.delete(sheet)) this.emit();
   }
 
-  /** 接続先に共有フォルダを付ける・外す */
+  /** 接続先に共有フォルダを付ける・削除する */
   async setFolder(scope: string, path: string | null, project?: ProjectInfo): Promise<BridgeResult<DictionaryListing>> {
     const res = await this.client.setFolder(scope, path, project);
     if (res.ok && scope === this.currentScope()) this.set({ status: "ready", listing: res.value, error: null });

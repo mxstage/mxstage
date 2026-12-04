@@ -135,7 +135,7 @@ export const WORK_ORDER: readonly string[] = [
 /** 既定の Skill の層の並び（目次・基本動作・標準オブジェクト） */
 export const BUILTIN_CATEGORIES: readonly SkillCategory[] = ["index", "core", "object"];
 
-/** 既定の Skill だけの決まり: 名前は mxstage-、層は index・core・object、目次は基本手順の 1 つだけ */
+/** 既定の Skill だけのルール: 名前は mxstage-、層は index・core・object、目次は基本手順の 1 つだけ */
 export function builtinProblems(skill: SkillSource): string[] {
   const problems: string[] = [];
   if (!isReservedSkillName(skill.name)) problems.push(`built-in Skill names start with mxstage- (${skill.name})`);
@@ -228,7 +228,7 @@ function main(): number {
   return 0;
 }
 
-/** node で直接実行されたときだけ true（試験から import したときは main を動かさない） */
+/** node で直接実行されたときだけ true（テストから import したときは main を動かさない） */
 function isDirectRun(): boolean {
   const entry = process.argv[1];
   if (entry === undefined) return false;

@@ -193,7 +193,7 @@ export function scanCommits(cwd, commits, terms) {
   return hits;
 }
 
-/** 作業中のファイル（まだコミットしていないものも含む。.gitignore で外したものは除く）を調べる */
+/** 作業中のファイル（まだコミットしていないものも含む。.gitignore で削除したものは除く）を調べる */
 export function scanWorktree(cwd, terms) {
   const hits = [];
   const root = git(cwd, ["rev-parse", "--show-toplevel"]).trim();
@@ -228,7 +228,7 @@ export function parseArgs(argv) {
       if (argv[i + 1] !== undefined && !argv[i + 1].startsWith("--")) i++;
     } else if (a === "--terms") {
       opts.terms = argv[++i] ?? null;
-      if (!opts.terms) return { error: "--terms にはパスが要ります。" };
+      if (!opts.terms) return { error: "--terms にはパスが必要です。" };
     } else return { error: `知らない引数です: ${a}` };
   }
   return opts;
@@ -250,7 +250,7 @@ export function run(argv, { cwd = process.cwd(), env = process.env, stdin = "" }
     return {
       code: 2,
       lines: [
-        `[NG] 客先の語の一覧がありません（${termsPath}）。一覧が無いまま送ると確かめようがないので、送りません。`,
+        `[NG] 客先の語の一覧がありません（${termsPath}）。一覧が無いまま送ると確認しようがないので、送りません。`,
         "     一覧の書き方は docs/publish.md にあります。",
       ],
     };

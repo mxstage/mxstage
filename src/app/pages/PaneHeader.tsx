@@ -24,9 +24,9 @@ export interface PaneHeaderProps {
   maximize?: { pressed: boolean; onToggle: () => void };
   /** 見出しを押したとき（そのペインのシートを選ぶ） */
   onSelect: () => void;
-  /** つかんで別のペインへ落とすと入れ替える（ペインが 1 つだけのときは省く） */
+  /** つかんで別のペインへダウンロードすると入れ替える（ペインが 1 つだけのときは省く） */
   dragKey?: string;
-  /** 窓を隠す（上の帯から戻せる） */
+  /** ウィンドウを隠す（上の帯から戻せる） */
   onHide?: () => void;
   /** 縦持ち・横持ちの切り替え（横持ちにできる子の表だけ） */
   orientation?: { horizontal: boolean; onToggle: () => void };

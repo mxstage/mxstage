@@ -33,7 +33,7 @@ export interface MatchView {
   args: MatchArgs;
   rows: ReadonlyMap<string, MatchRowView>;
   counts: { matched: number; ambiguous: number; unmatched: number; unmatchedRight: number };
-  /** 突き合わせた時刻 */
+  /** 照合した時刻 */
   at: number;
 }
 
@@ -104,7 +104,7 @@ export class MatchViewStore {
     if (this.views.delete(left)) this.emit();
   }
 
-  /** 突き合わせて覚える（失敗すれば投げる。ツールのエラーと同じ） */
+  /** 照合して覚える（失敗すれば投げる。ツールのエラーと同じ） */
   record(args: MatchArgs): MatchView {
     const view = this.compute(args);
     this.views.set(args.left, view);
@@ -112,7 +112,7 @@ export class MatchViewStore {
     return view;
   }
 
-  /** 同じ条件で突き合わせ直す。突き合わせられなくなった（シートが無いなど）ら忘れる */
+  /** 同じ条件で照合し直す。照合できなくなった（シートが無いなど）ら忘れる */
   rerun(left: string): MatchView | null {
     const v = this.views.get(left);
     if (!v) return null;
@@ -125,7 +125,7 @@ export class MatchViewStore {
     }
   }
 
-  /** 引数に辞書を足して突き合わせ直す（「読み替えを足す」で、まだ辞書を使っていなかったとき） */
+  /** 引数に辞書を追加して照合し直す（「読み替えを追加する」で、まだ辞書を使っていなかったとき） */
   rerunWithDictionary(left: string, dictionary: string): MatchView | null {
     const v = this.views.get(left);
     if (!v) return null;
@@ -248,7 +248,7 @@ export class MatchViewStore {
   }
 }
 
-/** その突き合わせが、このシートの値を使うか（左・右・名前を引くシート・辞書） */
+/** その照合が、このシートの値を使うか（左・右・名前を引くシート・辞書） */
 function dependsOn(args: MatchArgs, sheet: string, ws: Workspace): boolean {
   if (sheet === args.left || sheet === args.right) return true;
   if (args.extra.contains?.via?.sheet === sheet) return true;

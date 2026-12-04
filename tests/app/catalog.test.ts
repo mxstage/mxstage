@@ -10,7 +10,7 @@ import { MaximoClient, type FetchLike } from "@mxstage/eam-connectors";
 import type { ConnectionProvider, MaximoConnection } from "../../src/app/runtime/contracts";
 import { createFakeMaximo, sampleSeed, withDefinitions } from "../fakes/fake-maximo";
 
-/** 構造の多い Maximo（打ち切りと続きの試験用）。sampleSeed に単純な構造を足す */
+/** 構造の多い Maximo（打ち切りと続きのテスト用）。sampleSeed に単純な構造を追加する */
 function manySeed(extra = 8) {
   const seed = sampleSeed();
   for (let i = 1; i <= extra; i++) {
@@ -117,7 +117,7 @@ describe("ObjectStructureCatalog", () => {
     expect(s.catalog.snapshot(s.fake.baseUrl)).toBe(snap);
   });
 
-  it("消すと保存先からも消え、変更を購読者に知らせる", async () => {
+  it("消すと保存先からも消え、変更を購読者に通知する", async () => {
     const s = setup();
     await s.catalog.ensure(s.client, s.fake.baseUrl, "MXAPIWO");
     await s.catalog.ensure(s.client, s.fake.baseUrl, "MXASSET");
@@ -188,7 +188,7 @@ function customSeed() {
 }
 
 describe("Maximo からの機械的な読み込み（syncAll）", () => {
-  it("apimeta に載らない構造も Maximo の定義（MXAPIINTOBJECT）から足して読み込み、API で使えない適用先の構造は読みに行かない", async () => {
+  it("apimeta に載らない構造も Maximo の定義（MXAPIINTOBJECT）から追加して読み込み、API で使えない適用先の構造は読みに行かない", async () => {
     const s = setup(createMemoryCatalogStorage(), 1_000, undefined, customSeed());
     const result = await s.catalog.syncAll(s.client, s.fake.baseUrl);
     // MXAPIWO・MXASSET・EXT_WOPERMIT・MXAPIINTOBJECT

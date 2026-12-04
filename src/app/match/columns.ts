@@ -68,11 +68,11 @@ function aliasLines(ws: Workspace, args: MatchArgs, ids: readonly string[]): str
 }
 
 export interface MatchColumnActions {
-  /** 見つからない行の「読み替えを足す」 */
+  /** 見つからない行の「読み替えを追加する」 */
   onAddAlias(row: RowState, bounds: { x: number; y: number; width: number; height: number }): void;
 }
 
-/** 左のシートの「突き合わせ先」の列 */
+/** 左のシートの「照合先」の列 */
 export function matchColumn(ws: Workspace, view: MatchView, actions: MatchColumnActions): ExtraColumn {
   const t = dictionaryMessages().column;
   const conditions = conditionLines(ws, view.args);

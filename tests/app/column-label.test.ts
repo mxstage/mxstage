@@ -118,7 +118,7 @@ describe("固定する列（行を見分けるキー列）", () => {
     expect(orderForFreeze(cols, []).columns.map((c) => c.name)).toEqual(["SITEID", "WONUM"]);
   });
 
-  it("見出しのメニューから固定する・外す", () => {
+  it("見出しのメニューから固定する・削除する", () => {
     expect(togglePinned(["WONUM"], "DESCRIPTION")).toEqual(["WONUM", "DESCRIPTION"]);
     expect(togglePinned(["WONUM", "DESCRIPTION"], "WONUM")).toEqual(["DESCRIPTION"]);
   });

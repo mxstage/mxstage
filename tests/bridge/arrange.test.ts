@@ -1,5 +1,5 @@
-// 作業画面と AI アシスタントの窓を左右に並べる（src/bridge/arrangeWindows.ts と /_mxstage/arrange）。
-// 本物の窓は動かさない（PowerShell の代わりに出力を返す）。
+// 作業画面と AI アシスタントのウィンドウを左右に並べる（src/bridge/arrangeWindows.ts と /_mxstage/arrange）。
+// 本物のウィンドウは動かさない（PowerShell の代わりに出力を返す）。
 
 import { afterEach, describe, expect, it } from "vitest";
 import { arrangeWindows, parseArrangeOutput } from "../../src/bridge/arrangeWindows.ts";
@@ -10,7 +10,7 @@ afterEach(async () => {
   await stopAll();
 });
 
-describe("窓を並べる", () => {
+describe("ウィンドウを並べる", () => {
   it("PowerShell の出力を読む（アプリの種類だけを返し、題名は返さない）", () => {
     expect(parseArrangeOutput('noise\r\n{"ok":true,"process":"codex"}\r\n')).toEqual({ ok: true, assistant: "Codex" });
     expect(parseArrangeOutput('{"ok":true,"process":"windowsterminal"}')).toEqual({ ok: true, assistant: "Terminal" });

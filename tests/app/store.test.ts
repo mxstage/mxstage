@@ -437,7 +437,7 @@ describe("applyRule", () => {
     expect(val(ws, WO, C21, NOTE)).toBe("c");
   });
 
-  it("copyFrom: 同じ行の列から写す", () => {
+  it("copyFrom: 同じ行の列からコピーする", () => {
     const ws = setup();
     const r = ws.applyRule(WO, [{ attr: MULTIID, op: "notnull" }], { [NOTE]: { copyFrom: "WONUM" } }, { author: "llm" });
     expect(r).toMatchObject({ matched: 3, applied: 3 });
@@ -595,7 +595,7 @@ describe("addRows / deleteRows と差分", () => {
     expect(r.applied).toBe(1);
   });
 
-  it("子行を追加すると new~n の行キーで親の後ろに並び、親の列を写す", () => {
+  it("子行を追加すると new~n の行キーで親の後ろに並び、親の列をコピーする", () => {
     const ws = setup();
     const r = ws.addRows(WO, [{ [NOTE]: "new" }], { author: "llm", parentRowKey: C11, reason: "子を追加" });
     const key = makeChildRowKey(P1, CH, "new~1");
@@ -623,7 +623,7 @@ describe("addRows / deleteRows と差分", () => {
     expectStoreError(() => ws.addRows(WO, [{ [NOTE]: "x" }], { author: "llm", parentRowKey: C11, childName: "NOPE" }), "invalid_args");
   });
 
-  it("addChildRows: 複数の親の子行を 1 つのバッチで足し、1 回の取り消しで消える。誤りは通し番号の #N", () => {
+  it("addChildRows: 複数の親の子行を 1 つのバッチで追加し、1 回の取り消しで消える。誤りは通し番号の #N", () => {
     const ws = setup();
     const r = ws.addChildRows(
       WO,
@@ -632,7 +632,7 @@ describe("addRows / deleteRows と差分", () => {
         { parentRowKey: "nope", rows: [{ [NOTE]: "x" }] },
         { parentRowKey: P3, rows: [{ [NOTE]: "b1", DESCRIPTION: "other" }, { [NOTE]: "b2" }] },
       ],
-      { author: "llm", reason: "故障報告の行を足す", baseRevision: ws.revision },
+      { author: "llm", reason: "故障報告の行を追加する", baseRevision: ws.revision },
     );
     expect(r.applied).toBe(3);
     expect(r.conflicts).toEqual([
@@ -1016,7 +1016,7 @@ describe("入力の検査", () => {
 });
 
 describe("undoBatch: 親の列の組と編集中のセル", () => {
-  it("後から追加した子行が親の列の変更後の値を写していれば、その親の組は取り消さず、他の組は取り消す", () => {
+  it("後から追加した子行が親の列の変更後の値をコピーしていれば、その親の組は取り消さず、他の組は取り消す", () => {
     const ws = setup();
     const b1 = ws.applyEdits(
       WO,
@@ -1110,7 +1110,7 @@ describe("addRows の compare-and-set と親の削除", () => {
     expect(ws.addRows(WO, [{ SITEID: "BEDFORD", WONUM: "WO9" }], { author: "llm", baseRevision: ws.revision }).applied).toBe(1);
   });
 
-  it("親だけの行に削除の印が付いた親には、後から足した子行を指定しても子を追加しない", () => {
+  it("親だけの行に削除の印が付いた親には、後から追加した子行を指定しても子を追加しない", () => {
     const ws = setup();
     expect(ws.addRows(WO, [{ [NOTE]: "n" }], { author: "llm", parentRowKey: P3 }).applied).toBe(1);
     const child = makeChildRowKey(P3, CH, "new~1");

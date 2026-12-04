@@ -39,7 +39,7 @@ import type { UpgradeSocket } from "./wsserver.ts";
 export const DEFAULT_PORT = 8788;
 
 export interface BridgeServerOptions {
-  /** 既定 8788。使用中なら EADDRINUSE で失敗する（ずらさない）。0 なら OS に選ばせる（試験用） */
+  /** 既定 8788。使用中なら EADDRINUSE で失敗する（ずらさない）。0 なら OS に選ばせる（テスト用） */
   port?: number;
   /** dist/app の絶対パス */
   root: string;
@@ -47,7 +47,7 @@ export interface BridgeServerOptions {
   allowedHosts?: string[];
   /** 自己署名証明書の Maximo に届かせる */
   insecure?: boolean;
-  /** 上流への要求（試験で差し替える） */
+  /** 上流への要求（テストで差し替える） */
   requestImpl?: UpstreamRequest;
   hub?: LocalHub;
   tickets?: ImportTickets;
@@ -58,7 +58,7 @@ export interface BridgeServerOptions {
   keyStore?: BridgeKeyStore | null;
   /** /_mxstage/health に載せる版 */
   version?: string;
-  /** Maximo への要求の時間の上限（ミリ秒。試験で縮める） */
+  /** Maximo への要求の時間の上限（ミリ秒。テストで縮める） */
   upstreamTimeoutMs?: number;
   /** 利用者の Skill のフォルダ（~/.config/mxstage/skills）。null・省略なら既定の Skill だけ */
   userSkillsDir?: string | null;
@@ -74,7 +74,7 @@ export interface BridgeServerOptions {
   demo?: DemoManager | null;
   /** 客先の辞書と共有フォルダ（src/bridge/dictionaries.ts）。省くと /_mxstage/dictionaries は 503 */
   dictionaries?: DictionaryStore | null;
-  /** 窓を並べる（試験で差し替える。省くと src/bridge/arrangeWindows.ts） */
+  /** ウィンドウを並べる（試験で差し替える。省くと src/bridge/arrangeWindows.ts） */
   arrange?: { platform?: NodeJS.Platform; run?: (token: string) => Promise<ArrangeResult> };
   /** 接続先の Skill・この PC だけの Skill・AI の案（src/bridge/sharedSkills.ts）。省くと一覧だけ（既定とこの PC だけの Skill） */
   skillShelf?: SkillShelf | null;
@@ -82,13 +82,13 @@ export interface BridgeServerOptions {
 
 /** 作業画面の設定が読む Skill の一覧（本文は含めない） */
 export const SKILLS_LIST_PATH = SKILLS_PATH;
-/** 作業画面と AI アシスタントの窓を左右に並べる（GET: できるか、POST { token }: 並べる） */
+/** 作業画面と AI アシスタントのウィンドウを左右に並べる（GET: できるか、POST { token }: 並べる） */
 export const ARRANGE_PATH = "/_mxstage/arrange";
 /** ライセンスキーの一覧（GET）と保存（POST） */
 export const LICENSE_PATH = "/_mxstage/license";
-/** ライセンスキーを外す（POST） */
+/** ライセンスキーを削除する（POST） */
 export const LICENSE_REMOVE_PATH = "/_mxstage/license/remove";
-/** 本番の接続先に反映してよいかを確かめる（POST） */
+/** 本番の接続先に反映してよいかを確認する（POST） */
 export const LICENSE_AUTHORIZE_PATH = "/_mxstage/license/authorize";
 const LICENSE_PATHS: readonly string[] = [LICENSE_PATH, LICENSE_REMOVE_PATH, LICENSE_AUTHORIZE_PATH];
 /** 保存した接続先の一覧（GET）と保存（POST） */
@@ -100,7 +100,7 @@ export const CONNECTIONS_USE_PATH = "/_mxstage/connections/use";
 const CONNECTIONS_PATHS: readonly string[] = [CONNECTIONS_PATH, CONNECTIONS_REMOVE_PATH, CONNECTIONS_USE_PATH];
 /** 更新の状態（GET）と自動の更新の切り替え（POST { autoUpdate }） */
 export const UPDATES_PATH = "/_mxstage/updates";
-/** 今すぐ確かめる（POST） */
+/** 今すぐ確認する（POST） */
 export const UPDATES_CHECK_PATH = "/_mxstage/updates/check";
 /** 入れる（POST。git は入れ替え、.mcpb はダウンロード） */
 export const UPDATES_INSTALL_PATH = "/_mxstage/updates/install";
@@ -118,7 +118,7 @@ export interface BridgeServer {
   readonly hub: LocalHub;
   readonly tickets: ImportTickets;
   readonly server: Server;
-  /** 鍵を用意できたか（false なら他の橋渡しからの中継は受けられない） */
+  /** 鍵を用意できたか（false なら他のブリッジからの中継は受けられない） */
   readonly keyReady: boolean;
   close(): Promise<void>;
 }
@@ -199,7 +199,7 @@ async function handleLicenseRequest(req: IncomingMessage, res: ServerResponse, p
     return;
   }
   if (license === null) {
-    sendJson(res, 503, { ok: false, error: "license_unavailable", message: "この橋渡しではライセンスを扱えません。" });
+    sendJson(res, 503, { ok: false, error: "license_unavailable", message: "このブリッジではライセンスを扱えません。" });
     return;
   }
   if (method === "GET") {
@@ -232,7 +232,7 @@ async function handleLicenseRequest(req: IncomingMessage, res: ServerResponse, p
   else sendJson(res, 403, { ok: false, error: "license_required", problem: result.problem, host: result.host, licensedHosts: result.licensedHosts });
 }
 
-/** 落とし済みのデモ（予約の ID・オリジン。常にテスト環境） */
+/** ダウンロード済みのデモ（予約の ID・オリジン。常にテスト環境） */
 function demoConnections(demo: DemoManager | null): ConnectionEntry[] {
   if (demo === null) return [];
   return demo.readyLanguages().map((lang) => ({
@@ -246,7 +246,7 @@ function demoConnections(demo: DemoManager | null): ConnectionEntry[] {
   }));
 }
 
-/** 一覧（保存した接続先と、落とし済みのデモ。最後に使ったのが消したデモなら null にする） */
+/** 一覧（保存した接続先と、ダウンロード済みのデモ。最後に使ったのが消したデモなら null にする） */
 function connectionListing(store: ConnectionStore, demo: DemoManager | null): ReturnType<ConnectionStore["list"]> & { demo: ConnectionEntry[] } {
   const list = store.list();
   const demoList = demoConnections(demo);
@@ -256,7 +256,7 @@ function connectionListing(store: ConnectionStore, demo: DemoManager | null): Re
 
 /**
  * 保存した接続先の入口（作業画面の「設定」→「接続」と、開いたときの自動接続が使う）。API キーは返さない。
- *   GET  /_mxstage/connections         一覧と、最後に使った接続先（落とし済みのデモは別の配列 demo）
+ *   GET  /_mxstage/connections         一覧と、最後に使った接続先（ダウンロード済みのデモは別の配列 demo）
  *   POST /_mxstage/connections         { id?, name, baseUrl, environment, apiKey? } を保存する
  *   POST /_mxstage/connections/remove  { id } を消す
  *   POST /_mxstage/connections/use     { id } を最後に使った接続先にする（デモの ID も受ける）
@@ -361,7 +361,7 @@ function isSameOriginBrowserRequest(req: IncomingMessage, port: number): boolean
 
 export async function startBridgeServer(opts: BridgeServerOptions): Promise<BridgeServer> {
   const hub = opts.hub ?? new LocalHub();
-  // 作業を別の窓へ移す（「この窓に移す」。作業のデータはメモリを通るだけ）
+  // 作業を別のウィンドウへ移す（「このウィンドウに移動」。作業のデータはメモリを通るだけ）
   const handoffs = new Handoffs();
   const tickets = opts.tickets ?? new ImportTickets();
   const allowedHosts = (opts.allowedHosts ?? []).map((h) => h.trim().toLowerCase()).filter(Boolean);

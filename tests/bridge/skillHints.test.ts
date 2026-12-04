@@ -49,7 +49,7 @@ describe("呼び出しごとの Skill", () => {
     ]);
   });
 
-  it("基本動作の Skill はツールで決まり、名前はすべて同梱の Skill にある", () => {
+  it("基本動作の Skill はツールでルール、名前はすべて同梱の Skill にある", () => {
     expect(skillsForCall("apply_rule", {})).toEqual(["mxstage-core-change"]);
     expect(skillsForCall("describe_import", {})).toEqual(["mxstage-core-import"]);
     expect(skillsForCall("request_commit", {})).toEqual(["mxstage-core-commit"]);
@@ -59,7 +59,7 @@ describe("呼び出しごとの Skill", () => {
     }
   });
 
-  it("同じ会話で読んだ・知らせた Skill は繰り返さない", () => {
+  it("同じ会話で読んだ・通知した Skill は繰り返さない", () => {
     const hinted = new Set<string>(["mxstage-core-load"]);
     expect(nextSkillHints("scope_options", { os: "MXAPIWODETAIL" }, hinted)).toEqual(["mxstage-obj-workorder"]);
     expect(nextSkillHints("load_sheet", { os: "MXAPIWODETAIL", select: ["WONUM"] }, hinted)).toEqual([]);
@@ -112,12 +112,12 @@ describe("最初の結果に添える目次", () => {
 });
 
 describe("案内の添え方（withGuide）", () => {
-  it("文字の内容の後ろに足し、structuredContent があれば mxstageNotes にも足す（structuredContent だけを LLM に渡すクライアントのため）", () => {
+  it("文字の内容の後ろに追加し、structuredContent があれば mxstageNotes にも追加する（structuredContent だけを LLM に渡すクライアントのため）", () => {
     const base = { content: [{ type: "text" as const, text: "{\"a\":1}" }], structuredContent: { a: 1 } };
     const once = withGuide(base, "目次");
-    const twice = withGuide(once, "Skill の知らせ");
-    expect(twice.content.map((c) => (c as { text: string }).text)).toEqual(["{\"a\":1}", "目次", "Skill の知らせ"]);
-    expect(twice.structuredContent).toEqual({ a: 1, mxstageNotes: ["目次", "Skill の知らせ"] });
+    const twice = withGuide(once, "Skill の通知");
+    expect(twice.content.map((c) => (c as { text: string }).text)).toEqual(["{\"a\":1}", "目次", "Skill の通知"]);
+    expect(twice.structuredContent).toEqual({ a: 1, mxstageNotes: ["目次", "Skill の通知"] });
     // structuredContent の無い結果は、文字の内容だけに足す
     const plain = withGuide({ content: [{ type: "text" as const, text: "x" }] }, "目次");
     expect(plain.structuredContent).toBeUndefined();

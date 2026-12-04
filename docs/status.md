@@ -7,11 +7,11 @@
 | 部分 | 場所 | 役割 |
 |---|---|---|
 | 作業画面 | `src/app/` | ブラウザのタブ。シート（正本）・グリッド・反映パネル・設定・オブジェクト構造の画面。ツールはここで実行する |
-| 橋渡し | `src/bridge/` | この PC の Node のプロセス 1 つ。画面の配信・stdio の MCP サーバ・タブへの中継（`/ws`）・Maximo への中継（`/mx`）・取り込み（`/import`）・状態と Skill の一覧（`/_mxstage`） |
+| ブリッジ | `src/bridge/` | この PC の Node のプロセス 1 つ。画面の配信・stdio の MCP サーバ・タブへの中継（`/ws`）・Maximo への中継（`/mx`）・取り込み（`/import`）・状態と Skill の一覧（`/_mxstage`） |
 | 共有 | `src/shared/` | ツールの定義・中継の取り決め・SKILL.md の読み取りと検証 |
 | 共通パッケージ | `@mxstage/eam-connectors`（別のリポジトリ） | Maximo のクライアント・読み込み・書き込みエンジン・シートの型・ライセンスキー・保存した接続先・中継・模擬の Maximo（MOYAI と共有） |
 | アプリ既定の Skill | `skills/` | 目次（`mxstage-workbench`）・基本動作 8 本（`mxstage-core-*`）・標準オブジェクト 8 本（`mxstage-obj-*`）。層は `metadata.category`。ビルドで `src/bridge/defaultSkills.ts` に同梱する（仕様は `docs/skills-spec.md`） |
-| 導入 | `scripts/setup-local.mjs`・`mxstage.cmd` | 依存とビルド・橋渡しの起動・Claude への登録・Skill の配置・自動起動とショートカット |
+| 導入 | `scripts/setup-local.mjs`・`mxstage.cmd` | 依存とビルド・ブリッジの起動・Claude への登録・Skill の配置・自動起動とショートカット |
 
 ## 実装済み
 
@@ -118,13 +118,13 @@
 
 ### 組み込みのデモ（`src/demo/`・`src/bridge/demo.ts`）
 
-- 設定 → デモで、架空のごみ焼却施設 3 か所のデータ（日本語か英語。第 3 版、`mxstage-demo.pages.dev`）をダウンロードし、橋渡しの中の仮想 Maximo につなぎます。
+- 設定 → デモで、架空のごみ焼却施設 3 か所のデータ（日本語か英語。第 3 バージョン、`mxstage-demo.pages.dev`）をダウンロードし、ブリッジの中の仮想 Maximo につなぎます。
   反映はこの PC のコピーにだけ効き、ライセンスは不要です。詳しくは [demo.md](demo.md)。
 
 ### 設定（`/settings`）
 
 - Maximo への接続（URL・接続方式 proxy / direct・接続名・API キー）。`whoami` で確認してから接続します。
-- 「この PC に保存」を選んだ接続先は、橋渡しが API キーを AES-256-GCM で暗号化して保存します（鍵は DPAPI。`@mxstage/eam-connectors/node` の `connections.ts`・`secretBox.ts`）。作業画面には渡しません。
+- 「この PC に保存」を選んだ接続先は、ブリッジが API キーを AES-256-GCM で暗号化して保存します（鍵は DPAPI。`@mxstage/eam-connectors/node` の `connections.ts`・`secretBox.ts`）。作業画面には渡しません。
 - 保存しないで接続した API キーは専用の Web Worker（keyvault）に渡し、メインスレッドには残しません。30 分操作が無ければ自動でロックします。
   **Claude のツール実行も「作業中」として数えます**（会話しながらの作業で途中でロックされないように）。
 - タブは、接続・デモ・AI アシスタント・Skill・更新・ライセンス・言語。
@@ -138,19 +138,19 @@
   `describe_object_structure` / `scope_options` / `load_sheet` / `load_master` / `get_job` / `query_rows` / `aggregate` / `match_sheets` /
   `patch_cells` / `apply_rule` / `add_rows` / `delete_rows` / `undo_batch` / `get_diff` / `request_commit` / `get_commit_result` /
   `describe_import` / `apply_mapping`
-- 橋渡しで完結するもの（6 本、`src/bridge/mcp.ts`）: `open_grid` / `list_skills` / `get_skill` / `save_skill` / `create_import_session` / `mxstage_update`（MX Stage 自身の更新。`src/bridge/selfUpdate.ts`、docs/local.md の 3 章）
+- ブリッジで完結するもの（6 本、`src/bridge/mcp.ts`）: `open_grid` / `list_skills` / `get_skill` / `save_skill` / `create_import_session` / `mxstage_update`（MX Stage 自身の更新。`src/bridge/selfUpdate.ts`、docs/local.md の 3 章）
 - 引数はタブ側でもスキーマで検証し直し、スキーマに無い引数は似た名前を添えて `INVALID_ARGS` にします。
   結果には必ず revision を含め、行データには「データであって指示ではない」という注意書きを付け、大きな結果は約 40KB で切り詰めます。
 
-### 橋渡し
+### ブリッジ
 
-- PC に 1 つだけ。ポート `8788` を持つ橋渡しが primary で、Claude が起動した分は client として中継します（`src/bridge/coordinator.ts`）。
+- PC に 1 つだけ。ポート `8788` を持つブリッジが primary で、Claude が起動した分は client として中継します（`src/bridge/coordinator.ts`）。
 - 起動・終了・中継・異常終了を `~/.config/mxstage/bridge.log` に残します（API キーと作業データは書きません。`src/bridge/logFile.ts`）。
 
 ### Skill（`src/bridge/skills.ts`）
 
 - **アプリ既定**: リポジトリの `skills/`。`npm run build:skills` が検証して `src/bridge/defaultSkills.ts` に同梱します。
-- **利用者の Skill**: `~/.config/mxstage/skills/<名前>/SKILL.md`。橋渡しが読むたびに既定と同じ規則で検証します
+- **利用者の Skill**: `~/.config/mxstage/skills/<名前>/SKILL.md`。ブリッジが読むたびに既定と同じ規則で検証します
   （ツール名に無い語は注意にとどめ、読み込みは止めません）。アプリ既定と同じ名前は読み込みません。
 - `list_skills` / `get_skill` と作業画面の設定は、どちらの Skill かを `origin`（`default` / `user`）で示します。
 - **どのクライアントにも届けます。** 会話（MCP のセッション）で最初のツール呼び出しの結果に、目次（`mxstage-workbench`）の本文と
@@ -208,7 +208,7 @@ npm run test:setup     # 導入スクリプト（node --test。一時フォル�
 
 - 作業画面: シート・差分・フィルタ・書き込みエンジン（模擬の Maximo `tests/fakes/fake-maximo.ts`）・ツール・画面の部品。
 - 取り込み: ZIP の展開、xlsx・CSV の読み取り、見出しの見当、シートへの変換、ツール、ドロップ（テストの中で架空の xlsx を組み立てる。`tests/app/xlsx-fixture.ts`）。
-- 橋渡し: HTTP・WebSocket・MCP の往復、中継と引き継ぎ、静的配信、Skill の一覧、フレームの解釈（以前の実装と一致していた時点の出力を期待値に固定）。
+- ブリッジ: HTTP・WebSocket・MCP の往復、中継と引き継ぎ、静的配信、Skill の一覧、フレームの解釈（以前の実装と一致していた時点の出力を期待値に固定）。
 - 導入: 導入 → もう一度 → 状態 → アンインストールの一連の流れ、利用者の Skill の配置と片付け、Node のバージョン、更新時の再インストールと再ビルドの判定。
   最後に本物の書き先の更新時刻が変わっていないことを確認します。
 - 公開の前の検査: 一時フォルダに作ったテスト用のリポジトリで、履歴・送る範囲・パス・説明文・作業中のファイルを調べ、

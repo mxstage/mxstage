@@ -104,12 +104,12 @@ interface PendingCall {
 }
 
 export interface LocalHubOptions {
-  /** 試験でタイムアウトを縮める（RELAY_TIMEOUT_SCALE と同じ役割） */
+  /** テストでタイムアウトを縮める（RELAY_TIMEOUT_SCALE と同じ役割） */
   timeoutScale?: number;
   /** エラー文言に載せる作業画面の URL */
   appUrl?: string;
   now?: () => number;
-  /** 橋渡しのログ（NO_ACK の様子、タブが知らせた止まっていた時間） */
+  /** ブリッジのログ（NO_ACK の様子、タブが通知した止まっていた時間） */
   log?: (line: string) => void;
 }
 
@@ -376,8 +376,8 @@ export class LocalHub implements HubRpc {
 
   /**
    * フォーカスでこのタブを primary にしてよいか。
-   * シートの無いタブ（AI クライアントの中のブラウザで開いただけの窓など）が、作業のある primary を奪うと、
-   * LLM のツールが空の作業に届いてしまう。作業を移したいときは、その窓の「この窓に移す」で移す。
+   * シートの無いタブ（AI クライアントの中のブラウザで開いただけのウィンドウなど）が、作業のある primary を奪うと、
+   * LLM のツールが空の作業に届いてしまう。作業を移したいときは、そのウィンドウの「このウィンドウに移動」で移す。
    */
   private mayTakePrimary(entry: TabEntry): boolean {
     if (entry.sheets !== 0) return true;
@@ -385,20 +385,20 @@ export class LocalHub implements HubRpc {
     return !(current !== undefined && (current.sheets ?? 0) > 0);
   }
 
-  /** タブのシートの数が変わった。作業のある窓が primary になるように揃え、ほかの窓に知らせる */
+  /** タブのシートの数が変わった。作業のあるウィンドウが primary になるように揃え、ほかのウィンドウに通知する */
   private onState(entry: TabEntry, tabId: string, sheets: number): void {
     if (entry.tabId === null || entry.tabId !== tabId) return;
     entry.sheets = sheets;
     const current = this.tabs().find((t) => t.role === "primary");
-    // primary の作業が空になり、この窓に作業があるなら、この窓を primary にする
+    // primary の作業が空になり、このウィンドウに作業があるなら、このウィンドウを primary にする
     const takeOver = entry.role !== "primary" && sheets > 0 && current !== undefined && current.sheets === 0;
     const { primary } = this.syncRoles(takeOver ? entry.connId : undefined);
     this.broadcastRoles(primary);
   }
 
   /**
-   * 作業を移す（target の窓が「この窓に移す」を押した）。target 以外で作業のある primary に workspace.export を送る。
-   * 送った先の tabId を返す（作業のある窓が無ければ null）
+   * 作業を移す（target のウィンドウが「このウィンドウに移動」を押した）。target 以外で作業のある primary に workspace.export を送る。
+   * 送った先の tabId を返す（作業のあるウィンドウが無ければ null）
    */
   requestExport(targetTabId: string, token: string): string | null {
     const primary = this.primaryTab();
@@ -407,7 +407,7 @@ export class LocalHub implements HubRpc {
     return sendJson(primary.ws, msg) ? primary.tabId : null;
   }
 
-  /** 移し終えた。送り元の窓に作業を空にさせる */
+  /** 移し終えた。送り元のウィンドウに作業を空にさせる */
   releaseExport(sourceTabId: string, token: string): boolean {
     const source = this.tabs().find((t) => t.tabId === sourceTabId);
     if (!source) return false;
@@ -416,14 +416,14 @@ export class LocalHub implements HubRpc {
   }
 
   /**
-   * 作業中か（シートのある窓、シートの数が分からない古い画面、実行中のツール呼び出しがある）。
+   * 作業中か（シートのあるウィンドウ、シートの数が分からない古い画面、実行中のツール呼び出しがある）。
    * 自動の更新はこの間は橋渡しを入れ替えない
    */
   isBusy(): boolean {
     return this.pending.size > 0 || this.tabs().some((t) => (t.sheets ?? 1) > 0);
   }
 
-  /** いまの primary のタブ ID（試験・状態の確認用） */
+  /** いまの primary のタブ ID（テスト・状態の確認用） */
   primaryTabId(): string | null {
     return this.primaryTab()?.tabId ?? null;
   }
@@ -765,10 +765,10 @@ export class LocalHub implements HubRpc {
     let primary = forceConnId === undefined ? undefined : tabs.find((t) => t.connId === forceConnId);
     if (!primary) {
       const flagged = tabs.filter((t) => t.role === "primary");
-      // primary が居なければ、作業のある窓を先に選ぶ
+      // primary が居なければ、作業のあるウィンドウを先に選ぶ
       primary = flagged.length > 0 ? flagged.sort(byRecentFocus)[0] : [...tabs].sort(byWorkThenFocus)[0];
     }
-    // 作業のある窓があるのに、空の窓を primary にしない（LLM のツールが空の作業に届かないように）
+    // 作業のあるウィンドウがあるのに、空のウィンドウを primary にしない（LLM のツールが空の作業に届かないように）
     if (primary !== undefined && primary.sheets === 0) {
       const working = tabs.filter((t) => (t.sheets ?? 0) > 0).sort(byRecentFocus)[0];
       if (working !== undefined) primary = working;
@@ -859,7 +859,7 @@ function byRecentFocus(a: TabEntry, b: TabEntry): number {
   return b.lastFocusAt - a.lastFocusAt || b.connectedAt - a.connectedAt;
 }
 
-/** 作業のある窓を先に、その中では最後にフォーカスされた順 */
+/** 作業のあるウィンドウを先に、その中では最後にフォーカスされた順 */
 function byWorkThenFocus(a: TabEntry, b: TabEntry): number {
   const work = Number((b.sheets ?? 0) > 0) - Number((a.sheets ?? 0) > 0);
   return work || byRecentFocus(a, b);

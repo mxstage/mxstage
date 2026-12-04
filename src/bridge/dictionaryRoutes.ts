@@ -50,7 +50,7 @@ export interface DictionaryRouteDeps {
   readBody: (req: IncomingMessage, limit: number) => Promise<Record<string, unknown> | null | "too_large">;
   /** フォルダをエクスプローラー・Finder で開く */
   reveal: (path: string) => void;
-  /** フォルダを選ぶ画面（試験で差し替える） */
+  /** フォルダを選ぶ画面（テストで差し替える） */
   pick?: (title: string) => ReturnType<typeof pickFolder>;
   /** 接続先の AI の Skill の案（作業画面が「AI が Skill の案を作りました」と出す）。省くと返さない */
   drafts?: (scopeKey: string) => Array<{ name: string; description: string; createdAt: string; draftScope: string }>;

@@ -213,10 +213,10 @@ export const structuresMessages = defineMessages(
       unknown: "不明",
     },
     loadError: {
-      notFound: (os) => `オブジェクト構造 ${os} は Maximo にありません。名前を確かめてください。`,
-      denied: (os, status) => `Maximo が ${os} の読み取りを拒否しました（${status}）。API キーの権限を確かめてください。`,
+      notFound: (os) => `オブジェクト構造 ${os} は Maximo にありません。名前を確認してください。`,
+      denied: (os, status) => `Maximo が ${os} の読み取りを拒否しました（${status}）。API キーの権限を確認してください。`,
       status: (os, status, message) => `${os} を読み込めませんでした（Maximo の応答 ${status}${message ? `: ${message}` : ""}）。`,
-      network: (os, timedOut) => `Maximo に届かなかったため ${os} を読み込めませんでした${timedOut ? "（時間切れ）" : ""}。接続を確かめてください。`,
+      network: (os, timedOut) => `Maximo に届かなかったため ${os} を読み込めませんでした${timedOut ? "（時間切れ）" : ""}。接続を確認してください。`,
       other: (os, detail) => `${os} を読み込めませんでした${detail ? `: ${detail}` : ""}。`,
     },
   },

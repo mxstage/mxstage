@@ -115,7 +115,7 @@ function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-/** 本物の書き先。owner は、試験とは関係なくそこを書き換えうるプログラム */
+/** 本物の書き先。owner は、テストとは関係なくそこを書き換えうるプログラム */
 function realTargets() {
   const home = os.homedir();
   const appData = process.env.APPDATA || path.join(home, "AppData", "Roaming");
@@ -161,9 +161,9 @@ function realTargets() {
     { path: path.join(home, ".config", "mxstage", "bridge.key"), type: "strict", owner: null },
     // 改名前（mxstudio）の置き場所。移行は、試験では --legacy-state-dir の一時フォルダにしか触れないはず
     // （フォルダそのものは改名前の橋渡しがログを書くことがあるので、更新時刻が変わっても名前の増減だけを見る）
-    { path: path.join(home, ".config", "mxstudio"), type: "dir", owner: "改名前の mxstudio の橋渡し（ログ）" },
+    { path: path.join(home, ".config", "mxstudio"), type: "dir", owner: "改名前の mxstudio のブリッジ（ログ）" },
     { path: path.join(home, ".config", "mxstudio", "setup.json"), type: "strict", owner: null },
-    { path: path.join(home, ".config", "mxstudio", "skills"), type: "dir", owner: "改名前の mxstudio の橋渡し（save_skill）" },
+    { path: path.join(home, ".config", "mxstudio", "skills"), type: "dir", owner: "改名前の mxstudio のブリッジ（save_skill）" },
     { path: path.join(home, ".config", "mxstudio", "publish-terms.txt"), type: "strict", owner: null },
     // それより前の版の置き場所（%LOCALAPPDATA%\mxstudio）。残っている PC があるので、ここも見る
     { path: path.join(localAppData, "mxstudio"), type: "strict", owner: null },
@@ -262,21 +262,21 @@ test("parseArgs: --uninstall と --status と --no-* が効く", () => {
   assert.equal(parseArgs([]).skills, true);
 });
 
-test("planSkillInstall / planSkillRemoval: 入れたままなら上書き・削除し、利用者が書き換えたものは控えを取るか残す", () => {
+test("planSkillInstall / planSkillRemoval: 入れたままなら上書き・削除し、利用者が書き換えたものはバックアップを取るか残す", () => {
   const text = "---\nname: a\n---\n本文\n";
   const hash = createHash("sha256").update(text, "utf8").digest("hex");
   assert.equal(planSkillInstall(text, null, undefined), "install");
   assert.equal(planSkillInstall(text, text.replace(/\n/g, "\r\n"), undefined), "same", "改行の違いは同じ中身");
   assert.equal(planSkillInstall("---\nname: a\n---\n新しい本文\n", text, hash), "update", "前回入れた中身のままなら上書きしてよい");
-  assert.equal(planSkillInstall("---\nname: a\n---\n新しい本文\n", `${text}メモ\n`, hash), "backup", "書き換えられていたら控えを取る");
-  assert.equal(planSkillInstall(text, "別の Skill", undefined), "backup", "記録が無い同じ名前の別物も控えを取る");
+  assert.equal(planSkillInstall("---\nname: a\n---\n新しい本文\n", `${text}メモ\n`, hash), "backup", "書き換えられていたらバックアップを取る");
+  assert.equal(planSkillInstall(text, "別の Skill", undefined), "backup", "記録が無い同じ名前の別物もバックアップを取る");
   assert.equal(planSkillRemoval(null, hash), "absent");
   assert.equal(planSkillRemoval(text, hash), "remove");
   assert.equal(planSkillRemoval(`${text}メモ\n`, hash), "keep");
   assert.equal(planSkillRemoval(text, undefined), "keep", "記録が無ければ消さない");
 });
 
-test("導入で書き換えられていた Skill は、控えを取ってから置き換える", { timeout: 60_000 }, async () => {
+test("導入で書き換えられていた Skill は、バックアップを取ってから置き換える", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-setup-skills-"));
   let port = null;
   try {
@@ -296,7 +296,7 @@ test("導入で書き換えられていた Skill は、控えを取ってから�
     assert.equal(readFileSync(target, "utf8"), repoSkills[0].text, "置き換えた");
     const state = JSON.parse(readFileSync(path.join(dir, "state", "setup.json"), "utf8"));
     const saved = state.backups.find((b) => b.includes(`skill-${repoSkills[0].name}`));
-    assert.ok(saved && isInside(dir, saved), "控えは記録の置き場所（一時フォルダ）の中");
+    assert.ok(saved && isInside(dir, saved), "バックアップは記録の置き場所（一時フォルダ）の中");
     assert.equal(readFileSync(path.join(saved, "SKILL.md"), "utf8"), "利用者が自分で置いた同じ名前の Skill\n");
   } finally {
     if (port !== null) await stopFakeBridgeOn(port);
@@ -304,7 +304,7 @@ test("導入で書き換えられていた Skill は、控えを取ってから�
   }
 });
 
-test("--no-skills なら Skill の置き場所を指定しなくても試験の囲いを通り、Skill を書かない", () => {
+test("--no-skills なら Skill の置き場所を指定しなくてもテストの囲いを通り、Skill を書かない", () => {
   const dir = path.join(os.tmpdir(), "mxs-noskills");
   const base = ["--no-open", "--no-install", "--no-build", "--port", "19002", "--bridge", "b.mjs"];
   const withoutSkillsDir = sandboxArgs(dir).filter((a, i, all) => a !== "--claude-skills-dir" && all[i - 1] !== "--claude-skills-dir");
@@ -312,7 +312,7 @@ test("--no-skills なら Skill の置き場所を指定しなくても試験の�
   assert.equal(testSandboxProblem(parseArgs([...withoutSkillsDir, ...base, "--no-skills"])), null);
 });
 
-test("--no-antigravity なら Antigravity の設定フォルダを指定しなくても試験の囲いを通る", () => {
+test("--no-antigravity なら Antigravity の設定フォルダを指定しなくてもテストの囲いを通る", () => {
   const dir = path.join(os.tmpdir(), "mxs-noantigravity");
   const base = ["--no-open", "--no-install", "--no-build", "--port", "19002", "--bridge", "b.mjs"];
   const without = sandboxArgs(dir).filter((a, i, all) => a !== "--antigravity-dir" && all[i - 1] !== "--antigravity-dir");
@@ -322,7 +322,7 @@ test("--no-antigravity なら Antigravity の設定フォルダを指定しな�
   assert.match(testSandboxProblem(outside) ?? "", /--antigravity-dir が/);
 });
 
-test("antigravityPaths / antigravityWanted / skillTargets: ~/.gemini があるときだけ Antigravity に登録し、Skill も写す", () => {
+test("antigravityPaths / antigravityWanted / skillTargets: ~/.gemini があるときだけ Antigravity に登録し、Skill もコピーする", () => {
   const dir = path.join(os.tmpdir(), "mxs-ag-paths", ".gemini");
   const ag = antigravityPaths(dir);
   assert.equal(ag.antigravityConfig, path.join(dir, "config", "mcp_config.json"));
@@ -345,9 +345,9 @@ test("antigravityPaths / antigravityWanted / skillTargets: ~/.gemini がある�
   assert.deepEqual(buildAntigravityEntry("C:\\node.exe", "C:\\r\\src\\bridge\\cli.mjs", 8788), { command: "C:\\node.exe", args: ["C:\\r\\src\\bridge\\cli.mjs", "--port", "8788"] });
 });
 
-test("bridgeCodeStep / buildStatusStep: 動いている橋渡しの古さ（health の stale）と、作業画面のビルドの古さを出す", () => {
+test("bridgeCodeStep / buildStatusStep: 動いているブリッジの古さ（health の stale）と、作業画面のビルドの古さを出す", () => {
   assert.equal(bridgeCodeStep({ state: "down", health: null }), null);
-  assert.equal(bridgeCodeStep({ state: "bridge", health: { name: "mxstage-bridge", version: "0.1.0", protocol: 1 } }), null, "stale を載せない古い版には何も言わない");
+  assert.equal(bridgeCodeStep({ state: "bridge", health: { name: "mxstage-bridge", version: "0.1.0", protocol: 1 } }), null, "stale を載せない古いバージョンには何も言わない");
   assert.equal(bridgeCodeStep({ state: "bridge", health: { name: "mxstage-bridge", version: "0.1.0", protocol: 1, stale: false } }).level, "ok");
   const stale = bridgeCodeStep({ state: "bridge", health: { name: "mxstage-bridge", version: "0.1.0", protocol: 1, stale: true } });
   assert.equal(stale.level, "warn");
@@ -371,7 +371,7 @@ test("bridgeCodeStep / buildStatusStep: 動いている橋渡しの古さ（heal
   }
 });
 
-test("Antigravity: 入っていれば登録し Skill も写す（ほかのサーバは残す）。取り消しで外して Skill も消す。入っていなければ触らない", { timeout: 120_000 }, async () => {
+test("Antigravity: 入っていれば登録し Skill もコピーする（ほかのサーバは残す）。取り消しで削除して Skill も消す。入っていなければ触らない", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-antigravity-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -423,7 +423,7 @@ test("Antigravity: 入っていれば登録し Skill も写す（ほかのサー
 
     // 写しが古い・まだ配っていない Skill があれば、中身を比べて名前を出す
     const copy = path.join(agSkills, repoSkills[0].name, "SKILL.md");
-    writeFileSync(copy, `${repoSkills[0].text}\n古い写し\n`, "utf8");
+    writeFileSync(copy, `${repoSkills[0].text}\n古いコピー\n`, "utf8");
     mkdirSync(path.join(dir, "state", "skills", "new-flow"), { recursive: true });
     writeFileSync(path.join(dir, "state", "skills", "new-flow", "SKILL.md"), "---\nname: new-flow\ndescription: \"新しい手順\"\n---\n\n# 新しい手順\n", "utf8");
     const stale = await runJson([...common, "--status"]);
@@ -458,7 +458,7 @@ test("Antigravity: 入っていれば登録し Skill も写す（ほかのサー
   }
 });
 
-test("Antigravity の Skill の置き場所が変わった: 前の場所（~/.gemini/skills）の写しを片付けて config/skills に写す。取り消しは前回写した場所から消す", { timeout: 120_000 }, async () => {
+test("Antigravity の Skill の置き場所が変わった: 前の場所（~/.gemini/skills）のコピーを片付けて config/skills にコピーする。取り消しは前回コピーした場所から消す", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-agmove-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -494,15 +494,15 @@ test("Antigravity の Skill の置き場所が変わった: 前の場所（~/.ge
 
     const moved = await runJson(common);
     assert.equal(moved.code, 0, moved.stdout);
-    assert.equal(readFileSync(path.join(newDir, name, "SKILL.md"), "utf8"), repoSkills[0].text, "新しい場所に写す");
-    assert.equal(existsSync(path.join(oldDir, name)), false, "前の場所の写しは消す");
+    assert.equal(readFileSync(path.join(newDir, name, "SKILL.md"), "utf8"), repoSkills[0].text, "新しい場所にコピーする");
+    assert.equal(existsSync(path.join(oldDir, name)), false, "前の場所のコピーは消す");
     assert.equal(existsSync(path.join(oldDir, "gemini-own", "SKILL.md")), true, "この導入が入れていない Skill には触らない");
-    assert.match(stepOf(moved.json, "antigravity_skills_moved")[0].message, /前の場所の写しを消しました/);
+    assert.match(stepOf(moved.json, "antigravity_skills_moved")[0].message, /前の場所のコピーを消しました/);
     assert.equal(JSON.parse(readFileSync(statePath, "utf8")).skillDirs.antigravitySkills, newDir);
 
     // 前の場所で書き換えられていた写しは残して知らせる
     asBefore();
-    writeFileSync(path.join(oldDir, name, "SKILL.md"), `${repoSkills[0].text}\n手で直した\n`, "utf8");
+    writeFileSync(path.join(oldDir, name, "SKILL.md"), `${repoSkills[0].text}\n手動で直した\n`, "utf8");
     const kept = await runJson(common);
     assert.equal(kept.code, 0, kept.stdout);
     // ほかの Skill の写しは消すので ok の段も出る。書き換えた写しは warn の段で知らせる
@@ -514,14 +514,14 @@ test("Antigravity の Skill の置き場所が変わった: 前の場所（~/.ge
     // 取り消しは、前回の導入が写した場所から消す（写す先が変わる前の記録なら、前の場所）
     asBefore();
     assert.equal(await quietMain([...common, "--uninstall"]), 0);
-    assert.equal(existsSync(path.join(oldDir, name)), false, "前の場所の写しを消す");
+    assert.equal(existsSync(path.join(oldDir, name)), false, "前の場所のコピーを消す");
     assert.equal(existsSync(path.join(oldDir, "gemini-own", "SKILL.md")), true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("--no-codex なら Codex の書き先を指定しなくても試験の囲いを通る。--no-skills なら Skill の置き場所は要らない", () => {
+test("--no-codex なら Codex の書き先を指定しなくてもテストの囲いを通る。--no-skills なら Skill の置き場所は不要", () => {
   const dir = path.join(os.tmpdir(), "mxs-nocodex");
   const base = ["--port", "19001", "--bridge", path.join(dir, "b.mjs")];
   const drop = (flag) => (a, i, all) => a !== flag && all[i - 1] !== flag;
@@ -535,7 +535,7 @@ test("--no-codex なら Codex の書き先を指定しなくても試験の囲�
   assert.equal(parseArgs([]).codex, true);
 });
 
-test("codexPaths / codexWanted / skillTargets: ~/.codex があるときだけ Codex に登録し、Skill は ~/.agents/skills に写す", () => {
+test("codexPaths / codexWanted / skillTargets: ~/.codex があるときだけ Codex に登録し、Skill は ~/.agents/skills にコピーする", () => {
   const dir = path.join(os.tmpdir(), "mxs-codex-paths", "codex");
   assert.equal(codexPaths(dir).codexConfig, path.join(dir, "config.toml"));
   const on = parseArgs([]);
@@ -553,7 +553,7 @@ test("codexPaths / codexWanted / skillTargets: ~/.codex があるときだけ Co
   );
 });
 
-test("Codex の config.toml: MX Stage の表だけを足す・置き換える・外す（ほかの表・コメント・改行コードは変えない）", () => {
+test("Codex の config.toml: MX Stage の表だけを追加する・置き換える・削除する（ほかの表・コメント・改行コードは変えない）", () => {
   const base = [
     "# 利用者の設定",
     'model = "gpt-5"',
@@ -585,7 +585,7 @@ test("Codex の config.toml: MX Stage の表だけを足す・置き換える・
   const found = findCodexTable(added);
   assert.deepEqual(found.entry, { command: "C:\\Program Files\\nodejs\\node.exe", args: bridgeArgs("C:\\r\\src\\bridge\\cli.ts", 8788) });
   assert.equal(upsertCodexTable(added, block), added, "2 回目は変えない");
-  assert.equal(removeCodexTable(added).next, base, "外すと元に戻る");
+  assert.equal(removeCodexTable(added).next, base, "削除すると元に戻る");
   assert.equal(removeCodexTable(base).changed, false);
 
   // 利用者が手で書いた MX Stage（複数行の配列・env 付き）: 読めて、置き換え、外すときは元の表に戻せる
@@ -612,7 +612,7 @@ test("Codex の config.toml: MX Stage の表だけを足す・置き換える・
   assert.equal(tomlValue('"x" y'), undefined);
 });
 
-test("Codex: 入っていれば config.toml に登録し ~/.agents/skills に Skill を写す（ほかの表は残す）。利用者の前の設定は取り消しで戻す。入っていなければ触らない", { timeout: 120_000 }, async () => {
+test("Codex: 入っていれば config.toml に登録し ~/.agents/skills に Skill をコピーする（ほかの表は残す）。利用者の前の設定は取り消しで戻す。入っていなければ触らない", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-codex-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -652,7 +652,7 @@ test("Codex: 入っていれば config.toml に登録し ~/.agents/skills に Sk
     }
     const state = JSON.parse(readFileSync(path.join(dir, "state", "setup.json"), "utf8"));
     assert.deepEqual(state.installed.codexSkills.map((sk) => sk.name), repoSkills.map((sk) => sk.name));
-    assert.ok(state.previous.codex?.backup, "利用者の前の MX Stage を戻す先として控えごと覚える");
+    assert.ok(state.previous.codex?.backup, "利用者の前の MX Stage を戻す先としてバックアップごと覚える");
 
     // --- 状態を見る・もう一度（冪等）---
     const status = await runJson([...common, "--status"]);
@@ -692,7 +692,7 @@ const NODE = "C:\\Program Files\\nodejs\\node.exe";
 const ENTRY = "C:\\repo\\src\\bridge\\cli.ts";
 const JS_ENTRY = "C:\\repo\\dist\\bridge\\cli.js";
 
-test("buildCodeEntry: claude mcp add が書くのと同じ形にする（.ts には型を外す指定を付ける）", () => {
+test("buildCodeEntry: claude mcp add が書くのと同じ形にする（.ts には型を削除する指定を付ける）", () => {
   assert.deepEqual(buildCodeEntry(NODE, ENTRY, 7777), {
     type: "stdio",
     command: NODE,
@@ -719,7 +719,7 @@ test("isSameEntry: command と args が同じなら同じ（type・env の違い
   assert.equal(isSameEntry(a, { type: "http", url: "https://example.test/mcp" }), false);
 });
 
-test("mergeMcpServer: ほかのサーバとほかの設定を残したまま 1 ブロックだけ足す", () => {
+test("mergeMcpServer: ほかのサーバとほかの設定を残したまま 1 ブロックだけ追加する", () => {
   const before = {
     numStartups: 12,
     projects: { "C:\\work": {} },
@@ -743,14 +743,14 @@ test("mergeMcpServer: 同じ内容なら changed は false（何度実行して�
   assert.equal(changed, false);
 });
 
-test("mergeMcpServer: mcpServers が無い設定にも足せる", () => {
+test("mergeMcpServer: mcpServers が無い設定にも追加できる", () => {
   const entry = buildDesktopEntry(NODE, ENTRY, 7777);
   const { next } = mergeMcpServer({ preferences: { a: 1 } }, "mxstage", entry);
   assert.deepEqual(next.preferences, { a: 1 });
   assert.deepEqual(next.mcpServers.mxstage, entry);
 });
 
-test("removeMcpServer: 外す・前の設定に戻す・ほかは残す", () => {
+test("removeMcpServer: 削除する・前の設定に戻す・ほかは残す", () => {
   const ours = buildCodeEntry(NODE, ENTRY, 7777);
   const before = { mcpServers: { other: { type: "http" }, mxstage: ours } };
   const removed = removeMcpServer(before, "mxstage", null);
@@ -766,7 +766,7 @@ test("removeMcpServer: 外す・前の設定に戻す・ほかは残す", () => 
   assert.equal(none.changed, false);
 });
 
-test("isOurEntry: 橋渡しを起動している設定だけを自分のものと見なす", () => {
+test("isOurEntry: ブリッジを起動している設定だけを自分のものと見なす", () => {
   assert.equal(isOurEntry(buildCodeEntry(NODE, ENTRY, 7777), ENTRY), true);
   assert.equal(isOurEntry({ type: "http", url: "https://example.test/mcp" }, ENTRY), false);
   assert.equal(isOurEntry({ command: "node", args: ["C:\\other\\thing.mjs"] }, ENTRY), false);
@@ -906,7 +906,7 @@ test("previousEntrySteps: 記録しなかったときは、その理由を画面
   assert.deepEqual(previousEntrySteps("claude_code", null, { kind: "none", missing: [] }, null), []);
 });
 
-test("isBridgeCommandLine: 入口の絶対パスを含むときだけ橋渡しと見なす（ファイル名だけでは止めない）", { skip: !IS_WINDOWS && "Windows のパスで試す" }, () => {
+test("isBridgeCommandLine: 入口の絶対パスを含むときだけブリッジと見なす（ファイル名だけでは止めない）", { skip: !IS_WINDOWS && "Windows のパスで試す" }, () => {
   const line = `"C:\\Program Files\\nodejs\\node.exe" --experimental-strip-types C:\\Repo\\src\\bridge\\cli.ts --no-mcp --port 8788`;
   assert.equal(isBridgeCommandLine(line, "C:\\repo\\src\\bridge\\cli.ts"), true);
   assert.equal(isBridgeCommandLine(`node C:\\other-tool\\cli.ts --port 8788`, "C:\\repo\\src\\bridge\\cli.ts"), false);
@@ -939,10 +939,10 @@ test("nodeFlagsFor: この node が知らない指定は付けない（Claude �
 // 試験の囲い（本物に触れない仕組み）
 // ---------------------------------------------------------------------------
 
-test("chooseClaudeCli: 試験中は本物の claude を探さず、一時フォルダの偽物だけを使う", () => {
+test("chooseClaudeCli: テスト中は本物の claude を探さず、一時フォルダの偽物だけを使う", () => {
   const def = path.join(os.homedir(), ".claude.json");
   const mustNotLocate = () => {
-    throw new Error("試験中に claude コマンドを探した");
+    throw new Error("テスト中に claude コマンドを探した");
   };
   const fake = path.join(os.tmpdir(), "mxs-fake", "claude.cmd");
   // 書き先が既定の ~/.claude.json でも、試験中は探さない
@@ -958,7 +958,7 @@ test("chooseClaudeCli: 試験中は本物の claude を探さず、一時フォ�
   assert.deepEqual(chooseClaudeCli({ configPath: def, defaultConfigPath: def, locate: () => "C:\\bin\\claude.exe" }), { exe: "C:\\bin\\claude.exe", source: "path" });
 });
 
-test("bridgeTestEnv: 試験中に起動する橋渡しの鍵ファイルを、記録の置き場所（一時フォルダ）に向ける", () => {
+test("bridgeTestEnv: テスト中に起動するブリッジの鍵ファイルを、記録の置き場所（一時フォルダ）に向ける", () => {
   const paths = { stateDir: path.join(os.tmpdir(), "mxs-key", "state") };
   assert.deepEqual(bridgeTestEnv(paths, { MXSTAGE_SETUP_TEST: "1" }), { MXSTAGE_BRIDGE_KEY_FILE: path.join(paths.stateDir, "bridge.key") });
   // ふだんは何も足さない（本物の橋渡しと同じ既定の場所を使う）
@@ -1070,7 +1070,7 @@ test("testSandboxProblem: TEMP がホームフォルダに向いていても、�
   assert.equal(realWriteLocations({ CODEX_HOME: path.join(home, "cx") }, "C:\\h", home).some((p) => p.includes("cx")), false);
 });
 
-test("main: 試験中に書き先を差し替え忘れたら、何もせずに終了コード 2 で止まる", async () => {
+test("main: テスト中に書き先を差し替え忘れたら、何もせずに終了コード 2 で止まる", async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-guardmain-"));
   try {
     // 万一囲いが効かなくても書き換えないように --dry-run と --no-* も付ける
@@ -1112,7 +1112,7 @@ test("readJsonFile: 壊れた JSON は error を返す（書き換えを諦め�
   }
 });
 
-test("entryFromBackup: 控えから、その名前の設定だけを読み直す", () => {
+test("entryFromBackup: バックアップから、その名前の設定だけを読み直す", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-bak-"));
   try {
     const backup = path.join(dir, ".claude.json.bak");
@@ -1166,8 +1166,8 @@ const port = Number(args[args.indexOf("--port") + 1]);
 createServer((req, res) => {
   if (req.url === "/_mxstage/health") {
     res.writeHead(200, { "content-type": "application/json" });
-    // keyFile: 起動したときに受け取った鍵ファイルの場所（本物の橋渡しはここに鍵を作る。試験で本物の場所に向いていないかを見る）
-    // protocol: 本物（src/bridge/peer.ts）と同じく取り決めの版を返す。FAKE_PROTOCOL を書き換えて版違いを作れる
+    // keyFile: 起動したときに受け取った鍵ファイルの場所（本物のブリッジはここに鍵を作る。テストで本物の場所に向いていないかを見る）
+    // protocol: 本物（src/bridge/peer.ts）と同じく取り決めのバージョンを返す。FAKE_PROTOCOL を書き換えてバージョン違いを作れる
     res.end(JSON.stringify({ ok: true, name: "mxstage-bridge", protocol: Number(process.env.FAKE_PROTOCOL ?? "1"), pid: process.pid, keyFile: process.env.MXSTAGE_BRIDGE_KEY_FILE ?? null }));
     return;
   }
@@ -1263,7 +1263,7 @@ function freePort() {
   });
 }
 
-/** main() を動かし、画面に出したものを受け取る（試験の出力は汚さない） */
+/** main() を動かし、画面に出したものを受け取る（テストの出力は汚さない） */
 async function runMain(argv) {
   const log = console.log;
   const error = console.error;
@@ -1352,7 +1352,7 @@ async function waitFor(check, timeoutMs = 15_000) {
 // 橋渡しが 1 つ動いているかを /_mxstage/health で確かめる
 // ---------------------------------------------------------------------------
 
-test("isBridgeHealth / singleBridgeStep: /_mxstage/health の応答で「橋渡しが 1 つ動いている」と出す", () => {
+test("isBridgeHealth / singleBridgeStep: /_mxstage/health の応答で「ブリッジが 1 つ動いている」と出す", () => {
   assert.equal(isBridgeHealth({ name: "mxstage-bridge" }), true);
   assert.equal(isBridgeHealth({ name: "other" }), false);
   assert.equal(isBridgeHealth(null), false);
@@ -1367,14 +1367,14 @@ test("isBridgeHealth / singleBridgeStep: /_mxstage/health の応答で「橋渡�
 
   const legacy = singleBridgeStep(8788, { state: "bridge", health: null, legacy: true });
   assert.equal(legacy.level, "warn");
-  assert.match(legacy.message, /古い版/);
+  assert.match(legacy.message, /古いバージョン/);
 
   assert.equal(singleBridgeStep(8788, { state: "other", health: null }).level, "warn");
   assert.equal(singleBridgeStep(8788, { state: "down", health: null }).level, "warn");
   assert.equal(singleBridgeStep(8788, { state: "down", health: null }, false).level, "skip");
 });
 
-test("decidePort: 橋渡しが居れば使い、空いていれば使い、ほかのものが使っていれば busy（ずらさない）", async () => {
+test("decidePort: ブリッジが居れば使い、空いていれば使い、ほかのものが使っていれば busy（ずらさない）", async () => {
   const bridge = async () => ({ state: "bridge", health: { name: "mxstage-bridge" }, legacy: false });
   const down = async () => ({ state: "down", health: null, legacy: false });
   assert.deepEqual(await decidePort(19001, bridge, async () => false), { port: 19001, reused: true, busy: false, health: { name: "mxstage-bridge" }, legacy: false });
@@ -1387,7 +1387,7 @@ test("decidePort: 橋渡しが居れば使い、空いていれば使い、ほ�
   assert.equal(answeredButBindable.busy, true);
 });
 
-test("expectedPeerProtocol / singleBridgeStep: 動いている橋渡しと取り決めの版（protocol）が違えば警告する", () => {
+test("expectedPeerProtocol / singleBridgeStep: 動いているブリッジと取り決めのバージョン（protocol）が違えば警告する", () => {
   const entry = path.join(REPO_ROOT, "src", "bridge", "cli.ts");
   // このリポジトリの本物の peer.ts から読める（数だけを見る）
   assert.ok(Number.isInteger(expectedPeerProtocol(entry)), "src/bridge/peer.ts の BRIDGE_PEER_PROTOCOL を読める");
@@ -1405,14 +1405,14 @@ test("expectedPeerProtocol / singleBridgeStep: 動いている橋渡しと取り
   assert.equal(singleBridgeStep(8788, health(1), true, 1).level, "ok");
   const mismatch = singleBridgeStep(8788, health(1), true, 2);
   assert.equal(mismatch.level, "warn");
-  assert.match(mismatch.message, /取り決めの版が違います/);
+  assert.match(mismatch.message, /取り決めのバージョンが違います/);
   assert.match(mismatch.hint, /中継できず/);
   // 分からないときは比べない
   assert.equal(singleBridgeStep(8788, health(1), true, null).level, "ok");
   assert.equal(singleBridgeStep(8788, health(undefined), true, 2).level, "ok");
 });
 
-test("probeBridge: 今の橋渡し・古い版・ほかのもの・何も無い、を見分ける", { timeout: 60_000 }, async () => {
+test("probeBridge: 今のブリッジ・古いバージョン・ほかのもの・何も無い、を見分ける", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-probe-"));
   const children = [];
   const servers = [];
@@ -1453,7 +1453,7 @@ test("probeBridge: 今の橋渡し・古い版・ほかのもの・何も無い�
 // 導入と取り消しをひと通り（偽の橋渡しと一時フォルダで）
 // ---------------------------------------------------------------------------
 
-test("導入 → もう一度導入 → 取り消し（設定は壊れず、前の設定に戻る。橋渡しは 1 つと確かめる）", { timeout: 120_000 }, async () => {
+test("導入 → もう一度導入 → 取り消し（設定は壊れず、前の設定に戻る。ブリッジは 1 つと確認する）", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-setup-"));
   let port = null;
   try {
@@ -1499,7 +1499,7 @@ test("導入 → もう一度導入 → 取り消し（設定は壊れず、前�
     assert.equal(state.bridgeEntry, bridge);
     assert.equal(JSON.stringify(state).includes("OLD-PAT"), false, "記録にトークンを書いていない");
     assert.equal(state.previous.claudeCode.entry.headers.Authorization, "<伏せ>");
-    assert.ok(existsSync(state.previous.claudeCode.backup), "書き換える前の控えがある");
+    assert.ok(existsSync(state.previous.claudeCode.backup), "書き換える前のバックアップがある");
     assert.equal(first.stdout.includes("OLD-PAT"), false, "画面にもトークンを出さない");
 
     // 橋渡しが 1 つ動いていることを /_mxstage/health で確かめて出す。「2 つ動く」警告はもう出さない
@@ -1511,9 +1511,9 @@ test("導入 → もう一度導入 → 取り消し（設定は壊れず、前�
     assert.equal(first.json.steps.some((s) => /隣のポートで別に動きます/.test(s.message)), false);
 
     const probe = await probeBridge(port);
-    assert.equal(probe.state, "bridge", "橋渡しが起動している");
+    assert.equal(probe.state, "bridge", "ブリッジが起動している");
     assert.equal(probe.legacy, false);
-    assert.ok(isInside(dir, probe.health.keyFile), `試験中に起動した橋渡しの鍵ファイルは一時フォルダの中: ${probe.health.keyFile}`);
+    assert.ok(isInside(dir, probe.health.keyFile), `テスト中に起動したブリッジの鍵ファイルは一時フォルダの中: ${probe.health.keyFile}`);
 
     // --- 状態を見る（何も書き換えない）---
     const status = await runJson([...common, "--status"]);
@@ -1575,7 +1575,7 @@ test("導入 → もう一度導入 → 取り消し（設定は壊れず、前�
 
     if (IS_WINDOWS) {
       const after = await probeBridge(port);
-      assert.equal(after.state, "down", "橋渡しは止まっている");
+      assert.equal(after.state, "down", "ブリッジは止まっている");
     }
   } finally {
     // 途中で失敗したとき・Windows 以外（取り消しで止められない）で、裏で起動した橋渡しを残さない
@@ -1584,7 +1584,7 @@ test("導入 → もう一度導入 → 取り消し（設定は壊れず、前�
   }
 });
 
-test("壊れた既存登録（指すファイルが無い）は戻す先として記録せず、画面にそう出し、取り消しでは外すだけ", { timeout: 120_000 }, async () => {
+test("壊れた既存登録（指すファイルが無い）は戻す先として記録せず、画面にそう出し、取り消しでは削除するだけ", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-broken-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -1619,7 +1619,7 @@ test("壊れた既存登録（指すファイルが無い）は戻す先とし�
 
     assert.equal(await quietMain([...args, "--uninstall"]), 0);
     const code = JSON.parse(readFileSync(codeConfig, "utf8"));
-    assert.equal("mxstage" in code.mcpServers, false, "壊れた登録には戻さず、外すだけ");
+    assert.equal("mxstage" in code.mcpServers, false, "壊れた登録には戻さず、削除するだけ");
     assert.deepEqual(code.mcpServers.other, other);
     const desktop = JSON.parse(readFileSync(desktopConfig, "utf8"));
     assert.equal("mxstage" in desktop.mcpServers, false);
@@ -1628,7 +1628,7 @@ test("壊れた既存登録（指すファイルが無い）は戻す先とし�
   }
 });
 
-test("古い版の導入が壊れた登録を記録していても、取り消しではそこに戻さない", { timeout: 60_000 }, async () => {
+test("古いバージョンの導入が壊れた登録を記録していても、取り消しではそこに戻さない", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-oldrec-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -1659,7 +1659,7 @@ test("古い版の導入が壊れた登録を記録していても、取り消�
   }
 });
 
-test("ポートを橋渡しではないものが使っていると、ずらさずに NG で止まり、何も書き換えない", { timeout: 60_000 }, async () => {
+test("ポートをブリッジではないものが使っていると、ずらさずに NG で止まり、何も書き換えない", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-busy-"));
   const other = createHttpServer((req, res) => {
     res.writeHead(200, { "content-type": "text/plain" });
@@ -1679,7 +1679,7 @@ test("ポートを橋渡しではないものが使っていると、ずらさ�
     const portStep = stepOf(run.json, "port");
     assert.equal(portStep[0].level, "error");
     assert.match(portStep[0].hint, /ずらしません/);
-    assert.equal(run.json.steps.some((s) => s.id === "bridge_start"), false, "橋渡しを起動しない");
+    assert.equal(run.json.steps.some((s) => s.id === "bridge_start"), false, "ブリッジを起動しない");
     assert.equal(readFileSync(codeConfig, "utf8"), before, "設定は変わらない");
     assert.equal(existsSync(path.join(dir, "claude_desktop_config.json")), false);
     assert.equal(existsSync(path.join(dir, "state", "setup.json")), false, "記録も書かない");
@@ -1689,7 +1689,7 @@ test("ポートを橋渡しではないものが使っていると、ずらさ�
   }
 });
 
-test("古い版の橋渡し（/_mxstage/health が無い）が動いていると、そう知らせる", { timeout: 60_000 }, async () => {
+test("古いバージョンのブリッジ（/_mxstage/health が無い）が動いていると、そう通知する", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-legacy-"));
   let child = null;
   try {
@@ -1702,14 +1702,14 @@ test("古い版の橋渡し（/_mxstage/health が無い）が動いていると
     const run = await runJson([...sandboxArgs(dir), "--status", "--port", String(port), "--bridge", legacy]);
     const single = stepOf(run.json, "bridge_single");
     assert.equal(single[0].level, "warn");
-    assert.match(single[0].message, /古い版/);
+    assert.match(single[0].message, /古いバージョン/);
   } finally {
     child?.kill();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("claude コマンドは差し替えられる（一時フォルダの偽物で登録し、呼ばれた引数を確かめる）", { timeout: 60_000 }, async () => {
+test("claude コマンドは差し替えられる（一時フォルダの偽物で登録し、呼ばれた引数を確認する）", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-fakecli-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -1750,7 +1750,7 @@ test("claude コマンドは差し替えられる（一時フォルダの偽物�
 });
 
 test(
-  "試験中は、PATH に claude があり書き先が既定の場所（CLAUDE_CONFIG_DIR）でも、claude コマンドを呼ばない（子プロセスで確かめる）",
+  "テスト中は、PATH に claude があり書き先が既定の場所（CLAUDE_CONFIG_DIR）でも、claude コマンドを呼ばない（子プロセスで確認する）",
   { timeout: 60_000 },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-noclaude-"));
@@ -1854,7 +1854,7 @@ test("記録を無くしてから入れ直しても、取り消しで古い自�
 });
 
 test(
-  "記録が無くても、ポートで待ち受けている橋渡しを確かめてから止める／同じファイル名でも別の場所のプロセスは止めない",
+  "記録が無くても、ポートで待ち受けているブリッジを確認してから止める／同じファイル名でも別の場所のプロセスは止めない",
   { timeout: 180_000, skip: !IS_WINDOWS && "プロセスの確認は Windows だけ" },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-stop-"));
@@ -1879,7 +1879,7 @@ test(
 
       // 入口が一致するプロセスは、記録が無くてもポートから見つけて止める
       assert.equal(await quietMain(sandboxArgs(dir, ["--uninstall", "--bridge", bridge, "--port", String(port)])), 0);
-      assert.equal((await probeBridge(port)).state, "down", "ポートで待ち受けている橋渡しを止めた");
+      assert.equal((await probeBridge(port)).state, "down", "ポートで待ち受けているブリッジを止めた");
     } finally {
       for (const child of children) child.kill();
       rmSync(dir, { recursive: true, force: true });
@@ -1888,7 +1888,7 @@ test(
 );
 
 test(
-  "取り消しで橋渡しを止めたあと、別の橋渡し（Claude が起動した client 役）がポートを引き継いだら、止めずに知らせる",
+  "取り消しでブリッジを止めたあと、別のブリッジ（Claude が起動した client 役）がポートを引き継いだら、止めずに通知する",
   { timeout: 180_000, skip: !IS_WINDOWS && "プロセスの確認は Windows だけ" },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-takeover-"));
@@ -1911,12 +1911,12 @@ test(
 
       const run = await runJson([...args, "--uninstall"]);
       assert.equal(run.code, 0, run.stdout);
-      assert.equal(stepOf(run.json, "bridge_stop")[0].level, "ok", "画面用の橋渡しは止めた");
+      assert.equal(stepOf(run.json, "bridge_stop")[0].level, "ok", "画面用のブリッジは止めた");
       const takeover = stepOf(run.json, "bridge_takeover");
       assert.equal(takeover.length, 1, JSON.stringify(run.json.steps));
       assert.match(takeover[0].message, new RegExp(`プロセス ${client.pid}`));
       const after = await probeBridge(port);
-      assert.equal(after.health?.pid, client.pid, "引き継いだ橋渡しは止めていない");
+      assert.equal(after.health?.pid, client.pid, "引き継いだブリッジは止めていない");
     } finally {
       client?.kill();
       // 途中で失敗して、導入が起動した画面用の偽の橋渡しが残っていれば止める
@@ -1927,7 +1927,7 @@ test(
 );
 
 test(
-  "Claude Code / Claude Desktop が起動した橋渡し（--no-mcp なし）がポートを持っていたら、導入はそう出し、取り消しでも止めない",
+  "Claude Code / Claude Desktop が起動したブリッジ（--no-mcp なし）がポートを持っていたら、導入はそう出し、取り消しでも止めない",
   { timeout: 120_000, skip: !IS_WINDOWS && "プロセスの確認は Windows だけ" },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-claudeowned-"));
@@ -1947,14 +1947,14 @@ test(
       assert.equal(started.length, 1, JSON.stringify(install.json.steps));
       assert.match(started[0].message, new RegExp(`Claude Code / Claude Desktop が起動したもの（プロセス ${claudeBridge.pid}）`));
       const state = JSON.parse(readFileSync(path.join(dir, "state", "setup.json"), "utf8"));
-      assert.equal(state.bridgePid, null, "Claude が起動した橋渡しの番号は記録しない");
+      assert.equal(state.bridgePid, null, "Claude が起動したブリッジの番号は記録しない");
 
       const uninstall = await runJson([...args, "--uninstall"]);
       assert.equal(uninstall.code, 0, uninstall.stdout);
       const stop = stepOf(uninstall.json, "bridge_stop");
       assert.equal(stop[0].level, "warn");
       assert.match(stop[0].message, /止めていません/);
-      assert.equal((await probeBridge(port)).health?.pid, claudeBridge.pid, "Claude が起動した橋渡しは動いたまま");
+      assert.equal((await probeBridge(port)).health?.pid, claudeBridge.pid, "Claude が起動したブリッジは動いたまま");
       assert.equal(claudeBridge.exitCode, null);
     } finally {
       claudeBridge?.kill();
@@ -1982,7 +1982,7 @@ const handler = (req, res) => {
     res.end(JSON.stringify({ ok: false, error: "upgrade_required" }));
     return;
   }
-  // 改名前の橋渡しは、知らない経路に画面の HTML を返す
+  // 改名前のブリッジは、知らない経路に画面の HTML を返す
   res.writeHead(200, { "content-type": "text/html" });
   res.end("<!doctype html><title>mxstudio</title>");
 };
@@ -2013,7 +2013,7 @@ test("testSandboxProblem: --legacy-state-dir も一時フォルダの中で、�
   assert.ok(realWriteLocations({}, path.join("C:", "home"), os.tmpdir()).includes(path.join("C:", "home", ".config", "mxstudio")));
 });
 
-test("findLegacyLeftovers / legacyStatusStep: 改名前の登録・既定の Skill の写し・ショートカット・記録を見つける（何も書き換えない）", () => {
+test("findLegacyLeftovers / legacyStatusStep: 改名前の登録・既定の Skill のコピー・ショートカット・記録を見つける（何も書き換えない）", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-leftovers-"));
   try {
     const paths = {
@@ -2057,7 +2057,7 @@ test("findLegacyLeftovers / legacyStatusStep: 改名前の登録・既定の Ski
     assert.equal(readFileSync(paths.claudeCodeConfig, "utf8"), before, "何も書き換えない");
     const status = legacyStatusStep(found, true, 8788);
     assert.equal(status.level, "warn");
-    assert.match(status.message, /ポート 8788 で動いている改名前の橋渡し/);
+    assert.match(status.message, /ポート 8788 で動いている改名前のブリッジ/);
     assert.match(status.message, /Claude Code の登録/);
     assert.match(status.hint, /mxstage\.cmd/);
   } finally {
@@ -2065,7 +2065,7 @@ test("findLegacyLeftovers / legacyStatusStep: 改名前の登録・既定の Ski
   }
 });
 
-test("改名前（mxstudio）の導入が残したものを片付けて移す（登録・Skill の写し・ショートカット・利用者の Skill・語の一覧）。2 回目は何も変えず、取り消しでも外す", { timeout: 180_000 }, async () => {
+test("改名前（mxstudio）の導入が残したものを片付けて移す（登録・Skill のコピー・ショートカット・利用者の Skill・語の一覧）。2 回目は何も変えず、取り消しでも削除する", { timeout: 180_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-migrate-"));
   let port = null;
   try {
@@ -2142,19 +2142,19 @@ test("改名前（mxstudio）の導入が残したものを片付けて移す（
     const first = await runJson(common);
     assert.equal(first.code, 0, first.stdout);
     const ids = first.json.steps.map((s) => s.id);
-    assert.ok(ids.indexOf("legacy") < ids.indexOf("port"), "ポートを確かめる前に移す");
+    assert.ok(ids.indexOf("legacy") < ids.indexOf("port"), "ポートを確認する前に移す");
     const level = (id) => stepOf(first.json, id).map((s) => s.level);
     assert.deepEqual(level("legacy_claude_code"), ["ok"]);
     assert.deepEqual(level("legacy_claude_desktop"), ["ok"]);
-    assert.deepEqual(level("legacy_antigravity"), ["warn"], "利用者の登録は残して知らせる");
+    assert.deepEqual(level("legacy_antigravity"), ["warn"], "利用者の登録は残して通知する");
     assert.deepEqual(level("legacy_codex"), ["ok"]);
-    assert.deepEqual(level("legacy_codex_skills"), ["warn"], "書き換えられた写しは残して知らせる");
+    assert.deepEqual(level("legacy_codex_skills"), ["warn"], "書き換えられたコピーは残して通知する");
     assert.deepEqual(level("legacy_copy"), ["ok"]);
     assert.deepEqual(level("legacy_shortcut"), ["ok"]);
     assert.deepEqual(level("legacy_state"), ["ok"]);
 
     const code = JSON.parse(readFileSync(codeConfig, "utf8"));
-    assert.equal("mxstudio" in code.mcpServers, false, "Claude Code から改名前の登録を外す");
+    assert.equal("mxstudio" in code.mcpServers, false, "Claude Code から改名前の登録を削除する");
     assert.deepEqual(code.mcpServers.other, otherEntry, "ほかの登録は残す");
     assert.deepEqual(code.mcpServers.mxstage.args, [bridge, "--port", String(port)]);
     const desktop = JSON.parse(readFileSync(desktopConfig, "utf8"));
@@ -2164,7 +2164,7 @@ test("改名前（mxstudio）の導入が残したものを片付けて移す（
     assert.deepEqual(antigravity.mcpServers.mxstudio, someoneElse, "利用者の登録は残す");
     assert.ok(antigravity.mcpServers.mxstage);
     const codexText = readFileSync(codexConfig, "utf8");
-    assert.equal(findCodexTable(codexText, "mxstudio").start, -1, "Codex からも外す");
+    assert.equal(findCodexTable(codexText, "mxstudio").start, -1, "Codex からも削除する");
     assert.ok(findCodexTable(codexText).block, "Codex に mxstage を登録する");
     assert.match(codexText, /\[mcp_servers\.other\]\ncommand = "other"/, "ほかの表は残す");
 
@@ -2174,14 +2174,14 @@ test("改名前（mxstudio）の導入が残したものを片付けて移す（
     assert.ok(existsSync(path.join(claudeSkills, "mxstage-workbench", "SKILL.md")), "新しい既定の Skill が入る");
     assert.equal(existsSync(path.join(oldGeminiSkills, "mxstudio-workbench")), false);
     assert.equal(existsSync(path.join(oldGeminiSkills, "my-flow")), false);
-    assert.ok(existsSync(path.join(dir, "gemini", "config", "skills", "my-flow", "SKILL.md")), "Antigravity には今の置き場所に写す");
-    assert.ok(existsSync(path.join(agentsSkills, "mxstudio-workbench", "SKILL.md")), "書き換えられた写しは消さない");
+    assert.ok(existsSync(path.join(dir, "gemini", "config", "skills", "my-flow", "SKILL.md")), "Antigravity には今の置き場所にコピーする");
+    assert.ok(existsSync(path.join(agentsSkills, "mxstudio-workbench", "SKILL.md")), "書き換えられたコピーは消さない");
 
     // 利用者の Skill と語の一覧を新しい置き場所へ写し、改名前の置き場所は残す
     const stateDir = path.join(dir, "state");
     assert.equal(readFileSync(path.join(stateDir, "skills", "my-flow", "SKILL.md"), "utf8"), userText);
     assert.equal(readFileSync(path.join(stateDir, "publish-terms.txt"), "utf8"), "客先の名前\n");
-    assert.ok(existsSync(path.join(stateDir, "migrated-from-mxstudio.json")), "写し終えた印");
+    assert.ok(existsSync(path.join(stateDir, "migrated-from-mxstudio.json")), "コピー終えた印");
     assert.ok(existsSync(path.join(legacyDir, "skills", "my-flow", "SKILL.md")), "改名前の置き場所は消さない");
     assert.equal(existsSync(path.join(legacyDir, "setup.json")), false);
     assert.ok(existsSync(path.join(legacyDir, "setup.migrated.json")), "改名前の記録は改める");
@@ -2197,7 +2197,7 @@ test("改名前（mxstudio）の導入が残したものを片付けて移す（
     assert.equal(again.code, 0, again.stdout);
     const configsAfter = [codeConfig, desktopConfig, antigravityConfig, codexConfig].map((f) => readFileSync(f, "utf8"));
     assert.deepEqual(configsAfter, configsBefore);
-    assert.equal(existsSync(path.join(stateDir, "skills", "my-flow")), false, "消した利用者の Skill を写し直さない");
+    assert.equal(existsSync(path.join(stateDir, "skills", "my-flow")), false, "消した利用者の Skill をコピー直さない");
     assert.deepEqual(stepOf(again.json, "legacy_copy"), []);
     assert.deepEqual(stepOf(again.json, "legacy_antigravity").map((s) => s.level), ["warn"]);
     assert.deepEqual(stepOf(again.json, "legacy_skill_copies").map((s) => s.level), ["warn"]);
@@ -2215,7 +2215,7 @@ test("改名前（mxstudio）の導入が残したものを片付けて移す（
     const removed = await runJson([...common, "--uninstall"]);
     assert.equal(removed.code, 0, removed.stdout);
     const codeAfter = JSON.parse(readFileSync(codeConfig, "utf8"));
-    assert.deepEqual(Object.keys(codeAfter.mcpServers), ["other"], "mxstage も mxstudio も外す");
+    assert.deepEqual(Object.keys(codeAfter.mcpServers), ["other"], "mxstage も mxstudio も削除する");
   } finally {
     if (port !== null) await stopFakeBridgeOn(port);
     rmSync(dir, { recursive: true, force: true });
@@ -2223,7 +2223,7 @@ test("改名前（mxstudio）の導入が残したものを片付けて移す（
 });
 
 test(
-  "ポートの改名前の橋渡し: 画面用（--no-mcp）なら止めて移す。LLM のアプリが起動したもの・引き継いだものがいれば、何も書き換えずに止まる",
+  "ポートの改名前のブリッジ: 画面用（--no-mcp）なら止めて移す。LLM のアプリが起動したもの・引き継いだものがいれば、何も書き換えずに止まる",
   { timeout: 180_000, skip: !IS_WINDOWS && "プロセスの確認は Windows だけ" },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-renamed-"));
@@ -2275,7 +2275,7 @@ test(
       const takenOver = await runJson(args);
       assert.equal(takenOver.code, 1, takenOver.stdout);
       assert.match(stepOf(takenOver.json, "legacy_bridge")[0].message, /引き継ぎました/);
-      assert.ok(await waitFor(async () => serve.exitCode !== null), "画面用の改名前の橋渡しは止めた");
+      assert.ok(await waitFor(async () => serve.exitCode !== null), "画面用の改名前のブリッジは止めた");
       assert.ok("mxstudio" in JSON.parse(readFileSync(codeConfig, "utf8")).mcpServers, "設定は書き換えていない");
       client.kill();
       assert.ok(await waitFor(async () => !(await legacyUp())));
@@ -2287,8 +2287,8 @@ test(
       const migrated = await runJson(args);
       assert.equal(migrated.code, 0, migrated.stdout);
       assert.equal(stepOf(migrated.json, "legacy_bridge")[0].level, "ok");
-      assert.ok(await waitFor(async () => alone.exitCode !== null), "改名前の橋渡しは止まった");
-      assert.equal((await probeBridge(port)).health?.name, "mxstage-bridge", "新しい橋渡しがポートを持つ");
+      assert.ok(await waitFor(async () => alone.exitCode !== null), "改名前のブリッジは止まった");
+      assert.equal((await probeBridge(port)).health?.name, "mxstage-bridge", "新しいブリッジがポートを持つ");
       const code = JSON.parse(readFileSync(codeConfig, "utf8"));
       assert.equal("mxstudio" in code.mcpServers, false);
       assert.ok(code.mcpServers.mxstage);
@@ -2300,7 +2300,7 @@ test(
   },
 );
 
-test("動いている橋渡しの取り決めの版（protocol）が、このリポジトリの橋渡しと違えば --status で警告する", { timeout: 60_000 }, async () => {
+test("動いているブリッジの取り決めのバージョン（protocol）が、このリポジトリのブリッジと違えば --status で警告する", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-protocol-"));
   let child = null;
   try {
@@ -2315,7 +2315,7 @@ test("動いている橋渡しの取り決めの版（protocol）が、このリ
     const run = await runJson([...sandboxArgs(dir), "--status", "--port", String(port), "--bridge", bridge]);
     const single = stepOf(run.json, "bridge_single");
     assert.equal(single[0].level, "warn", JSON.stringify(single));
-    assert.match(single[0].message, /動いている橋渡し: 1/);
+    assert.match(single[0].message, /動いているブリッジ: 1/);
     assert.match(single[0].message, /このリポジトリ: 2/);
   } finally {
     child?.kill();
@@ -2324,7 +2324,7 @@ test("動いている橋渡しの取り決めの版（protocol）が、このリ
 });
 
 test(
-  "自動起動とデスクトップのショートカットを作り、取り消しで消す（日本語のフォルダ名でも。中身も確かめる）",
+  "自動起動とデスクトップのショートカットを作り、取り消しで消す（日本語のフォルダ名でも。中身も確認する）",
   { timeout: 180_000, skip: !IS_WINDOWS && "ショートカットは Windows だけ" },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-lnk-"));
@@ -2381,13 +2381,13 @@ test("--dry-run では何も書き換えない", { timeout: 60_000 }, async () =
     assert.equal(code, 0);
     assert.equal(readFileSync(codeConfig, "utf8"), before, "設定ファイルは変わらない");
     assert.equal(existsSync(path.join(dir, "state", "setup.json")), false, "記録も書かない");
-    assert.equal((await probeBridge(port)).state, "down", "橋渡しも起動しない");
+    assert.equal((await probeBridge(port)).state, "down", "ブリッジも起動しない");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("橋渡しの入口が無いときは、何も書き換えずに NG で終わる", { timeout: 60_000 }, async () => {
+test("ブリッジの入口が無いときは、何も書き換えずに NG で終わる", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-nobridge-"));
   try {
     const codeConfig = path.join(dir, "claude-code.json");
@@ -2507,7 +2507,7 @@ test("findDesktopExtension: 拡張機能（.mcpb）の MX Stage を manifest の
   }
 });
 
-test("Claude Desktop の Microsoft Store 版: パッケージの中の設定にも登録し（控えを取る）、状態に出し、取り消しで外す", { timeout: 120_000 }, async () => {
+test("Claude Desktop の Microsoft Store 版: パッケージの中の設定にも登録し（バックアップを取る）、状態に出し、取り消しで削除する", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-msix-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -2533,7 +2533,7 @@ test("Claude Desktop の Microsoft Store 版: パッケージの中の設定に�
     assert.deepEqual(written.mcpServers.mxstage, expected, "Microsoft Store 版の設定に登録する");
     assert.deepEqual(written.mcpServers.other, other, "ほかのサーバは残す");
     assert.deepEqual(written.preferences, { sidebarMode: "chat" });
-    assert.deepEqual(JSON.parse(readFileSync(standardConfig, "utf8")).mcpServers.mxstage, expected, "ふつうの版の設定にも登録する");
+    assert.deepEqual(JSON.parse(readFileSync(standardConfig, "utf8")).mcpServers.mxstage, expected, "ふつうのバージョンの設定にも登録する");
     const msixStep = stepOf(first.json, "claude_desktop_msix");
     assert.equal(msixStep.length, 1);
     assert.equal(msixStep[0].level, "ok");
@@ -2547,8 +2547,8 @@ test("Claude Desktop の Microsoft Store 版: パッケージの中の設定に�
     const desktopBackups = state.backups.filter((b) => path.basename(b).startsWith("claude_desktop_config.json."));
     assert.equal(desktopBackups.length, 2, state.backups.join("\n"));
     const backedUp = desktopBackups.map((b) => JSON.parse(readFileSync(b, "utf8")));
-    assert.ok(backedUp.some((j) => j.preferences?.sidebarMode === "chat"), "Microsoft Store 版の控え");
-    assert.ok(backedUp.some((j) => j.preferences === undefined), "ふつうの版の控え");
+    assert.ok(backedUp.some((j) => j.preferences?.sidebarMode === "chat"), "Microsoft Store 版のバックアップ");
+    assert.ok(backedUp.some((j) => j.preferences === undefined), "ふつうのバージョンのバックアップ");
     assert.equal(state.previous["claudeDesktopMsix:Claude_pzs8sxrjxfjjc"], null, "前に MX Stage は無かったので戻す先は無い");
 
     // --- 状態を見る ---
@@ -2564,7 +2564,7 @@ test("Claude Desktop の Microsoft Store 版: パッケージの中の設定に�
     // --- 取り消し ---
     assert.equal(await quietMain([...common, "--uninstall"]), 0);
     const after = JSON.parse(readFileSync(msixConfig, "utf8"));
-    assert.equal("mxstage" in after.mcpServers, false, "Microsoft Store 版からも外す");
+    assert.equal("mxstage" in after.mcpServers, false, "Microsoft Store 版からも削除する");
     assert.deepEqual(after.mcpServers.other, other);
     assert.equal("mxstage" in JSON.parse(readFileSync(standardConfig, "utf8")).mcpServers, false);
   } finally {
@@ -2598,7 +2598,7 @@ test("Claude Desktop が入っていない（設定フォルダが無い）な�
 });
 
 test(
-  "Claude Desktop に拡張機能（.mcpb）の MX Stage が入っていて有効なら、設定ファイルには登録せず、前にこの導入が書いた登録だけを外す",
+  "Claude Desktop に拡張機能（.mcpb）の MX Stage が入っていて有効なら、設定ファイルには登録せず、前にこの導入が書いた登録だけを削除する",
   { timeout: 120_000 },
   async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-mcpb-"));
@@ -2620,17 +2620,17 @@ test(
       const id = putDesktopExtension(dir);
       const second = await runJson(common);
       assert.equal(second.code, 0, second.stdout);
-      assert.equal("mxstage" in readDesktop().mcpServers, false, "設定ファイルからは外す");
+      assert.equal("mxstage" in readDesktop().mcpServers, false, "設定ファイルからは削除する");
       assert.deepEqual(readDesktop().mcpServers.other, other, "ほかのサーバは残す");
       const s = stepOf(second.json, "claude_desktop")[0];
       assert.equal(s.level, "ok");
       assert.match(s.message, /拡張機能（\.mcpb）/);
       assert.match(s.message, new RegExp(id.replace(/\./g, "\\.")));
-      assert.match(s.message, /外しました/);
-      assert.match(s.hint, /控え/);
+      assert.match(s.message, /削除しました/);
+      assert.match(s.hint, /バックアップ/);
       assert.equal(second.json.result.installed.claudeDesktopExtension, id);
       assert.equal(second.json.result.installed.claudeDesktop, false);
-      assert.equal(stepOf(second.json, "claude_desktop_restart").length, 1, "外したので再起動を案内する");
+      assert.equal(stepOf(second.json, "claude_desktop_restart").length, 1, "削除したので再起動を案内する");
       const printed = await runMain(common);
       assert.match(printed.stdout, /拡張機能（\.mcpb）の MX Stage を使います/);
 
@@ -2639,7 +2639,7 @@ test(
       const third = await runJson(common);
       assert.equal(readFileSync(desktopConfig, "utf8"), before);
       assert.equal(stepOf(third.json, "claude_desktop")[0].level, "ok");
-      assert.doesNotMatch(stepOf(third.json, "claude_desktop")[0].message, /外しました/);
+      assert.doesNotMatch(stepOf(third.json, "claude_desktop")[0].message, /削除しました/);
       assert.equal(stepOf(third.json, "claude_desktop_restart").length, 0);
 
       // 状態を見る
@@ -2700,7 +2700,7 @@ test(
       const id = putDesktopExtension(dir);
       const skipped = await runJson(common);
       assert.equal(skipped.code, 0, skipped.stdout);
-      assert.equal("mxstage" in readCode().mcpServers, false, "Claude Code からは外す");
+      assert.equal("mxstage" in readCode().mcpServers, false, "Claude Code からは削除する");
       assert.deepEqual(readCode().mcpServers.other, other, "ほかのサーバは残す");
       assert.equal(readCode().numStartups, 2, "ほかの設定も残す");
       const s = stepOf(skipped.json, "claude_code");
@@ -2708,13 +2708,13 @@ test(
       assert.equal(s[0].level, "ok");
       assert.match(s[0].message, /Code タブは拡張機能から MX Stage を受け取ります/);
       assert.match(s[0].message, /ターミナルの Claude Code では MX Stage を使えません/);
-      assert.match(s[0].message, /外しました/);
+      assert.match(s[0].message, /削除しました/);
       assert.match(s[0].message, new RegExp(id.replace(/\./g, "\\.")));
-      assert.match(s[0].hint, /控え/);
+      assert.match(s[0].hint, /バックアップ/);
       assert.match(s[0].hint, /--claude-code/);
       assert.equal(skipped.json.result.installed.claudeCode, false);
-      assert.ok(JSON.parse(readFileSync(statePath, "utf8")).backups.some((b) => path.basename(b).startsWith("claude-code.json.")), "外す前に控えを取った");
-      assert.equal(stepOf(skipped.json, "skills")[0].level, "ok", "Skill はこれまでどおり写す");
+      assert.ok(JSON.parse(readFileSync(statePath, "utf8")).backups.some((b) => path.basename(b).startsWith("claude-code.json.")), "削除する前にバックアップを取った");
+      assert.equal(stepOf(skipped.json, "skills")[0].level, "ok", "Skill はこれまでどおりコピーする");
       assert.match((await runMain(common)).stdout, /Claude Code: 登録していません/);
 
       // 状態を見る: 登録していないのが正しいと出す
@@ -2731,7 +2731,7 @@ test(
       assert.equal(JSON.parse(readFileSync(statePath, "utf8")).claudeCodeForced, true);
       const keep = await runJson(common);
       assert.equal(keep.code, 0, keep.stdout);
-      assert.ok(readCode().mcpServers.mxstage, "前回 --claude-code を付けたので、付けなくても外さない");
+      assert.ok(readCode().mcpServers.mxstage, "前回 --claude-code を付けたので、付けなくても削除しない");
       assert.match(stepOf(keep.json, "claude_code_duplicate")[0].message, /前回 --claude-code/);
       const forcedStatus = await runJson([...common, "--status"]);
       assert.equal(stepOf(forcedStatus.json, "claude_code")[0].level, "warn");
@@ -2768,7 +2768,7 @@ test(
   },
 );
 
-test("--no-claude-desktop: Claude Desktop の設定に触らない（試験の囲いでも --claude-desktop-config が要らない）", { timeout: 120_000 }, async () => {
+test("--no-claude-desktop: Claude Desktop の設定に触らない（テストの囲いでも --claude-desktop-config が不要）", { timeout: 120_000 }, async () => {
   assert.equal(parseArgs(["--no-claude-desktop"]).claudeDesktop, false);
   assert.equal(parseArgs([]).claudeDesktop, true);
   assert.equal(parseArgs([]).claudeCode, false);
@@ -2813,7 +2813,7 @@ test("--no-claude-desktop: Claude Desktop の設定に触らない（試験の�
   }
 });
 
-test("--no-bob / bobPaths / bobWanted / skillTargets: ~/.bob があるときだけ IBM Bob に登録し、Skill は ~/.bob/skills に写す", () => {
+test("--no-bob / bobPaths / bobWanted / skillTargets: ~/.bob があるときだけ IBM Bob に登録し、Skill は ~/.bob/skills にコピーする", () => {
   assert.equal(parseArgs(["--no-bob"]).bob, false);
   assert.equal(parseArgs([]).bob, true);
   assert.equal(parseArgs(["--bob-dir", "x"]).bobDir, "x");
@@ -2844,7 +2844,7 @@ test("--no-bob / bobPaths / bobWanted / skillTargets: ~/.bob があるときだ�
   assert.match(testSandboxProblem(parseArgs([...without, ...base, "--bob-dir", path.join(os.homedir(), ".bob")])) ?? "", /--bob-dir が/);
 });
 
-test("IBM Bob: 入っていれば ~/.bob/settings/mcp.json に登録し Skill も写す（ほかのサーバは残す）。状態に出し、取り消しで外す。入っていなければ・--no-bob なら触らない", { timeout: 120_000 }, async () => {
+test("IBM Bob: 入っていれば ~/.bob/settings/mcp.json に登録し Skill もコピーする（ほかのサーバは残す）。状態に出し、取り消しで削除する。入っていなければ・--no-bob なら触らない", { timeout: 120_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-bob-"));
   try {
     const bridge = path.join(dir, "fake-bridge.mjs");
@@ -2887,7 +2887,7 @@ test("IBM Bob: 入っていれば ~/.bob/settings/mcp.json に登録し Skill �
     const s = stepOf(first.json, "bob")[0];
     assert.equal(s.level, "ok");
     assert.match(s.hint, /IBM Bob を再起動/);
-    assert.match(s.hint, /控え/);
+    assert.match(s.hint, /バックアップ/);
     assert.ok(first.json.result.installed.bob);
     for (const skill of repoSkills) {
       assert.equal(readFileSync(path.join(bobSkills, skill.name, "SKILL.md"), "utf8"), skill.text, `${skill.name} を IBM Bob にも入れた`);
@@ -2925,7 +2925,7 @@ test("IBM Bob: 入っていれば ~/.bob/settings/mcp.json に登録し Skill �
 // 最後に: 本物の設定ファイルとフォルダに触れていない（この試験の前後で更新時刻を比べる）
 // ---------------------------------------------------------------------------
 
-test("Node は 22.6 以上だけを受け付ける（橋渡しは --experimental-strip-types で動く）", () => {
+test("Node は 22.6 以上だけを受け付ける（ブリッジは --experimental-strip-types で動く）", () => {
   for (const v of ["22.6.0", "22.19.0", "v22.6.0", "23.0.0", "24.1.2"]) assert.equal(nodeVersionOk(v), true, v);
   for (const v of ["22.5.1", "22.0.0", "20.18.0", "18.20.4", ""]) assert.equal(nodeVersionOk(v), false, v);
 });
@@ -2991,7 +2991,7 @@ test("npmEnv:npm には IBM のテレメトリを止める変数を渡し、ほ�
 // 起動の台本（チャットからの更新。scripts/launch.mjs・src/bridge/selfUpdate.ts）
 // ---------------------------------------------------------------------------
 
-test("起動の台本: 登録の形・node の引数・この導入のものかの見分け", () => {
+test("起動スクリプト: 登録の形・node の引数・この導入のものかの見分け", () => {
   const launcher = "C:\\Users\\u\\.config\\mxstage\\launch.mjs";
   assert.deepEqual(nodeFlagsFor(launcher, () => true), ["--experimental-strip-types"], "台本は .ts の入口を読み込むので型を取り除く指定を付ける");
   assert.deepEqual(bridgeArgs(launcher, 8788), ["--experimental-strip-types", launcher, "--port", "8788"]);
@@ -3006,7 +3006,7 @@ test("起動の台本: 登録の形・node の引数・この導入のものか�
   assert.equal(isSetupShapedEntry({ command: "node", args: ["C:\\other\\run.mjs", "--port", "8788"] }), false);
 });
 
-test("planLaunchState: 版のフォルダ・開発用の clone・main のままの clone で、どの版を起こすかを決める", () => {
+test("planLaunchState: バージョンのフォルダ・開発用の clone・main のままの clone で、どのバージョンを起こすかを決める", () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "mxs-plan-"));
   const stateDir = path.join(root, "state");
   const repo = path.join(root, "mxstage");
@@ -3032,7 +3032,7 @@ test("planLaunchState: 版のフォルダ・開発用の clone・main のまま�
   const newer = planLaunchState({ ...withGit, git: mainClone("a".repeat(40)), ancestor: () => true });
   assert.deepEqual(newer.next.current, cur);
   assert.deepEqual(newer.next.ready, rdy);
-  assert.equal(newer.forward, null, "版のフォルダに setup-local.mjs が無ければ任せない");
+  assert.equal(newer.forward, null, "バージョンのフォルダに setup-local.mjs が無ければ任せない");
 
   // git pull で clone の方が新しくなった: clone を起こす
   const pulled = planLaunchState({ ...withGit, git: mainClone("a".repeat(40)), ancestor: () => false });
@@ -3050,14 +3050,14 @@ test("planLaunchState: 版のフォルダ・開発用の clone・main のまま�
   const seed = { entry, root: repo };
   const inVersion = planLaunchState({ repoRoot: rdy.dir, stateDir, entry: path.join(rdy.dir, "src", "bridge", "cli.ts"), state: { ...base, seed }, git: () => null, ancestor: () => null });
   assert.equal(inVersion.next.current.dir, rdy.dir);
-  assert.equal(inVersion.next.ready, null, "用意済みだった版から導入したので、用意済みの印は外す");
+  assert.equal(inVersion.next.ready, null, "用意済みだったバージョンから導入したので、用意済みの印は削除する");
   assert.deepEqual(inVersion.next.seed, seed);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("planLaunchState: 今の版の方が新しく、その版に導入があれば、その版に任せる（forward）", () => {
+test("planLaunchState: 今のバージョンの方が新しく、そのバージョンに導入があれば、そのバージョンに任せる（forward）", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-plan-fwd-"));
   try {
     const stateDir = path.join(dir, "state");
@@ -3080,7 +3080,7 @@ test("planLaunchState: 今の版の方が新しく、その版に導入があれ
 test("cloneDevReason: main のままの clone だけを null にする", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-devclone-"));
   try {
-    assert.match(cloneDevReason(dir, () => ""), /git の写しではない/);
+    assert.match(cloneDevReason(dir, () => ""), /git のコピーではない/);
     mkdirSync(path.join(dir, ".git"));
     const git = (over) => (args) => (args[0] === "remote" ? (over.origin ?? "git@github.com:mxstage/mxstage.git") : args[1] === "--abbrev-ref" ? (over.branch ?? "main") : args[0] === "status" ? (over.status ?? "") : null);
     assert.equal(cloneDevReason(dir, git({})), null);
@@ -3093,7 +3093,7 @@ test("cloneDevReason: main のままの clone だけを null にする", () => {
   }
 });
 
-test("今の入れ方（clone の入口を直接登録）から、入れ直しなしで起動の台本に移る。取り消しで台本と版のフォルダも消す", { timeout: 60_000 }, async () => {
+test("今の入れ方（clone の入口を直接登録）から、入れ直しなしで起動スクリプトに移る。取り消しで台本とバージョンのフォルダも消す", { timeout: 60_000 }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-setup-launcher-"));
   let port = null;
   try {
@@ -3110,7 +3110,7 @@ test("今の入れ方（clone の入口を直接登録）から、入れ直し�
     const run = await runJson([...sandboxArgs(dir), "--no-autostart", "--no-shortcut", "--port", String(port), "--bridge", bridge, "--launcher"]);
     assert.equal(run.code, 0, run.stdout);
     const launcherPath = launcherPathOf(path.join(dir, "state"));
-    assert.equal(readFileSync(launcherPath, "utf8"), readFileSync(path.join(REPO_ROOT, "scripts", "launch.mjs"), "utf8"), "台本を状態フォルダに写した");
+    assert.equal(readFileSync(launcherPath, "utf8"), readFileSync(path.join(REPO_ROOT, "scripts", "launch.mjs"), "utf8"), "台本を状態フォルダにコピーした");
     assert.equal(stepOf(run.json, "launcher")[0]?.level, "ok", run.stdout);
     const versions = readVersions(path.join(dir, "state"));
     assert.deepEqual(versions.seed, { entry: bridge, root: REPO_ROOT });
@@ -3147,7 +3147,7 @@ test("今の入れ方（clone の入口を直接登録）から、入れ直し�
     assert.equal(existsSync(launcherPath), false);
     assert.equal(existsSync(path.join(dir, "state", "versions.json")), false);
     assert.equal(existsSync(path.join(dir, "state", "v")), false);
-    assert.equal(JSON.parse(readFileSync(codeConfig, "utf8")).mcpServers.mxstage, undefined, "台本を指す登録も外す");
+    assert.equal(JSON.parse(readFileSync(codeConfig, "utf8")).mcpServers.mxstage, undefined, "台本を指す登録も削除する");
   } finally {
     if (port !== null) await stopFakeBridgeOn(port);
     rmSync(dir, { recursive: true, force: true });

@@ -21,19 +21,19 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/** どの版を起こすかの記録（状態フォルダの直下） */
+/** どのバージョンを起こすかの記録（状態フォルダの直下） */
 export const VERSIONS_FILE = "versions.json";
-/** 版ごとのフォルダを置くところ（状態フォルダの下）。パスが長くなりすぎないよう短い名前にする */
+/** バージョンごとのフォルダを置くところ（状態フォルダの下）。パスが長くなりすぎないよう短い名前にする */
 export const VERSIONS_DIR = "v";
-/** 用意が終わった版のフォルダに置く印（版・commit・用意した時刻）。これが無いフォルダは起こさない */
+/** 用意が終わったバージョンのフォルダに置く印（バージョン・commit・用意した時刻）。これが無いフォルダは起こさない */
 export const READY_MARKER = ".mxstage-ready.json";
-/** 版のフォルダの中の橋渡しの入口 */
+/** バージョンのフォルダの中のブリッジの入口 */
 export const VERSION_ENTRY = ["src", "bridge", "cli.ts"];
-/** 版のフォルダの中の作業画面 */
+/** バージョンのフォルダの中の作業画面 */
 export const VERSION_APP = ["dist", "app", "index.html"];
-/** 橋渡しに「この台本から起こされた」と知らせる環境変数（値は台本の絶対パス） */
+/** ブリッジに「この台本から起こされた」と通知する環境変数（値は台本の絶対パス） */
 export const LAUNCHER_ENV = "MXSTAGE_LAUNCHER";
-/** 起こす版を出すだけの引数 */
+/** 起こすバージョンを出すだけの引数 */
 const CHECK_FLAG = "--launcher-check";
 
 function isFile(p) {
@@ -44,7 +44,7 @@ function isFile(p) {
   }
 }
 
-/** 版の記録を読む。無い・壊れているときは空の記録 */
+/** バージョンの記録を読む。無い・壊れているときは空の記録 */
 export function readVersions(stateDir) {
   const empty = { schema: 1, seed: null, current: null, ready: null, previous: null, lastPrepare: null, lastCheck: null };
   try {
@@ -63,7 +63,7 @@ export function readVersions(stateDir) {
   }
 }
 
-/** 版の記録を書く（途中で切れても壊れないよう、別の名前に書いてから置き換える） */
+/** バージョンの記録を書く（途中で切れても壊れないよう、別の名前に書いてから置き換える） */
 export function writeVersions(stateDir, state) {
   mkdirSync(stateDir, { recursive: true });
   const file = path.join(stateDir, VERSIONS_FILE);
@@ -87,12 +87,12 @@ function seedOf(v) {
   return { entry: v.entry, root: typeof v.root === "string" ? v.root : null };
 }
 
-/** 版のフォルダの入口 */
+/** バージョンのフォルダの入口 */
 export function versionEntry(dir) {
   return path.join(dir, ...VERSION_ENTRY);
 }
 
-/** 版のフォルダの中身がそろっているか（入口・作業画面・用意が終わった印） */
+/** バージョンのフォルダの中身がそろっているか（入口・作業画面・用意が終わった印） */
 export function versionComplete(dir, exists = isFile) {
   if (typeof dir !== "string" || dir === "") return false;
   return exists(versionEntry(dir)) && exists(path.join(dir, ...VERSION_APP)) && exists(path.join(dir, READY_MARKER));
@@ -128,7 +128,7 @@ async function main(argv) {
   const chosen = chooseLaunch(state);
   if (chosen.entry === null) {
     process.stderr.write(
-      `MX Stage: 起こせる版がありません（${path.join(stateDir, VERSIONS_FILE)}）。MX Stage を入れたフォルダで node scripts/setup-local.mjs を実行してください。\n` +
+      `MX Stage: 起こせるバージョンがありません（${path.join(stateDir, VERSIONS_FILE)}）。MX Stage を入れたフォルダで node scripts/setup-local.mjs を実行してください。\n` +
         `MX Stage: no version to start. Run node scripts/setup-local.mjs in the MX Stage folder.\n`,
     );
     return 1;
@@ -151,7 +151,7 @@ async function main(argv) {
   return 0;
 }
 
-/** 直接起動されたか（試験や導入から import しても起動しない）。リンク経由でも比べられるよう実体パスで比べる */
+/** 直接起動されたか（テストや導入から import しても起動しない）。リンク経由でも比べられるよう実体パスで比べる */
 function invokedDirectly() {
   if (!process.argv[1]) return false;
   try {

@@ -333,7 +333,7 @@ function SyncSection({ baseUrl, connected, locked, snapshot, onRefreshAll }: Syn
   );
 }
 
-/** 一覧の内訳: Maximo に定義された数、API で使える数（apimeta に載らず足した数）、API で使えないため読み込まない構造 */
+/** 一覧の内訳: Maximo に定義された数、API で使える数（apimeta に載らず追加した数）、API で使えないため読み込まない構造 */
 function ListSummary({ list }: { list: StoredApiList }) {
   const notApi = list.notApi ?? [];
   const groups = groupByUseWith(notApi);

@@ -265,7 +265,7 @@ describe("失敗の決着", () => {
     expect(tab.closeCode).toBeNull();
   });
 
-  it("つなぎ直したタブが知らせた様子をログに残す", async () => {
+  it("つなぎ直したタブが通知した様子をログに残す", async () => {
     const lines: string[] = [];
     const hub = new LocalHub({ timeoutScale: SCALE, log: (l) => lines.push(l) });
     const bridge = await startTestBridge({ hub });

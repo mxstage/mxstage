@@ -36,7 +36,7 @@ interface Form {
 interface EditState {
   form: Form;
   where: SkillPlace;
-  /** 編集を始めたときの版（新しく作るなら null） */
+  /** 編集を始めたときのバージョン（新しく作るなら null） */
   baseVersion: string | null;
   /** 案から保存する（案の置き場の印） */
   draftScope: string | null;

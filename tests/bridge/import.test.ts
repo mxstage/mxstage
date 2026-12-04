@@ -10,7 +10,7 @@ afterEach(async () => {
 });
 
 describe("ファイル名の後始末", () => {
-  it("パス区切りと制御文字を落とす", () => {
+  it("パス区切りと制御文字をダウンロードする", () => {
     expect(sanitizeFileName("a%00b%1Fc%7Fd.xlsx")).toBe("abcd.xlsx");
     expect(sanitizeFileName("C:\\work\\台帳.xlsx")).toBe("台帳.xlsx");
     expect(sanitizeFileName("/etc/passwd")).toBe("passwd");

@@ -26,7 +26,7 @@ export type RelayErrorCode = (typeof RelayErrorCode)[keyof typeof RelayErrorCode
 
 /** タイムアウト予算。Codex の既定ツールタイムアウト 60 秒を下回るように決めている */
 export const RELAY_TIMEOUTS = {
-  /** 裏の窓（最小化した Chrome など）のタブは、受け取りを返すまで 5〜12 秒かかることがある（2026-10-15 に計った） */
+  /** 裏のウィンドウ（最小化した Chrome など）のタブは、受け取りを返すまで 5〜12 秒かかることがある（2026-10-15 に計った） */
   ackMs: 15_000,
   readDeadlineMs: 25_000,
   maxDeadlineMs: 45_000,
@@ -69,7 +69,7 @@ export interface HelloMsg {
   focused: boolean;
   /** 作業にあるシートの数。シートの無いタブはフォーカスしても、シートのある primary を奪わない */
   sheets?: number;
-  /** つなぎ直したタブが知らせる直前の様子（止まっていた時間、切れた理由）。Hub はログに残すだけ */
+  /** つなぎ直したタブが通知する直前の様子（止まっていた時間、切れた理由）。Hub はログに残すだけ */
   diag?: string;
   /** 今つないでいる接続先（保存した接続先の ID・デモの ID・保存していない接続先の Maximo の URL）。つないでいなければ null */
   connection?: string | null;
@@ -157,7 +157,7 @@ export interface RolesMsg {
 }
 
 /**
- * 作業を別の窓へ移す（作業データを橋渡しの /_mxstage/handoff へ送らせる）。送り先の窓が「この窓に移す」を押したとき、
+ * 作業を別のウィンドウへ移す（作業データを橋渡しの /_mxstage/handoff へ送らせる）。送り先のウィンドウが「このウィンドウに移動」を押したとき、
  * 作業のある primary のタブへ送る。タブは作業を直列化して /_mxstage/handoff/upload?token= に送る（保存はしない）
  */
 export interface WorkspaceExportMsg {
@@ -165,7 +165,7 @@ export interface WorkspaceExportMsg {
   token: string;
 }
 
-/** 作業が別の窓に移り終わった。送り元のタブは作業を空にする */
+/** 作業が別のウィンドウに移り終わった。送り元のタブは作業を空にする */
 export interface WorkspaceReleaseMsg {
   type: "workspace.release";
   token: string;
@@ -190,7 +190,7 @@ export interface CancelMsg {
   reason: "deadline" | "mcp_cancelled" | "superseded";
 }
 
-/** 単回チケットで受け取った Excel などをタブへ流す（橋渡しは保存しない）。data は base64 */
+/** 単回チケットで受け取った Excel などをタブへ流す（ブリッジは保存しない）。data は base64 */
 export interface ImportChunkMsg {
   type: "import.chunk";
   importId: string;
@@ -202,7 +202,7 @@ export interface ImportChunkMsg {
   totalBytes: number;
 }
 
-/** hello を受け付けられないとき（プロトコルの版違いなど）に送ってから閉じる */
+/** hello を受け付けられないとき（プロトコルのバージョン違いなど）に送ってから閉じる */
 export interface ErrorFrameMsg {
   type: "error";
   code: RelayErrorCode;
@@ -244,7 +244,7 @@ export interface HubStatus {
  * Hub が MCP サーバに公開する呼び出し（src/bridge/hub.ts が実装し、client の橋渡しは primary へ中継する）。
  */
 export interface HubRpc {
-  /** onProgress はタブの tool.progress を受け取る（橋渡しが MCP の進捗通知に変換し、クライアントの無応答タイムアウトを延ばす） */
+  /** onProgress はタブの tool.progress を受け取る（ブリッジが MCP の進捗通知に変換し、クライアントの無応答タイムアウトを延ばす） */
   invoke(req: HubInvokeRequest, onProgress?: (p: InvokeProgress) => unknown): Promise<HubInvokeResponse>;
   status(): Promise<HubStatus>;
   /** インポートチケットで受け取ったファイルの断片を primary タブへ流す（保存しない） */
@@ -260,7 +260,7 @@ export interface HubRpc {
 export const WORK_SCREEN_TOOLS_ONLY =
   "Read, change and show the work screen only with the MX Stage tools. Never open, click or read it with browser or screen control tools (Claude in Chrome, computer use and the like): the work screen refuses calls from them. When the work screen is needed, call an MX Stage tool and MX Stage opens it.";
 
-/** MX Stage の道具が見えないとき（開き直しの直後など）の決まり（AI 向け） */
+/** MX Stage の道具が見えないとき（開き直しの直後など）のルール（AI 向け） */
 export const MXSTAGE_TOOLS_MISSING =
   "If the MX Stage tools are not visible (for example just after a restart), do not turn to a browser: wait a moment and check the tool list again, or ask the user in one line to restart Claude.";
 
@@ -270,7 +270,7 @@ export const MXSTAGE_TOOLS_MISSING =
  */
 export type WorkScreenOpenOutcome = "opened" | "waiting" | "failed" | "gave_up" | "off";
 
-/** 橋渡しが作業画面を既定のブラウザで開いた（開こうとした）ときに、AI に渡す文 */
+/** ブリッジが作業画面を既定のブラウザで開いた（開こうとした）ときに、AI に渡す文 */
 export function workScreenOpenMessage(outcome: WorkScreenOpenOutcome, appUrl: string): string {
   switch (outcome) {
     case "opened":

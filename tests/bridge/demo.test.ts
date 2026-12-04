@@ -28,7 +28,7 @@ import {
 } from "../../src/shared/demo.ts";
 import { rawRequest, startTestBridge, stopAll, waitFor } from "./support.ts";
 
-/** この製品が使うデータの版のフォルダ（v<版>） */
+/** この製品が使うデータのバージョンのフォルダ（v<バージョン>） */
 const V = `v${DEMO_DATA_VERSION}`;
 
 const dirs: string[] = [];
@@ -46,7 +46,7 @@ afterEach(async () => {
 const DATA_URL = "https://demo-data.example.test";
 const XLSX_NAME = "発注一覧_令和8年度上半期.xlsx";
 
-/** 置き場所の中身（v<版>/manifest.json と、言語ごとのファイル）を、小さな種から作る */
+/** 置き場所の中身（v<バージョン>/manifest.json と、言語ごとのファイル）を、小さな種から作る */
 function publishedFiles(): { files: Map<string, Buffer>; manifestSha: string } {
   const { osdefs, records } = seedToFiles(sampleSeed());
   const files = new Map<string, Buffer>();
@@ -107,7 +107,7 @@ function fileStore(dir = tempDir()): ConnectionStore {
 const SAME_ORIGIN = { "sec-fetch-site": "same-origin" };
 const JSON_HEADERS = { "content-type": "application/json", "sec-fetch-site": "same-origin" };
 
-describe("デモの決まりごと（src/shared/demo.ts）", () => {
+describe("デモのルールごと（src/shared/demo.ts）", () => {
   it("予約の ID・オリジン・ホストを見分ける", () => {
     expect(demoLangOfConnectionId("demo-ja")).toBe("ja");
     expect(demoLangOfConnectionId("demo-en")).toBe("en");
@@ -119,7 +119,7 @@ describe("デモの決まりごと（src/shared/demo.ts）", () => {
     expect(isReservedDemoHost("mxstage.example.com")).toBe(false);
   });
 
-  it("置き場所は https（と手元の http）だけ。それ以外は既定に戻す", () => {
+  it("置き場所は https（とローカルの http）だけ。それ以外は既定に戻す", () => {
     expect(normalizeDataUrl(undefined)).toBe(DEMO_DATA_URL);
     expect(normalizeDataUrl("http://127.0.0.1:8123/")).toBe("http://127.0.0.1:8123");
     expect(normalizeDataUrl("http://evil.example.com")).toBe(DEMO_DATA_URL);
@@ -132,8 +132,8 @@ describe("デモの決まりごと（src/shared/demo.ts）", () => {
   });
 });
 
-describe("落とす（DemoManager）", () => {
-  it("目録と各ファイルを SHA-256 で確かめて置き、次からはネットにつながずに使う", async () => {
+describe("ダウンロードする（DemoManager）", () => {
+  it("目録と各ファイルを SHA-256 で確認して置き、次からはネットにつながずに使う", async () => {
     const h = host();
     const dir = tempDir();
     await downloaded(h, "ja", dir);
@@ -211,7 +211,7 @@ describe("落とす（DemoManager）", () => {
     await waitFor(() => demo.status().loaded === null, 2_000);
   });
 
-  it("消すと落としたファイルが無くなり、もう一方の言語は残る", async () => {
+  it("消すとダウンロードしたファイルが無くなり、もう一方の言語は残る", async () => {
     const h = host();
     const dir = tempDir();
     const demo = await downloaded(h, "ja", dir);
@@ -224,7 +224,7 @@ describe("落とす（DemoManager）", () => {
     expect(existsSync(join(dir, V))).toBe(false);
   });
 
-  it("手元のファイルが壊れていれば読まない", async () => {
+  it("ローカルのファイルが壊れていれば読まない", async () => {
     const h = host();
     const dir = tempDir();
     const demo = await downloaded(h, "ja", dir);
@@ -234,7 +234,7 @@ describe("落とす（DemoManager）", () => {
 });
 
 describe("入口（/_mxstage/demo と /mx のデモの接続先）", () => {
-  it("落とす前は 409、落としたら手元の仮想 Maximo が答える（ネットの Maximo には出ない）", async () => {
+  it("ダウンロードする前は 409、ダウンロードしたらローカルの仮想 Maximo が答える（ネットの Maximo には出ない）", async () => {
     const h = host();
     let upstreamCalled = false;
     const requestImpl = (() => {
@@ -266,7 +266,7 @@ describe("入口（/_mxstage/demo と /mx のデモの接続先）", () => {
     expect(upstreamCalled).toBe(false);
   });
 
-  it("書き込みは手元の写しにだけ効き、「初めの状態に戻す」で元に戻る", async () => {
+  it("書き込みはローカルのコピーにだけ効き、「初めの状態に戻す」で元に戻る", async () => {
     const h = host();
     const demo = await downloaded(h);
     const bridge = await startTestBridge({ demo, connections: fileStore() });
@@ -318,7 +318,7 @@ describe("入口（/_mxstage/demo と /mx のデモの接続先）", () => {
     expect((await rawRequest(bridge, `${DEMO_EXCEL_PREFIX}ja/..%2Fmanifest.xlsx`, { headers: SAME_ORIGIN })).status).toBe(404);
   });
 
-  it("接続先の一覧に落とし済みのデモを別の配列で出し、最後に使った接続先にできる", async () => {
+  it("接続先の一覧にダウンロード済みのデモを別の配列で出し、最後に使った接続先にできる", async () => {
     const h = host();
     const dir = tempDir();
     const demo = manager(h, dir);

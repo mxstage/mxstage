@@ -66,7 +66,7 @@ export function legacyUserSkillsDir(home: string = homedir()): string {
   return join(legacyStateDir(home), USER_SKILLS_DIR_NAME);
 }
 
-/** 改名前の置き場所にだけある利用者の Skill と語の一覧を、新しい置き場所へ写す（1 回だけ） */
+/** 改名前の置き場所にだけある利用者の Skill と語の一覧を、新しい置き場所へコピーする（1 回だけ） */
 export function migrateLegacyFiles(opts: LegacyMigration): LegacyMigrationResult {
   const result: LegacyMigrationResult = { copied: [], failed: [] };
   if (!opts.enabled) return result;
@@ -114,7 +114,7 @@ export function migrateLegacyFiles(opts: LegacyMigration): LegacyMigrationResult
       // 書けなくても困らない（新しい置き場所に既にあるものは写さない）
     }
   }
-  if (result.copied.length > 0) opts.log?.(`改名前の置き場所（${from}）から写しました: ${result.copied.join(", ")}`);
+  if (result.copied.length > 0) opts.log?.(`改名前の置き場所（${from}）からコピーしました: ${result.copied.join(", ")}`);
   if (result.failed.length > 0) opts.log?.(`改名前の置き場所から写せませんでした: ${result.failed.join(" / ")}`);
   return result;
 }

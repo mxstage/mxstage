@@ -45,7 +45,7 @@ export interface CommitPanelProps {
 
 const MAX_RESULT_ROWS = 200;
 
-/** 「1 回の反映数」を覚えておく localStorage のキー（この窓・このブラウザだけ） */
+/** 「1 回の反映数」を覚えておく localStorage のキー（このウィンドウ・このブラウザだけ） */
 const BATCH_STORAGE_KEY = "mxstage.commit.batch";
 /** 件数を指定するときの上限（入力の打ち間違いで桁が増えすぎないように） */
 const MAX_BATCH = 100_000;

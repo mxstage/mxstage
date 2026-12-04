@@ -44,8 +44,8 @@ function setup() {
   return { ws, matches };
 }
 
-describe("突き合わせ先の列", () => {
-  it("一致は相手のキーと説明、候補が複数は件数と候補、見つからないは読み替えを足す", () => {
+describe("照合先の列", () => {
+  it("一致は相手のキーと説明、候補が複数は件数と候補、見つからないは読み替えを追加する", () => {
     const { ws, matches } = setup();
     const added: string[] = [];
     const col = matchColumn(ws, matches.get("日報")!, { onAddAlias: (row) => added.push(row.rowKey) });
@@ -54,7 +54,7 @@ describe("突き合わせ先の列", () => {
     expect(col.cell(row("1"))!.hover).toEqual(expect.arrayContaining(["読み替え「#(\\d) → $1号炉」（呼び名）"]));
     expect(col.cell(row("2"))).toMatchObject({ text: "▲ 候補 2", tone: "warn" });
     expect(col.cell(row("2"))!.hover).toEqual(expect.arrayContaining(["・W2 A ポンプ", "・W3 B ポンプ"]));
-    expect(col.cell(row("3"))).toMatchObject({ text: "見つからない", tone: "none", action: "読み替えを足す ›" });
+    expect(col.cell(row("3"))).toMatchObject({ text: "見つからない", tone: "none", action: "読み替えを追加する ›" });
     col.onClick!(row("1"), { x: 0, y: 0, width: 0, height: 0 });
     col.onClick!(row("3"), { x: 0, y: 0, width: 0, height: 0 });
     expect(added).toEqual(["3"]);

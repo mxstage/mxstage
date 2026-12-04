@@ -10,7 +10,7 @@ export interface RelayBadge {
   text: string;
   tone: BadgeTone;
   title: string;
-  /** 版違い: 再読み込みボタンを出す */
+  /** バージョン違い: 再読み込みボタンを出す */
   showReload: boolean;
 }
 

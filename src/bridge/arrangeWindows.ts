@@ -1,10 +1,10 @@
-// 作業画面と AI アシスタントの窓を、画面に左右に並べる（作業画面の上部バーのボタン。Windows だけ）。
-// - 作業画面の窓は、作業画面が一時的に付けた印（題名の「[arrange <印>]」）で見つける（ブラウザ・インストールしたアプリのどちらでも）。
-// - AI アシスタントの窓は、知っているアプリ（Codex・Claude・VS Code 系・Cursor・ChatGPT・ターミナルなど）の窓のうち、
-//   一番手前にあるもの（直前まで使っていた窓）にする。作業画面が AI アシスタントの中で開いていれば並べない。
+// 作業画面と AI アシスタントのウィンドウを、画面に左右に並べる（作業画面の上部バーのボタン。Windows だけ）。
+// - 作業画面のウィンドウは、作業画面が一時的に付けた印（題名の「[arrange <印>]」）で見つける（ブラウザ・インストールしたアプリのどちらでも）。
+// - AI アシスタントのウィンドウは、知っているアプリ（Codex・Claude・VS Code 系・Cursor・ChatGPT・ターミナルなど）のウィンドウのうち、
+//   一番手前にあるもの（直前まで使っていたウィンドウ）にする。作業画面が AI アシスタントの中で開いていれば並べない。
 // - 作業画面のある画面の作業領域（タスクバーを除く）に、左に AI アシスタント（38%）、右に作業画面を置く。最大化・最小化は解く。
-//   Windows 10 以降の窓の見えない縁（影の分）を差し引いて、2 つの窓がすき間なく並ぶようにする。
-// 窓の題名は返さない（ほかのアプリの中身が題名に出ることがあるため）。返すのはアプリの種類だけ。
+//   Windows 10 以降のウィンドウの見えない縁（影の分）を差し引いて、2 つのウィンドウがすき間なく並ぶようにする。
+// ウィンドウの題名は返さない（ほかのアプリの中身が題名に出ることがあるため）。返すのはアプリの種類だけ。
 
 import { spawn } from "node:child_process";
 
@@ -13,7 +13,7 @@ export type ArrangeResult =
   | { ok: false; reason: "unsupported" | "no_work_window" | "no_assistant" | "inside_assistant" | "failed"; detail?: string };
 
 export const ARRANGE_TOKEN_RE = /^[a-z0-9]{8,32}$/;
-/** AI アシスタントの窓の幅（作業領域に対する割合） */
+/** AI アシスタントのウィンドウの幅（作業領域に対する割合） */
 export const ASSISTANT_RATIO = 0.38;
 
 /** AI アシスタントのアプリ（プロセス名を小文字で、.exe を除いて）→ 返す名前 */
@@ -68,7 +68,7 @@ public static class MxArrange {
     uint pid; GetWindowThreadProcessId(h, out pid);
     try { return Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); } catch { return ""; }
   }
-  // 画面に出ている、ほかの窓に属さない普通の窓（手前から順に）
+  // 画面に出ている、ほかのウィンドウに属さない普通のウィンドウ（手前から順に）
   public static List<IntPtr> TopWindows() {
     var list = new List<IntPtr>();
     EnumWindows((h, l) => {
@@ -143,7 +143,7 @@ export function parseArrangeOutput(stdout: string): ArrangeResult {
 
 export interface ArrangeOptions {
   platform?: NodeJS.Platform;
-  /** 試験で差し替える（PowerShell を動かす代わり） */
+  /** テストで差し替える（PowerShell を動かす代わり） */
   run?: (script: string, env: Record<string, string>) => Promise<string>;
 }
 
@@ -173,7 +173,7 @@ function runPowerShell(script: string, env: Record<string, string>): Promise<str
   });
 }
 
-/** 印を題名に付けた作業画面の窓と、手前の AI アシスタントの窓を左右に並べる */
+/** 印を題名に付けた作業画面のウィンドウと、手前の AI アシスタントのウィンドウを左右に並べる */
 export async function arrangeWindows(token: string, opts: ArrangeOptions = {}): Promise<ArrangeResult> {
   if ((opts.platform ?? process.platform) !== "win32") return { ok: false, reason: "unsupported" };
   if (!ARRANGE_TOKEN_RE.test(token)) return { ok: false, reason: "failed", detail: "bad token" };

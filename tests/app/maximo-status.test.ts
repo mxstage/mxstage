@@ -31,7 +31,7 @@ import { createFakeMaximo, FAKE_STATUSFUL, FAKE_WO_TRANSITIONS, sampleSeed, type
 // 共通
 // ---------------------------------------------------------------------------
 
-/** 作業指示にステータスの日付・履歴の印・実績の日付・ステータスの履歴の子を足し、注文書の構造を加える */
+/** 作業指示にステータスの日付・履歴の印・実績の日付・ステータスの履歴の子を追加し、注文書の構造を加える */
 function statusSeed(): FakeSeed {
   const seed = sampleSeed({
     woRecords: [
@@ -77,7 +77,7 @@ function statusSeed(): FakeSeed {
   return seed;
 }
 
-/** 資産（親子・孫・別サイトの子・撤去済み）と、資産を指す作業指示を足す */
+/** 資産（親子・孫・別サイトの子・撤去済み）と、資産を指す作業指示を追加する */
 function assetSeed(): FakeSeed {
   const seed = statusSeed();
   const wo = seed.objectStructures.MXAPIWO!;
@@ -177,8 +177,8 @@ function codeOf(fn: () => unknown): string | null {
 
 // ---------------------------------------------------------------------------
 
-describe("ステータスの決まり", () => {
-  it("仮想 Maximo の写しは src/shared/status.ts と同じ（仮想 Maximo は値を import できないため写している）", () => {
+describe("ステータスのルール", () => {
+  it("仮想 Maximo のコピーは src/shared/status.ts と同じ（仮想 Maximo は値を import できないためコピーしている）", () => {
     expect(FAKE_STATUSFUL).toEqual(STATUS_RULES);
     expect(FAKE_WO_TRANSITIONS).toEqual(WO_TRANSITIONS);
   });
@@ -199,7 +199,7 @@ describe("ステータスの決まり", () => {
     expect(canChangeStatus("ASSET", "NOT READY", "OPERATING")).toBeNull();
   });
 
-  it("構造の属性から、決まりを当てるオブジェクトを見分ける（STATUS が無ければ null）", () => {
+  it("構造の属性から、ルールを当てるオブジェクトを見分ける（STATUS が無ければ null）", () => {
     expect(statusObjectKind(["SITEID", "WONUM", "STATUS"])).toBe("WORKORDER");
     expect(statusObjectKind(["siteid", "ponum", "revisionnum", "status"])).toBe("PO");
     expect(statusObjectKind(["PONUM", "STATUS"])).toBeNull();
@@ -390,7 +390,7 @@ describe("計画: ステータスは属性に入れず、作成・更新の後�
 // ---------------------------------------------------------------------------
 
 describe("反映: ステータスの変更", () => {
-  it("中身とステータス: 中身を PATCH+MERGE（status なし）で送って確かめてから、changeStatus を送り、読み直して確かめる", async () => {
+  it("中身とステータス: 中身を PATCH+MERGE（status なし）で送って確認してから、changeStatus を送り、読み直して確認する", async () => {
     const s = await setup();
     const plans = planCommit(s.meta, s.records, {
       ...none(),
@@ -432,7 +432,7 @@ describe("反映: ステータスの変更", () => {
     expect(woOf(s.fake, "WO3003").attrs.status).toBe("COMP");
   });
 
-  it("資産: 撤去は確かめてから送る。撤去済みから移すものは送らずに skipped、閉じていない作業指示がある資産は Maximo の断りを error で返す", async () => {
+  it("資産: 撤去は確認してから送る。撤去済みから移すものは送らずに skipped、閉じていない作業指示がある資産は Maximo の断りを error で返す", async () => {
     const s = await setup("MXAPIASSET", ["DESCRIPTION", "PARENT", "STATUS"], assetSeed());
     const apk = (n: string) => makeParentKey(["BEDFORD", n]);
     const plans = planCommit(s.meta, s.records, {
@@ -461,7 +461,7 @@ describe("反映: ステータスの変更", () => {
     expect(woOf(s.fake, "WO3003").attrs).toMatchObject({ status: "COMP", actfinish: "2026-09-30T17:00:00+09:00" });
   });
 
-  it("新しい作業指示: status を送らずに作り、確かめてから COMP に変える。実績の日付は属性として残る", async () => {
+  it("新しい作業指示: status を送らずに作り、確認してから COMP に変える。実績の日付は属性として残る", async () => {
     const s = await setup();
     const plans = planCommit(s.meta, s.records, { ...none(), addedRows: [newWo("WO9001", { STATUS: "COMP", ACTSTART: "2015-06-01T09:00:00+09:00", ACTFINISH: "2015-06-01T17:00:00+09:00" })] });
     const [r] = await run(s, plans);
@@ -502,7 +502,7 @@ describe("反映: ステータスの変更", () => {
     expect(woOf(s.fake, "WO3004").attrs.status).toBe("COMP");
   });
 
-  it("承認済みの注文書は送らずに skipped（改訂が要る）。承認待ちは直せる", async () => {
+  it("承認済みの注文書は送らずに skipped（改訂が必要）。承認待ちは直せる", async () => {
     const s = await setup("MXAPIPO", ["DESCRIPTION", "STATUS"]);
     const key = (n: string) => makeParentKey(s.meta.keyColumns.map((k) => ({ SITEID: "BEDFORD", PONUM: n, REVISIONNUM: 0 })[k as "SITEID"]));
     const plans = planCommit(s.meta, s.records, { ...none(), cells: [{ rowKey: key("PO100"), col: "DESCRIPTION", value: "ポンプ部品（追加）" }, { rowKey: key("PO101"), col: "DESCRIPTION", value: "配管材（追加）" }] });

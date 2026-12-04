@@ -51,7 +51,7 @@ export function objectSkillFor(os: string): string | null {
   return null;
 }
 
-/** この呼び出しに合う既定の Skill（まだ知らせたかどうかは見ない） */
+/** この呼び出しに合う既定の Skill（まだ通知したかどうかは見ない） */
 export function skillsForCall(tool: ToolName, args: Record<string, unknown>): string[] {
   const names: string[] = [];
   const core = CORE_BY_TOOL[tool];
@@ -66,7 +66,7 @@ export function skillsForCall(tool: ToolName, args: Record<string, unknown>): st
   return [...new Set(names)];
 }
 
-/** 結果に添える文。知らせる Skill が無ければ null */
+/** 結果に添える文。通知する Skill が無ければ null */
 export function skillHintText(names: readonly string[]): string | null {
   if (names.length === 0) return null;
   return `[MX Stage Skills for this step: ${names.join(", ")}. If you have not read them in this conversation, read them with get_skill before you continue, and follow them.]`;

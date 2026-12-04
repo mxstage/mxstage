@@ -65,7 +65,7 @@ export function validateSettingsForm(input: SettingsFormInput): SettingsFormErro
   return errors;
 }
 
-/** 橋渡しの /mx が返したエラーのコード（toMaximoError がメッセージの末尾に「（/mx: コード）」と付ける） */
+/** ブリッジの /mx が返したエラーのコード（toMaximoError がメッセージの末尾に「（/mx: コード）」と付ける） */
 export function proxyErrorCode(message: string): string | null {
   const found = /（\/mx: ([A-Za-z0-9_]+)）$/.exec(message);
   return found?.[1] ?? null;
@@ -203,7 +203,7 @@ export interface LocalClientStatus {
   summary: string;
   /** 補足（順に並べる） */
   notes: string[];
-  /** 登録を確かめるコマンド */
+  /** 登録を確認するコマンド */
   checkCommand: string;
 }
 
@@ -234,7 +234,7 @@ export interface SkillListEntry {
   version: string;
   description: string;
   origin: SkillOrigin;
-  /** index / core / object / user。古い橋渡しは返さないので null */
+  /** index / core / object / user。古いブリッジは返さないので null */
   category: SkillListCategory | null;
 }
 
@@ -256,7 +256,7 @@ export interface SkillList {
 
 const SKILL_NAME = /^[a-z0-9-]{1,64}$/;
 
-/** 橋渡しの応答を読む。形の合わない項目は捨てる */
+/** ブリッジの応答を読む。形の合わない項目は捨てる */
 export function parseSkillList(json: unknown): SkillList {
   const obj = typeof json === "object" && json !== null ? (json as Record<string, unknown>) : {};
   const skills: SkillListEntry[] = [];

@@ -61,7 +61,7 @@ export const ENTRY_NOTE_MAX = 500;
 export const ENTRY_FIELD_MAX = 64;
 export const ENTRY_SCOPE_MAX = 200;
 export const ENTRY_COLUMN_MAX = 128;
-/** 1 つの辞書の項目の上限（多すぎるものは決まりではなく対応表なので、シートにして突き合わせる） */
+/** 1 つの辞書の項目の上限（多すぎるものはルールではなく対応表なので、シートにして照合する） */
 export const MAX_ENTRIES = 5000;
 export const MEMBER_NAME_MAX = 64;
 
@@ -111,7 +111,7 @@ function str(v: unknown): string {
   return typeof v === "string" ? v : v === null || v === undefined ? "" : String(v);
 }
 
-/** 項目の検査。使える項目なら null。kind を渡すと、その種類に要る欄（言葉 → コードの項目とコード）も確かめる */
+/** 項目の検査。使える項目なら null。kind を渡すと、その種類に必要な欄（言葉 → コードの項目とコード）も確認する */
 export function entryProblem(
   e: { find: unknown; to: unknown; mode: unknown; note?: unknown; field?: unknown; scope?: unknown; column?: unknown },
   kind: DictionaryKind = "alias",
@@ -175,13 +175,13 @@ function literalPattern(s: string): string {
 
 export interface CompiledAlias {
   id: string;
-  /** 当てはめる。当たらなければ同じ文字列を返す */
+  /** 適用する。当たらなければ同じ文字列を返す */
   apply(text: string): string;
 }
 
 export interface CompiledAliases {
   rules: CompiledAlias[];
-  /** 使えない項目（当てはめに使わない） */
+  /** 使えない項目（適用に使わない） */
   problems: Array<{ id: string; problem: EntryProblem }>;
 }
 
@@ -225,7 +225,7 @@ export function compileAliases(entries: ReadonlyArray<Pick<DictionaryEntry, "id"
   return { rules, problems };
 }
 
-/** 文に呼び名を当てはめる。applied は文を変えた項目の ID（当てはめた順） */
+/** 文に呼び名を適用する。applied は文を変えた項目の ID（適用した順） */
 export function applyAliases(rules: readonly CompiledAlias[], text: string): { text: string; applied: string[] } {
   let out = text.normalize("NFKC");
   const applied: string[] = [];

@@ -37,7 +37,7 @@ const wo = (wonum: string, actstart: string | null, actfinish: string | null, st
   TARGSTART: null,
 });
 
-/** 今ある WO1（完了済み）と、足した行: 過去 2・仕掛かり 1・先 1・日付なし 1 */
+/** 今ある WO1（完了済み）と、追加した行: 過去 2・仕掛かり 1・先 1・日付なし 1 */
 function setup(): Workspace {
   const ws = new Workspace("test", { now: () => NOW });
   ws.createSheet(meta(), [{ rowKey: pk("WO1"), parentKey: pk("WO1"), childName: null, values: wo("WO1", "2025-02-01T09:00:00+09:00", "2025-03-01T17:00:00+09:00", "COMP") }]);
@@ -51,7 +51,7 @@ function setup(): Workspace {
       wo("WO14", null, "2026-10-06T23:00:00+09:00"),
       { ...wo("WO15", null, null), TARGSTART: "2026-12-01" },
     ],
-    { author: "llm", reason: "履歴を足す" },
+    { author: "llm", reason: "履歴を追加する" },
   );
   return ws;
 }
@@ -116,7 +116,7 @@ describe("apply_rule の phase", () => {
     expect(codeOf({ phase: { finish: "ACTFINISH", past: "COMP", inProgress: "INPRG", future: "WAPPR", asOf: "2026/10/06" } })).toBe("invalid_args");
   });
 
-  it("ツールの引数: past は省ける。inProgress と future は要る", () => {
+  it("ツールの引数: past は省ける。inProgress と future は必要な", () => {
     const schema = TOOL_DEFS.apply_rule.inputSchema;
     const base = { sheet: WO, baseRevision: 0, reason: "r" };
     expect(schema.safeParse({ ...base, set: { STATUS: { phase: { finish: "ACTFINISH", inProgress: "INPRG", future: "WAPPR" } } } }).success).toBe(true);

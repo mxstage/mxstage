@@ -49,7 +49,7 @@ describe("反映の英語の文言", () => {
     }
   });
 
-  it("日本語の文言は日本語のまま（試験の既定）", () => {
+  it("日本語の文言は日本語のまま（テストの既定）", () => {
     expect(commitMessages().panel.commitButton).toBe("Maximo に反映");
     expect(notConnectedBlocker()).toBe("Maximo に接続していません。作業画面の設定で接続してください");
   });

@@ -228,7 +228,7 @@ describe("skills", () => {
   });
 });
 
-/** 本文の JSON の例を、写す先のツールの入力スキーマで検証し、問題の説明を返す */
+/** 本文の JSON の例を、コピーする先のツールの入力スキーマで検証し、問題の説明を返す */
 function exampleProblems(code: string): string[] {
   let value: unknown;
   try {

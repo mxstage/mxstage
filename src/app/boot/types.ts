@@ -17,7 +17,7 @@ export interface AppServices {
   catalog: ObjectStructureCatalog;
   /** ライセンスキーと接続先ごとの環境（本番／テスト）。設定・上部バー・反映の関門が共有する */
   license: LicenseClient;
-  /** 橋渡しに保存した Maximo の接続先（API キーは橋渡しが持つ） */
+  /** ブリッジに保存した Maximo の接続先（API キーはブリッジが持つ） */
   connections: SavedConnectionsClient;
   /** 保存した接続先への自動の接続（開いたとき・つながらなかったとき） */
   autoConnect: AutoConnector;
@@ -25,7 +25,7 @@ export interface AppServices {
   imports?: ImportStore;
   /**
    * 作業画面を開いたときと、作業終了の後に呼ぶ。
-   * workspace: 別の窓から移してきた作業。onReleased: この窓の作業が別の窓へ移り終わった
+   * workspace: 別のウィンドウから移してきた作業。onReleased: このウィンドウの作業が別のウィンドウへ移り終わった
    */
   createRuntime(extras?: { workspace?: Workspace; onReleased?: () => void }): Runtime;
 }

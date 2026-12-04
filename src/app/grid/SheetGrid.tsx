@@ -51,7 +51,7 @@ export interface SheetGridProps {
   view: ViewKind;
   /** 変更通知ごとに増える（再描画のきっかけ） */
   version: number;
-  /** 反映中のシートか（編集の直前にも確かめる） */
+  /** 反映中のシートか（編集の直前にも確認する） */
   isBusy: () => boolean;
   onMessage: (text: string, tone: "info" | "error") => void;
   /** このペインに出す範囲（親の列だけ／子の列だけ）。省略時はシート全体 */
@@ -64,11 +64,11 @@ export interface SheetGridProps {
   renderHeader?: (h: GridHeaderInfo) => ReactNode;
   /** Maximo の値の一覧（getlist）。無ければ一覧は引いて読み込んだマスタのシートからだけ出す */
   valueLists?: ValueListService;
-  /** 表示だけの列（突き合わせ先・辞書の効いた行など）。シートの値ではなく、編集・差分・反映には入らない */
+  /** 表示だけの列（照合先・辞書の効いた行など）。シートの値ではなく、編集・差分・反映には入らない */
   extraColumns?: readonly ExtraColumn[];
   /** 外から絞り込みを掛ける（token が変わったときだけ掛ける。帯の「見つからない行だけ」など） */
   requestFilter?: { col: string; filter: GridFilter | null; token: number } | null;
-  /** 見出しと絞り込みの札の下に出すもの（突き合わせの帯など） */
+  /** 見出しと絞り込みの札の下に出すもの（照合の帯など） */
   banner?: ReactNode;
 }
 
@@ -170,7 +170,7 @@ export const DIFF_ROW_HEIGHT = 44;
 /** 差分ビューで上の段に出す元の値の色（text-helper） */
 const DIFF_BEFORE_COLOR = "#6f6f6f";
 
-/** 見出しの印（Carbon の chevron--down 16px と filter 32px のパス）。Path2D が無い環境（試験）では作らない */
+/** 見出しの印（Carbon の chevron--down 16px と filter 32px のパス）。Path2D が無い環境（テスト）では作らない */
 const CHEVRON_DOWN_16 = "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z";
 const FILTER_32 =
   "M18,28H14a2,2,0,0,1-2-2V18.41L4.59,11A2,2,0,0,1,4,9.59V6A2,2,0,0,1,6,4H26a2,2,0,0,1,2,2V9.59A2,2,0,0,1,27.41,11L20,18.41V26A2,2,0,0,1,18,28ZM6,6V9.59l8,8V26h4V17.59l8-8V6Z";

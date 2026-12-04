@@ -22,7 +22,7 @@ export {
 export const DEMO_DATA_URL = "https://mxstage-demo.pages.dev";
 /** この製品が使うデータの版（置き場所の v<版>/） */
 export const DEMO_DATA_VERSION = 3;
-/** v<版>/manifest.json の SHA-256（npm run demo:build が最後に出す値） */
+/** v<バージョン>/manifest.json の SHA-256（npm run demo:build が最後に出す値） */
 export const DEMO_MANIFEST_SHA256 = "331a9238411e1f881c154dbe237934c10db506f484109ed588ecdfc86426aea4";
 
 
@@ -41,9 +41,9 @@ export function isDemoExcelId(value: unknown): value is DemoExcelId {
 
 /** 1 つの言語のデータの状態 */
 export interface DemoLanguageStatus {
-  /** none: 落としていない / downloading: 落としている / ready: 落とし済み / failed: 落とせなかった */
+  /** none: ダウンロードしていない / downloading: 落としている / ready: ダウンロード済み / failed: 落とせなかった */
   state: "none" | "downloading" | "ready" | "failed";
-  /** 落とす大きさ（目録を読むまでは null） */
+  /** ダウンロードする大きさ（目録を読むまでは null） */
   totalBytes: number | null;
   receivedBytes: number;
   /** failed のときの理由（英語のコード） */
@@ -70,11 +70,11 @@ export interface DemoStatus {
   loading: DemoLang | null;
   /** 使わないまま過ぎたらメモリから放す時間（ミリ秒） */
   idleUnloadMs: number;
-  /** 落とし済みの言語の Excel */
+  /** ダウンロード済みの言語の Excel */
   excel: Partial<Record<DemoLang, DemoExcelEntry[]>>;
 }
 
-/** 橋渡しの入口 */
+/** ブリッジの入口 */
 export const DEMO_PATH = "/_mxstage/demo";
 export const DEMO_DOWNLOAD_PATH = "/_mxstage/demo/download";
 export const DEMO_RESET_PATH = "/_mxstage/demo/reset";

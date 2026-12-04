@@ -34,11 +34,11 @@ export function isReservedSkillName(name: string): boolean {
 export const RESERVED_NAME_WORDS = ["anthropic", "claude"];
 /** ツール名らしき snake_case 名（英小文字と数字を _ でつないだ語） */
 export const SNAKE_CASE_PATTERN = /(?<![A-Za-z0-9_])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![A-Za-z0-9_])/g;
-/** ツール名・ConflictInfo の reason 以外で本文に書いてよい snake_case 名（必要になったら理由を添えて足す） */
+/** ツール名・ConflictInfo の reason 以外で本文に書いてよい snake_case 名（必要になったら理由を添えて追加する） */
 export const NON_TOOL_SNAKE_CASE = new Set<string>();
 /** クライアント固有の置換・実行構文（Claude の $ARGUMENTS、!`cmd` など）。どのクライアントでも同じ本文にする */
 export const CLIENT_SPECIFIC_SYNTAX = /\$ARGUMENTS|\$\{CLAUDE_[A-Z_]*\}|\$[0-9]\b|!`/;
-/** 本文のインラインコードのうち JSON の例（{ か [ で始まるもの）。LLM が引数として写すので JSON として読めること */
+/** 本文のインラインコードのうち JSON の例（{ か [ で始まるもの）。LLM が引数としてコピーするので JSON として読めること */
 export const JSON_CODE_SPAN = /`([[{][^`]*)`/g;
 /** YAML の単純スカラーとして書くと文字列以外に解釈されうる値 */
 export const NON_STRING_PLAIN = /^(?:~|null|true|false|yes|no|on|off|[-+]?(?:\d[\d_]*)?(?:\.\d+)?(?:[eE][-+]?\d+)?|0x[0-9a-fA-F]+|0o[0-7]+|[-+]?\.inf|\.nan)$/i;
@@ -177,7 +177,7 @@ function requireStringScalar(key: string, scalar: Scalar, errors: string[]): voi
 }
 
 /**
- * 1 つの SKILL.md を検証する。問題は errors に足し、frontmatter を解釈できなければ null。
+ * 1 つの SKILL.md を検証する。問題は errors に追加し、frontmatter を解釈できなければ null。
  * unknownWords: ツール名にも reason にも無い snake_case 語を、誤り（既定）にするか、注意（warnings）にするか。
  * 利用者の Skill は注意にする（書き手がツール名以外の語を使うことがあり、それで読み込めなくなるのは困るため）。
  */

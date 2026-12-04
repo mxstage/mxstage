@@ -86,7 +86,7 @@ describe("manifest", () => {
 });
 
 describe("キャッシュしないもの", () => {
-  it("Maximo の応答・中継・取り込み・橋渡しの状態と Skill の一覧は保存しない", () => {
+  it("Maximo の応答・中継・取り込み・ブリッジの状態と Skill の一覧は保存しない", () => {
     for (const p of ["/mx", "/mx/maximo/api/os/mxapiwo", "/ws", "/import/abc", "/_mxstage/skills", "/_mxstage/health", "/_mxstage/license", "/_mxstudio/skills"]) {
       expect(isNeverCached(p)).toBe(true);
     }
@@ -121,7 +121,7 @@ describe("要求の扱い方", () => {
     expect(planFor({ method: "GET", mode: "cors", url: "javascript:void(0)" }, ORIGIN)).toBe("network-only");
   });
 
-  it("取り込みや橋渡しの URL への遷移には枠を返さない", () => {
+  it("取り込みやブリッジの URL への遷移には枠を返さない", () => {
     for (const p of ["/import/abc", "/_mxstage/health"]) {
       expect(planFor(req(`${ORIGIN}${p}`, { mode: "navigate" }), ORIGIN)).toBe("network-only");
     }
@@ -178,13 +178,13 @@ describe("先読みする一覧", () => {
     expect(mayStore(font, ORIGIN, { status: 200, type: "basic", contentType: "font/woff2" })).toBe(true);
   });
 
-  it("先頭に / を付け、manifest とアイコンを足し、並びを固定する", () => {
+  it("先頭に / を付け、manifest とアイコンを追加し、並びを固定する", () => {
     const list = precacheList(["index.html", "assets/a-1.js", "assets/a-1.js.map", "sw.js"], ["/manifest.webmanifest"]);
     expect(list).toEqual(["/assets/a-1.js", "/index.html", "/manifest.webmanifest"]);
     expect(list).toContain(APP_SHELL_PATH);
   });
 
-  it("版は一覧から決まる（ファイルが変われば別のキャッシュになる）", () => {
+  it("バージョンは一覧から決まる（ファイルが変われば別のキャッシュになる）", () => {
     const a = buildIdFrom(["/index.html", "/assets/a-1.js"]);
     expect(buildIdFrom(["/assets/a-1.js", "/index.html"])).toBe(a);
     expect(buildIdFrom(["/index.html", "/assets/a-2.js"])).not.toBe(a);
@@ -259,13 +259,13 @@ describe("Service Worker の登録", () => {
     return { controller, register };
   }
 
-  it("初回は更新を知らせない（まだ制御している Service Worker が無い）", () => {
+  it("初回は更新を通知しない（まだ制御している Service Worker が無い）", () => {
     expect(isUpdateReady("installed", false)).toBe(false);
     expect(isUpdateReady("installed", true)).toBe(true);
     expect(isUpdateReady("installing", true)).toBe(false);
   });
 
-  it("2 回目以降に新しい版が入ったら 1 回だけ知らせる", async () => {
+  it("2 回目以降に新しいバージョンが入ったら 1 回だけ通知する", async () => {
     const reg = new FakeRegistration();
     const c = container(reg, {});
     const onUpdate = vi.fn();
@@ -281,7 +281,7 @@ describe("Service Worker の登録", () => {
     expect(onUpdate).toHaveBeenCalledWith(updateReadyMessage());
   });
 
-  it("初回の登録では、activate の clients.claim() で controller が付いても知らせない", async () => {
+  it("初回の登録では、activate の clients.claim() で controller が付いても通知しない", async () => {
     // 実ブラウザの navigator.serviceWorker.controller は生きた値で、初回でも activate の claim() の後に付く。
     // 都度いまの値を見る作りだと、まっさらな PC の 1 回目の起動で「新しい版を用意しました」と出てしまう。
     const reg = new FakeRegistration();
@@ -305,7 +305,7 @@ describe("Service Worker の登録", () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it("待機中の版が既にあれば、その場で知らせる", async () => {
+  it("待機中のバージョンが既にあれば、その場で通知する", async () => {
     const reg = new FakeRegistration();
     const waiting = new FakeWorker();
     waiting.state = "installed";

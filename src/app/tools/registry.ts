@@ -63,7 +63,7 @@ import { uiMessages } from "../ui/messages";
 import { CHILD_ID_NOTE, planSheetLoad, resolveKeyColumns, specificationNote, type LoadSheetArgs, type SheetLoadPlan } from "./loadSheet";
 import { clipCell, clipString, clipValues, DATA_NOTICE, fitCount, isoTime, jsonBytes, RESULT_BUDGET_BYTES, SIZE_NOTE, toolResult, TRUNCATED_NOTE } from "./results";
 
-/** タブで実行するツール（hello で Hub に知らせる） */
+/** タブで実行するツール（hello で Hub に通知する） */
 export const TAB_TOOL_NAMES = [
   "get_status",
   "find_object_structures",
@@ -130,7 +130,7 @@ const TEXT_ABOVE_ROWS = 6;
 export const PHASE_PAST_NOTE = (status: string): string =>
   `past was not given, so ${status} was used: the setting for past work of this connection (Settings > Maximo connection). Tell the user which status past rows got.`;
 
-/** add_rows の rows・children、patch_cells で AI が書いた件数がこれ以上なら、決まりで入れる方法を案内する */
+/** add_rows の rows・children、patch_cells で AI が書いた件数がこれ以上なら、ルールで入れる方法を案内する */
 export const HAND_WRITTEN_ROWS = 10;
 export const HAND_WRITTEN_ROWS_NOTE = (n: number): string =>
   `${n} rows were written by hand in the arguments. Values that are in another sheet go with add_rows from (child rows with from.parent), so row data does not pass through you. Codes decided from text and values written the customer's way go into the customer's dictionary first (create_dictionary, then apply_rule classify or replace), so that the next run applies them without reading the rows.`;
@@ -138,7 +138,7 @@ export const HAND_WRITTEN_CELLS_NOTE = (n: number): string =>
   `${n} cells were written one by one. Use apply_rule for many cells: a lookup in another sheet, classify with a words → codes dictionary, or replace with a value dictionary of the customer, so that the rule can be checked and used again.`;
 export const DICTIONARY_PROBLEMS_NOTE =
   "These dictionary entries cannot be used and were skipped. Fix them in the dictionary sheet (patch_cells on FIND, MODE or the other columns) and apply again.";
-/** add_rows の from.parent で 1 回に足せる子行 */
+/** add_rows の from.parent で 1 回に追加できる子行 */
 export const CHILD_ROWS_FROM_MAX = 500;
 
 export const IMPORT_SHEET_NOTE =
@@ -349,7 +349,7 @@ async function dictionaryStatusView(dictionaries: NonNullable<ToolRegistryDeps["
   };
 }
 
-/** 取り込んだシートに空の列を足す（あとで apply_rule で埋める。既にある名前は足さない・断る） */
+/** 取り込んだシートに空の列を追加する（あとで apply_rule で埋める。既にある名前は追加しない・断る） */
 function addEmptyColumns(built: { meta: { columns: ColumnSchema[] }; rows: SheetRow[] }, names: readonly string[] | undefined): void {
   if (names === undefined || names.length === 0) return;
   const have = new Set(built.meta.columns.map((c) => c.name));
@@ -363,7 +363,7 @@ function addEmptyColumns(built: { meta: { columns: ColumnSchema[] }; rows: Sheet
   }
 }
 
-/** undefined の欄を落とす（覚えておく引数を小さくする） */
+/** undefined の欄をダウンロードする（覚えておく引数を小さくする） */
 function stripUndefined<T extends Record<string, unknown>>(v: T): T {
   return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined)) as T;
 }

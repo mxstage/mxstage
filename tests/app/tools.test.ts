@@ -290,10 +290,10 @@ function bigSeed(attrCount: number): FakeSeed {
   return seed;
 }
 
-/** 作業画面が Maximo に接続したときに行う機械的な読み込み（試験では明示的に呼ぶ） */
+/** 作業画面が Maximo に接続したときに行う機械的な読み込み（テストでは明示的に呼ぶ） */
 const syncAll = (h: Harness) => h.catalog.syncAll(h.client, h.fake.baseUrl);
 
-/** 業務の言葉で探す試験用: 許可申請の子とステータスに日本語のラベルを付け、同じラベルを持つ別の構造（MXAPI で始まらない）を足す */
+/** 業務の言葉で探すテスト用: 許可申請の子とステータスに日本語のラベルを付け、同じラベルを持つ別の構造（MXAPI で始まらない）を追加する */
 function labeledSeed(): FakeSeed {
   const seed = permitSeed();
   const wo = seed.objectStructures.MXAPIWO!;
@@ -334,7 +334,7 @@ describe("メタデータのツール", () => {
     expect(schemaRequests(h)).toBe(before);
   });
 
-  it("find_object_structures は当たらなければ推測しないよう知らせ、一部の言葉だけ当たるなら partial にする", async () => {
+  it("find_object_structures は当たらなければ推測しないよう通知、一部の言葉だけ当たるなら partial にする", async () => {
     const h = harness({ seed: labeledSeed() });
     await syncAll(h);
     const none = await h.call("find_object_structures", { query: "存在しない言葉" });
@@ -347,7 +347,7 @@ describe("メタデータのツール", () => {
     expect(partial.structures[0]).toMatchObject({ os: "MXAPIWO", matchedTerms: ["申請完了日"] });
   });
 
-  it("同じ構造で読み込んだシートは usedBySheets に並び（複数可）、シートは読み込んだ接続先と定義の版を持つ", async () => {
+  it("同じ構造で読み込んだシートは usedBySheets に並び（複数可）、シートは読み込んだ接続先と定義のバージョンを持つ", async () => {
     const h = harness({ seed: labeledSeed() });
     await syncAll(h);
     const first = await loadPermits(h, {});
@@ -589,7 +589,7 @@ describe("メタデータのツール", () => {
     });
   });
 
-  it("get_status は Maximo の定義の一覧を読めず apimeta の一覧だけで読み込んだとき、構造が漏れうることを知らせる", async () => {
+  it("get_status は Maximo の定義の一覧を読めず apimeta の一覧だけで読み込んだとき、構造が漏れうることを通知する", async () => {
     const h = harness();
     await syncAll(h);
     const st = await h.call("get_status");
@@ -626,7 +626,7 @@ describe("メタデータのツール", () => {
 });
 
 describe("load_sheet", () => {
-  it("親と子を読み込み、キー列と子の ID 列を足してシートにする", async () => {
+  it("親と子を読み込み、キー列と子の ID 列を追加してシートにする", async () => {
     const h = harness();
     const progress: number[] = [];
     const res = await loadPermits(h, {});
@@ -765,7 +765,7 @@ describe("参照のツール", () => {
     expect(res.truncatedNote).toContain(String(MAX_CELL_CHARS));
   });
 
-  it("query_rows の diff では、ステータスと変わった列を行の最後に足す", async () => {
+  it("query_rows の diff では、ステータスと変わった列を行の最後に追加する", async () => {
     const h = harness();
     excelSheet(h.workspace, "メモ", ["ID", "TEXT"], [{ ID: "r1", TEXT: "a" }, { ID: "r2", TEXT: "b" }], ["ID"]);
     const key = (await h.call("query_rows", { sheet: "メモ" })).rows[0][0];
@@ -929,7 +929,7 @@ describe("変更のツール", () => {
     expect((await h.fail("undo_batch", { batchId: "b999-abcdef" })).code).toBe(RelayErrorCode.INVALID_ARGS);
   });
 
-  it("add_rows の from に parent: 別のシートの行から子行を作り、数を返す。手で 10 行以上書くと決まりを案内する", async () => {
+  it("add_rows の from に parent: 別のシートの行から子行を作り、数を返す。手動で 10 行以上書くとルールを案内する", async () => {
     const h = harness();
     await loadPermits(h);
     h.workspace.createSheet(
@@ -944,7 +944,7 @@ describe("変更のツール", () => {
       sheet: PERMIT_SHEET,
       from: { sheet: "届出の一覧", parent: { WONUM: "WONUM" }, columns: { "EXT_WOPERMIT.EXT_AUTHORITY": "WHO" }, values: { "EXT_WOPERMIT.EXT_PERMITTYPE": "届出" } },
       baseRevision: h.workspace.revision,
-      reason: "届出を足す",
+      reason: "届出を追加する",
     });
     expect(add).toMatchObject({ applied: 1, from: { sourceRows: 3, parents: 1, added: 1, parentNotFound: 1, parentNotFoundSamples: ["WO9"] } });
     expect(add.note).toBeUndefined();
@@ -957,7 +957,7 @@ describe("変更のツール", () => {
       parentRowKey: ck("WO2002", 1003),
       rows: Array.from({ length: 10 }, (_, i) => ({ "EXT_WOPERMIT.EXT_MEMO": `m${i}` })),
       baseRevision: h.workspace.revision,
-      reason: "手で書く",
+      reason: "手動で書く",
     });
     expect(many.note).toContain("add_rows from");
   });
@@ -1004,7 +1004,7 @@ describe("補助関数", () => {
     expect(loadWaitBudget(1_000_000, 1_000_000)).toBe(0);
   });
 
-  it("キー列はスキーマの主キーから決め、無ければ推定して実機確認が要ることを示す", () => {
+  it("キー列はスキーマの主キーから決め、無ければ推定して実機確認が必要なことを示す", () => {
     const col = (name: string, required = false): ColumnSchema => ({ name, type: "string", ...(required ? { required: true } : {}) });
     expect(resolveKeyColumns({ keyColumns: ["SITEID", "WONUM"], columns: [col("SITEID"), col("WONUM")] })).toEqual({ keyColumns: ["SITEID", "WONUM"], source: "schema" });
 

@@ -85,7 +85,7 @@ function world() {
 interface FakeOpts {
   /** 失敗させる段 */
   failAt?: "npm_ci" | "build" | "self_check" | "fetch";
-  /** 自己点検で違う版を答える */
+  /** 自己点検で違うバージョンを答える */
   wrongVersion?: boolean;
 }
 
@@ -152,7 +152,7 @@ function snapshot(dir: string): Record<string, number> {
 }
 
 describe("check", () => {
-  it("今の版・最新の版・足された commit の数と題（データとして）を返す。取ってくる先は固定の URL だけ", async () => {
+  it("今のバージョン・最新のバージョン・足された commit の数と題（データとして）を返す。取ってくる先は固定の URL だけ", async () => {
     const w = world();
     const { run, calls } = fakeRun(w.origin);
     const r = await updater(w, run).check();
@@ -188,7 +188,7 @@ describe("check", () => {
     expect(r.message).toMatch(/up to date/);
   });
 
-  it("GitHub に届かなければ、今の版のまま（理由を返す）", async () => {
+  it("GitHub に届かなければ、今のバージョンのまま（理由を返す）", async () => {
     const w = world();
     const { run } = fakeRun(w.origin, { failAt: "fetch" });
     const r = await updater(w, run).check();
@@ -210,7 +210,7 @@ describe("check", () => {
 });
 
 describe("prepare", () => {
-  it("別のフォルダで 取得 → npm ci → build → 自己点検 をして ready に書く。動いている版のフォルダには触らない。切り替えは次の起動", async () => {
+  it("別のフォルダで 取得 → npm ci → build → 自己点検 をして ready に書く。動いているバージョンのフォルダには触らない。切り替えは次の起動", async () => {
     const w = world();
     const before = snapshot(w.seed);
     const { run, calls } = fakeRun(w.origin);
@@ -264,7 +264,7 @@ describe("prepare", () => {
     ["npm_ci", "npm_ci_failed"],
     ["build", "build_failed"],
     ["self_check", "self_check_failed"],
-  ] as const)("%s で失敗したら捨てて今の版のまま。理由を check で返す", async (failAt, error) => {
+  ] as const)("%s で失敗したら捨てて今のバージョンのまま。理由を check で返す", async (failAt, error) => {
     const w = world();
     const before = snapshot(w.seed);
     const { run } = fakeRun(w.origin, { failAt });
@@ -299,7 +299,7 @@ describe("prepare", () => {
     expect(safeDetail("ok line\npassword=hunter2\nhttps://user:pw@host/x")).toBe("ok line\nhttps://<hidden>@host/x");
   });
 
-  it("自己点検で違う版を答えたら捨てる", async () => {
+  it("自己点検で違うバージョンを答えたら捨てる", async () => {
     const w = world();
     const { run } = fakeRun(w.origin, { wrongVersion: true });
     const u = updater(w, run);
@@ -308,7 +308,7 @@ describe("prepare", () => {
     expect(readVersionsState(w.stateDir)).toMatchObject({ ready: null, lastPrepare: { ok: false, error: "version_mismatch", step: "self_check" } });
   });
 
-  it("用意中に頼まれても、もう 1 つは始めない（同じ PC の別の橋渡しの用意中の印も見る。落ちたプロセスの印は無視する）", async () => {
+  it("用意中に頼まれても、もう 1 つは始めない（同じ PC の別のブリッジの用意中の印も見る。落ちたプロセスの印は無視する）", async () => {
     const w = world();
     const { run } = fakeRun(w.origin);
     const u = updater(w, run);
@@ -327,7 +327,7 @@ describe("prepare", () => {
     await afterCrash.waitForJob();
   });
 
-  it("最新の版で動いていれば、何も用意しない", async () => {
+  it("最新のバージョンで動いていれば、何も用意しない", async () => {
     const w = world();
     git(w.seed, "reset", "--quiet", "--hard", w.c);
     const { run, calls } = fakeRun(w.origin);
@@ -377,7 +377,7 @@ describe("入れ方に合った案内（書き換えない）", () => {
     expect(u.switchPending()).toBe(false);
   });
 
-  it("npx には、開き直せば npm の新しい版になることを案内する", async () => {
+  it("npx には、開き直せば npm の新しいバージョンになることを案内する", async () => {
     const root = tempDir();
     writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@mxstage/mxstage", version: "0.3.0" }));
     const { run, calls } = fakeRun(root);
@@ -390,7 +390,7 @@ describe("入れ方に合った案内（書き換えない）", () => {
     expect(calls).toEqual([]);
   });
 
-  it("台本より前の導入（clone を直接登録）には、一度だけ手で更新するよう案内する", async () => {
+  it("台本より前の導入（clone を直接登録）には、一度だけ手動で更新するよう案内する", async () => {
     const w = world();
     rmSync(join(w.stateDir, LAUNCHER_FILE));
     const { run, calls } = fakeRun(w.origin);
@@ -409,15 +409,15 @@ describe("入れ方に合った案内（書き換えない）", () => {
   });
 });
 
-describe("起動の台本（scripts/launch.mjs）", () => {
-  it("名前は橋渡しと同じ", () => {
+describe("起動スクリプト（scripts/launch.mjs）", () => {
+  it("名前はブリッジと同じ", () => {
     expect(launcher.VERSIONS_FILE).toBe(VERSIONS_FILE);
     expect(launcher.VERSIONS_DIR).toBe(VERSIONS_DIR);
     expect(launcher.READY_MARKER).toBe(READY_MARKER);
     expect(launcher.LAUNCHER_ENV).toBe(LAUNCHER_ENV);
   });
 
-  it("用意済み → 今の版 → 導入元 の順に選ぶ。中身のそろわない版は起こさない。橋渡しの見立て（launchRootNow）と合う", () => {
+  it("用意済み → 今のバージョン → 導入元 の順に選ぶ。中身のそろわないバージョンは起こさない。ブリッジの見立て（launchRootNow）と合う", () => {
     const stateDir = tempDir();
     const seed = tempDir();
     writeTree(seed, { "src/bridge/cli.ts": "//" });
@@ -452,7 +452,7 @@ describe("起動の台本（scripts/launch.mjs）", () => {
     expect(launcher.chooseLaunch({ ...base, seed: null })).toMatchObject({ entry: null });
   });
 
-  it("--launcher-check は起こす版を出すだけで、記録を書き換えない", () => {
+  it("--launcher-check は起こすバージョンを出すだけで、記録を書き換えない", () => {
     const stateDir = tempDir();
     const seed = tempDir();
     writeTree(seed, { "src/bridge/cli.ts": "//" });
@@ -467,7 +467,7 @@ describe("起動の台本（scripts/launch.mjs）", () => {
     expect(readFileSync(join(stateDir, VERSIONS_FILE), "utf8")).toBe(before);
   });
 
-  it("台本は用意済みの版を起こし、その版を今の版にする（橋渡しには台本から起こしたと知らせる）", () => {
+  it("台本は用意済みのバージョンを起こし、そのバージョンを今のバージョンにする（ブリッジには台本から起こしたと通知する）", () => {
     const stateDir = tempDir();
     const dir = join(stateDir, VERSIONS_DIR, "eeee");
     // 偽の橋渡し: main を持ち、受け取った引数と環境変数を書き出す
@@ -484,7 +484,7 @@ describe("起動の台本（scripts/launch.mjs）", () => {
     expect(launcher.readVersions(stateDir)).toMatchObject({ current: { dir }, ready: null });
   });
 
-  it("起動し直すときは台本から起こす（版はそのとき台本が決める）", () => {
+  it("起動し直すときは台本から起こす（バージョンはそのとき台本が決める）", () => {
     const w = world();
     const { run } = fakeRun(w.origin);
     const u = updater(w, run);
@@ -501,7 +501,7 @@ describe("起動の台本（scripts/launch.mjs）", () => {
 });
 
 describe("自動の確かめ（設定の「自動で更新する」）", () => {
-  it("オフなら外へ出ない。オンなら起動のときに確かめて用意し、6 時間たつまで確かめ直さない", async () => {
+  it("オフなら外へ出ない。オンなら起動のときに確認して用意し、6 時間たつまで確かめ直さない", async () => {
     const w = world();
     const { run, calls } = fakeRun(w.origin);
     let auto = false;
@@ -543,7 +543,7 @@ describe("自動の確かめ（設定の「自動で更新する」）", () => {
     expect(builds()).toBe(1);
   });
 
-  it("設定の「更新」の入れ替えは、その場で入れ替えず版のフォルダに用意して「開き直し待ち」にする", async () => {
+  it("設定の「更新」の入れ替えは、その場で入れ替えずバージョンのフォルダに用意して「開き直し待ち」にする", async () => {
     const w = world();
     const { run, calls } = fakeRun(w.origin);
     const u = updater(w, run);
@@ -590,7 +590,7 @@ describe("ツール mxstage_update の答え", () => {
     expect(seen).toEqual(["check", "prepare"]);
   });
 
-  it("更新の口が無い・失敗したら、今の版のままと手での更新を案内する", async () => {
+  it("更新の口が無い・失敗したら、今のバージョンのままと手動での更新を案内する", async () => {
     expect(await runUpdateTool(null, { action: "check" })).toMatchObject({ ok: false, message: expect.stringMatching(/docs\/local\.md section 3/) });
     const broken = { check: async () => Promise.reject(new Error("x")), prepare: async () => Promise.reject(new Error("x")) };
     expect(await runUpdateTool(broken, { action: "prepare" })).toMatchObject({ ok: false, message: expect.stringMatching(/current version keeps working/) });

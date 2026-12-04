@@ -84,7 +84,7 @@ describe("Workspace.changes: 削除した行に残った親の列の変更", () 
     expect(descCells(ws)).toEqual([{ rowKey: addedRowKey, col: "DESCRIPTION", value: "新しい説明" }]);
   });
 
-  it("親の行がすべて削除されたら、反映できない親の列の変更として知らせる", () => {
+  it("親の行がすべて削除されたら、反映できない親の列の変更として通知する", () => {
     const ws = newWorkspace();
     // WO2 は行が 1 つだけ。親の列を変えてからその行を削除する
     ws.applyEdits(WO, [{ rowKey: C21, col: "DESCRIPTION", value: "消える説明" }], { author: "user" });
@@ -96,7 +96,7 @@ describe("Workspace.changes: 削除した行に残った親の列の変更", () 
     expect(changes.unwritableParentEdits).toEqual([{ parentKey: P2, columns: ["DESCRIPTION"] }]);
   });
 
-  it("親の列の変更が無ければ、行をすべて削除しても知らせない（子の削除は反映できる）", () => {
+  it("親の列の変更が無ければ、行をすべて削除しても通知しない（子の削除は反映できる）", () => {
     const ws = newWorkspace();
     ws.applyEdits(WO, [{ rowKey: C21, col: NOTE, value: "変更" }], { author: "user" });
     ws.deleteRows(WO, [C21], { author: "user" });

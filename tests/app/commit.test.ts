@@ -225,7 +225,7 @@ describe("CommitController: 例 (a) を最後まで", () => {
     for (const value of [NEW_DATE, "2026-04-01", "消防", "m1", "届出"]) expect(withoutTx).not.toContain(value);
   });
 
-  it("差分レポート用に、反映した回の差分の写しとその回の書き込みログが残る（反映の後に差分が消えても）", async () => {
+  it("差分レポート用に、反映した回の差分のコピーとその回の書き込みログが残る（反映の後に差分が消えても）", async () => {
     const h = await prepared();
     expect(h.controller.lastRun(PERMIT_SHEET)).toBeNull();
     h.controller.request(PERMIT_SHEET, "申請完了日を変更", "llm");
@@ -558,7 +558,7 @@ describe("CommitController: 送信前の検査で止まった場合", () => {
 });
 
 describe("CommitController: 新規作成", () => {
-  it("add_rows で足した親と子を作り、作ったレコードを Maximo から読み直してシートの base にする", async () => {
+  it("add_rows で追加した親と子を作り、作ったレコードを Maximo から読み直してシートの base にする", async () => {
     const h = harness();
     await loadPermits(h);
     const parent = await h.call("add_rows", {
@@ -573,7 +573,7 @@ describe("CommitController: 新規作成", () => {
       parentRowKey: pk("WO2100"),
       rows: [{ "EXT_WOPERMIT.EXT_AUTHORITY": "消防", "EXT_WOPERMIT.EXT_PERMITTYPE": "届出" }],
       baseRevision: h.workspace.revision,
-      reason: "許可申請を足す",
+      reason: "許可申請を追加する",
     });
     expect(child.applied).toBe(1);
     h.fake.state.requests.length = 0;
@@ -599,7 +599,7 @@ describe("CommitController: 新規作成", () => {
     expect(h.controller.writeLog()[0]).toMatchObject({ parentKey: pk("WO2100"), result: "verified", ops: { add: 1 } });
   });
 
-  it("add_rows の children: 複数の親に子行を 1 回で足し、反映すると親ごとに子が増える", async () => {
+  it("add_rows の children: 複数の親に子行を 1 回で追加し、反映すると親ごとに子が増える", async () => {
     const h = harness();
     await loadPermits(h);
     const res = await h.call("add_rows", {
@@ -609,7 +609,7 @@ describe("CommitController: 新規作成", () => {
         { parentRowKey: ck("WO2002", 1003), rows: [{ "EXT_WOPERMIT.EXT_AUTHORITY": "市", "EXT_WOPERMIT.EXT_PERMITTYPE": "許可" }, { "EXT_WOPERMIT.EXT_AUTHORITY": "国", "EXT_WOPERMIT.EXT_PERMITTYPE": "届出" }] },
       ],
       baseRevision: h.workspace.revision,
-      reason: "許可申請を足す",
+      reason: "許可申請を追加する",
     });
     expect(res).toMatchObject({ applied: 3, conflictCount: 0 });
     expect(res.rowKeys).toHaveLength(3);
@@ -626,7 +626,7 @@ describe("CommitController: 新規作成", () => {
     expect(h.fake.find("mxapiwo", (r) => r.attrs.wonum === "WO2002")!.children.ext_wopermit!.map((c) => c.attrs.ext_authority)).toEqual(["県", "市", "国"]);
   });
 
-  it("同じキーの作業指示が Maximo にもうあれば作らずに conflict にし、足した行は作業画面に残す", async () => {
+  it("同じキーの作業指示が Maximo にもうあれば作らずに conflict にし、追加した行は作業画面に残す", async () => {
     const h = harness();
     await loadPermits(h);
     await h.call("add_rows", { sheet: PERMIT_SHEET, rows: [{ SITEID: "BEDFORD", WONUM: "WO2100", DESCRIPTION: "新規" }], baseRevision: h.workspace.revision, reason: "登録" });
@@ -690,7 +690,7 @@ describe("CommitController: ステータスの変更", () => {
     expect(h.controller.writeLog().map((e) => e.ops.status)).toEqual(["CLOSE", "INPRG"]);
   });
 
-  it("COMP への変更は確認が要らない。移れないステータス（COMP → INPRG）は送らずに skipped で、変更は作業画面に残る", async () => {
+  it("COMP への変更は確認が不要。移れないステータス（COMP → INPRG）は送らずに skipped で、変更は作業画面に残る", async () => {
     const h = harness();
     await loadWos(h);
     await h.call("patch_cells", {

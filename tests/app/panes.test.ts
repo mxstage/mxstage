@@ -124,7 +124,7 @@ describe("行を選んだときの連動（paneLink）", () => {
   });
 });
 
-describe("並べ方（隠す・戻す・入れ替える・組に無い表を足す）", () => {
+describe("並べ方（隠す・戻す・入れ替える・組に無い表を追加する）", () => {
   /** 工事管理の組（4 枚）と、組に無い取り込みのシート */
   function setup() {
     const imported: SheetMeta = {
@@ -148,7 +148,7 @@ describe("並べ方（隠す・戻す・入れ替える・組に無い表を足�
     expect(a.all.every((p) => p.shown && !p.extra)).toBe(true);
   });
 
-  it("隠すと窓から外れて帯に残り、押すと戻る", () => {
+  it("隠すとウィンドウから外れて帯に残り、押すと戻る", () => {
     const { group, candidates } = setup();
     const a = arrangePanes(group, candidates, EMPTY_LAYOUT);
     const hid = togglePane(EMPTY_LAYOUT, a, "ロケーション::all");
@@ -161,7 +161,7 @@ describe("並べ方（隠す・戻す・入れ替える・組に無い表を足�
     expect(keysOf(arrangePanes(group, candidates, back.layout).shown)).toContain("ロケーション::all");
   });
 
-  it("組に無い表を足せる。窓が 4 枚埋まっていれば断り、空いていれば後ろに出す", () => {
+  it("組に無い表を追加できる。ウィンドウが 4 枚埋まっていれば断り、空いていれば後ろに出す", () => {
     const { group, candidates } = setup();
     const a = arrangePanes(group, candidates, EMPTY_LAYOUT);
     expect(addPane(EMPTY_LAYOUT, a, "点検結果::all")).toEqual({ error: expect.stringContaining("4 枚まで") });
@@ -176,7 +176,7 @@ describe("並べ方（隠す・戻す・入れ替える・組に無い表を足�
     expect(arrangePanes(group, candidates, removed.layout).all.some((p) => p.key === "点検結果::all")).toBe(false);
   });
 
-  it("2 つのペインを入れ替える。閉じたシートの足した表は消える", () => {
+  it("2 つのペインを入れ替える。閉じたシートの追加した表は消える", () => {
     const { group, candidates } = setup();
     const a = arrangePanes(group, candidates, EMPTY_LAYOUT);
     const swapped = swapPanes(EMPTY_LAYOUT, a, "工事管理::parent", "機器台帳::all");
@@ -187,7 +187,7 @@ describe("並べ方（隠す・戻す・入れ替える・組に無い表を足�
   });
 });
 
-describe("窓の大きさ（境目をつかんで動かす）", () => {
+describe("ウィンドウの大きさ（境目をつかんで動かす）", () => {
   it("2 枚は列の境目だけ、3・4 枚は列と段の境目。1 枚なら境目は無い", () => {
     expect(splitAxes(1)).toEqual({ col: false, row: false });
     expect(splitAxes(2)).toEqual({ col: true, row: false });

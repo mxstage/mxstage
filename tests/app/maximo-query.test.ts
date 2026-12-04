@@ -39,7 +39,7 @@ describe("buildSelect", () => {
     );
   });
 
-  it("ID の分からない子は _rowstamp だけを足す", () => {
+  it("ID の分からない子は _rowstamp だけを追加する", () => {
     expect(buildSelect(["EXT_WOPERMIT.EXT_PERMITDATE"], { EXT_WOPERMIT: null })).toBe("_rowstamp,ext_wopermit{_rowstamp,ext_permitdate}");
   });
 

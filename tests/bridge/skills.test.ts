@@ -27,7 +27,7 @@ function skillText(name: string, opts: { description?: string; version?: string;
     `  version: "${opts.version ?? "0.1.0"}"`,
     "---",
     "",
-    opts.body ?? "# 手順\n\nget_status から始め、get_diff で確かめてから request_commit する。",
+    opts.body ?? "# 手順\n\nget_status から始め、get_diff で確認してから request_commit する。",
     "",
   ].join("\n");
 }
@@ -94,7 +94,7 @@ describe("Skill の一覧", () => {
   });
 
   it("ツール名にない snake_case 語は注意にとどめ、読み込みは止めない", async () => {
-    await put("with-words", skillText("with-words", { body: "# 手順\n\nwork_order_type の値を確かめてから get_diff する。" }));
+    await put("with-words", skillText("with-words", { body: "# 手順\n\nwork_order_type の値を確認してから get_diff する。" }));
     const catalog = readSkillCatalog(dir);
     expect(catalog.skills.find((s) => s.name === "with-words")?.origin).toBe("user");
     expect(catalog.problems).toEqual([expect.objectContaining({ name: "with-words", level: "warn", message: expect.stringContaining("work_order_type") })]);
@@ -107,7 +107,7 @@ describe("Skill の一覧", () => {
     expect(catalog.problems).toEqual([]);
   });
 
-  it("置き場所は橋渡しの状態フォルダの下の skills", () => {
+  it("置き場所はブリッジの状態フォルダの下の skills", () => {
     expect(userSkillsDirOf(join("home", ".config", "mxstage"))).toBe(join("home", ".config", "mxstage", "skills"));
   });
 });
@@ -116,7 +116,7 @@ describe("利用者の Skill を保存する（save_skill）", () => {
   const input = {
     name: "permit-date-update",
     description: "mxstage で、作業指示の子の許可申請の完了日を\n一括で変えるときに使う。",
-    body: "# 許可申請の完了日\n\n1. get_status から始める。\n2. apply_rule で dryRun してから変え、get_diff で確かめて request_commit する。",
+    body: "# 許可申請の完了日\n\n1. get_status から始める。\n2. apply_rule で dryRun してから変え、get_diff で確認して request_commit する。",
   };
 
   it("~/.config/mxstage/skills/<name>/SKILL.md に保存し、読むときと同じ規則で読める", async () => {
@@ -138,7 +138,7 @@ describe("利用者の Skill を保存する（save_skill）", () => {
     expect(await readdir(join(dir, "permit-date-update"))).toEqual(["SKILL.md"]);
   });
 
-  it("既にある Skill は overwrite が無ければ書き換えない。overwrite で版を上げて書き換える", () => {
+  it("既にある Skill は overwrite が無ければ書き換えない。overwrite でバージョンを上げて書き換える", () => {
     expect(saveUserSkill(dir, input).ok).toBe(true);
     const again = saveUserSkill(dir, input);
     expect(again).toMatchObject({ ok: false, message: expect.stringContaining("overwrite: true") });
@@ -146,7 +146,7 @@ describe("利用者の Skill を保存する（save_skill）", () => {
     expect(updated).toMatchObject({ ok: true, created: false, version: "0.2.0" });
   });
 
-  it("アプリ既定と同じ名前・名前の決まりに合わない・書き方の誤り（description の < >）は保存しない", () => {
+  it("アプリ既定と同じ名前・名前のルールに合わない・書き方の誤り（description の < >）は保存しない", () => {
     const primary = DEFAULT_SKILLS[0]!.name;
     expect(saveUserSkill(dir, { ...input, name: primary })).toMatchObject({ ok: false, message: expect.stringContaining("reserved for built-in Skills") });
     expect(saveUserSkill(dir, { ...input, name: "mxstage-plant-a" })).toMatchObject({ ok: false, message: expect.stringContaining("reserved for built-in Skills") });
@@ -158,7 +158,7 @@ describe("利用者の Skill を保存する（save_skill）", () => {
   });
 
   it("ツール名に無い snake_case 語は注意として返し、保存は止めない。置き場所が無ければ保存しない", () => {
-    const saved = saveUserSkill(dir, { ...input, body: "# 手順\n\nwork_order_type を確かめてから get_diff する。" });
+    const saved = saveUserSkill(dir, { ...input, body: "# 手順\n\nwork_order_type を確認してから get_diff する。" });
     expect(saved).toMatchObject({ ok: true, warnings: [expect.stringContaining("work_order_type")] });
     expect(saveUserSkill(null, input)).toMatchObject({ ok: false });
   });

@@ -2,7 +2,7 @@
 // - データは縦持ちのまま。セルを直すと、対応する縦持ちの行の値の列が変わる（workspace.applyEdits、author:"user"）。
 //   差分の色・取り消し・反映・LLM のツールは、縦持ちのときと同じように動く。
 // - 読み込んだ「分類の仕様」のシートがあれば、行の無いセルを 2 つに分ける（grid/pivot.ts の pivotCellState）:
-//   欠け（その機器の分類にある項目なのに行が無い。黄色）は値を入れると仕様の行を足す（workspace.addRows、author:"user"）。
+//   欠け（その機器の分類にある項目なのに行が無い。黄色）は値を入力すると仕様の行を足す（workspace.addRows、author:"user"）。
 //   分類に無い項目は灰色で直せない。分類の仕様が無ければ、行の無いセルはすべて灰色で直せない。
 // - 同じ項目の行が 2 つ以上あるセルは、どれを直すか決められないので横持ちでは直さない（縦持ちで直す）。
 // - 先頭の列は親のキー列・説明・分類（読むだけ。親の値は親のペインで直す）。分類は、読み込んだ分類のシートの
@@ -70,7 +70,7 @@ export interface PivotGridProps {
   renderHeader?: (h: GridHeaderInfo) => ReactNode;
 }
 
-/** 行が無く直せないセル（分類に無い項目・分類が分からない）と、欠け（値を入れると行を足す）の色。凡例と同じ */
+/** 行が無く直せないセル（分類に無い項目・分類が分からない）と、欠け（値を入力すると行を追加する）の色。凡例と同じ */
 const NONE_STYLE = PIVOT_CELL_STYLE.none;
 const MISSING_STYLE = PIVOT_CELL_STYLE.missing;
 /** 重複・別の列に値がある・単位が混ざっているときの印 */
@@ -78,7 +78,7 @@ const WARN_MARK = `${PIVOT_WARN_MARK} `;
 const EMPTY_CELL: GridCell = { kind: GridCellKind.Text, data: "", displayData: "", allowOverlay: false, readonly: true };
 const EMPTY_SELECTION: GridSelection = { columns: CompactSelection.empty(), rows: CompactSelection.empty() };
 
-/** 編集を開いたセル。行があれば行と列、欠けなら親と項目（値を入れると行を足す） */
+/** 編集を開いたセル。行があれば行と列、欠けなら親と項目（値を入力すると行を追加する） */
 type EditingTarget = { index: Item; kind: "edit"; rowKey: string; col: string } | { index: Item; kind: "add"; parentKey: string; columnKey: string };
 
 interface HoverState {

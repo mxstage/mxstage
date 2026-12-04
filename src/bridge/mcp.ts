@@ -157,7 +157,7 @@ export function withUpdates(result: CallToolResult, notices: readonly UpdateNoti
   };
 }
 
-/** 知らせを集める。失敗しても呼び出しは止めない（知らせは添え物） */
+/** 通知を集める。失敗しても呼び出しは止めない（通知は添え物） */
 async function collectUpdates(deps: BridgeMcpDeps): Promise<UpdateNotice[]> {
   if (deps.checkUpdates === undefined) return [];
   try {
@@ -175,7 +175,7 @@ export interface BridgeMcpDeps {
   hub: HubRpc;
   /** primary ではローカルの ImportTickets、client では primary での発行（src/bridge/coordinator.ts） */
   tickets: TicketIssuer;
-  /** 橋渡しの版（MCP の serverInfo に載せる） */
+  /** ブリッジのバージョン（MCP の serverInfo に載せる） */
   version: string;
   /** 利用者の Skill のフォルダ（~/.config/mxstage/skills）。null なら既定の Skill だけ */
   userSkillsDir?: string | null;
@@ -185,7 +185,7 @@ export interface BridgeMcpDeps {
   checkUpdates?: () => Promise<UpdateNotice[]>;
   /** タブが無いときに既定のブラウザで作業画面を開く（src/bridge/workScreen.ts）。省くと開かず、URL を案内する */
   workScreen?: WorkScreenOpener | null;
-  /** 開いたあとタブがつながるのを待つ間の休み（試験で差し替える） */
+  /** 開いたあとタブがつながるのを待つ間の休み（テストで差し替える） */
   sleep?: (ms: number) => Promise<void>;
   /** MX Stage 自身の更新（mxstage_update。src/bridge/selfUpdate.ts）。省くと、このツールは手での更新を案内する */
   selfUpdate?: { check(): Promise<UpdateReport>; prepare(): Promise<PrepareStart> } | null;
@@ -319,7 +319,7 @@ export async function runTabTool(deps: BridgeMcpDeps, name: ToolName, args: unkn
   return relayErrorResult(res.code, deps.origin, detail);
 }
 
-/** MCP の呼び出し文脈のうち使う部分（試験で差し替えられるように） */
+/** MCP の呼び出し文脈のうち使う部分（テストで差し替えられるように） */
 export interface ToolCallContext {
   mcpReq: Pick<ServerContext["mcpReq"], "_meta" | "notify">;
 }

@@ -16,7 +16,7 @@ export const LOG_FILE_NAME = "bridge.log";
 export interface BridgeLoggerOptions {
   /** 鍵ファイルと同じ場所（既定 ~/.config/mxstage） */
   stateDir: string;
-  /** 画面（stderr）への出力。試験で差し替える */
+  /** 画面（stderr）への出力。テストで差し替える */
   write?: (text: string) => void;
   now?: () => Date;
 }

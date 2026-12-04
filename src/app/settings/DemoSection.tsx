@@ -16,7 +16,7 @@ import { Notice } from "../ui/Notice";
 import { APP_PATH } from "../ui/routes";
 import type { SettingsVault } from "./SettingsPage";
 
-/** 落としている間は状態を読み直す */
+/** ダウンロードしている間は状態を読み直す */
 const POLL_MS = 700;
 
 export interface DemoSectionProps {
@@ -64,7 +64,7 @@ export function DemoSection(props: DemoSectionProps) {
   const [lang, setLang] = useState<DemoLang>(() => connectedLang ?? (getLocale() === "ja" ? "ja" : "en"));
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState<{ kind: "success" | "error" | "info"; text: string } | null>(null);
-  /** 落とし終えたらつなぐ（「データを落としてつなぐ」を押したとき） */
+  /** 落とし終えたらつなぐ（「データをダウンロードしてつなぐ」を押したとき） */
   const [connectAfterDownload, setConnectAfterDownload] = useState<DemoLang | null>(null);
 
   const refresh = useCallback(async () => {

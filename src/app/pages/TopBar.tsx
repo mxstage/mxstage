@@ -34,15 +34,15 @@ export interface TopBarProps {
   license?: LicenseClient;
   /** 「辞書」のボタン（今の接続先の客先の辞書） */
   dictionaries?: ReactNode;
-  /** 知らせ（窓を並べられなかったとき） */
+  /** 通知（ウィンドウを並べられなかったとき） */
   onMessage?: (text: string, tone: "info" | "error") => void;
 }
 
 const ARRANGE_URL = "/_mxstage/arrange";
 
 /**
- * 「AI アシスタントと左右に並べる」。押すと橋渡しが、この窓（題名に一時的な印を付けて見分ける）と、
- * 手前にある AI アシスタントの窓を、画面の左右に並べる（Windows だけ。橋渡しは同じ PC で動くので、この PC が Windows かで出し分ける。
+ * 「AI アシスタントと左右に並べる」。押すと橋渡しが、このウィンドウ（題名に一時的な印を付けて見分ける）と、
+ * 手前にある AI アシスタントのウィンドウを、画面の左右に並べる（Windows だけ。橋渡しは同じ PC で動くので、この PC が Windows かで出し分ける。
  * 起動のときに橋渡しへ問い合わせない）
  */
 function ArrangeButton({ onMessage }: { onMessage?: TopBarProps["onMessage"] }) {

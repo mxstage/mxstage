@@ -58,7 +58,7 @@ function store(opts: { allowTestKeys?: boolean; revoked?: ReadonlySet<string>; n
 const keyFiles = () => (existsSync(join(dir, LICENSES_DIR_NAME)) ? readdirSync(join(dir, LICENSES_DIR_NAME)).sort() : []);
 
 describe("キーの形（src/shared/license.ts）", () => {
-  it("base64url は往復でき、決まりに合わない書き方は受けない", () => {
+  it("base64url は往復でき、ルールに合わない書き方は受けない", () => {
     fc.assert(
       fc.property(fc.uint8Array({ maxLength: 200 }), (bytes) => {
         const text = base64UrlEncode(bytes);
@@ -94,7 +94,7 @@ describe("キーの形（src/shared/license.ts）", () => {
     }
   });
 
-  it("形が違う・中身が決まりに合わないキーは読まない", async () => {
+  it("形が違う・中身がルールに合わないキーは読まない", async () => {
     const key = await issue(payload());
     const [, body, sig] = key.split(".");
     expect(parseLicenseKey("")).toEqual({ ok: false, problem: "empty" });
@@ -123,7 +123,7 @@ describe("キーの形（src/shared/license.ts）", () => {
     await expect(issue({ ...payload(), hosts: [] })).rejects.toThrow();
   });
 
-  it("製品に入れる公開鍵は本番用（p1）と決済の試験用（s1）で、どちらも 32 バイト", () => {
+  it("製品に入れる公開鍵は本番用（p1）と決済のテスト用（s1）で、どちらも 32 バイト", () => {
     expect(Object.keys(LICENSE_PUBLIC_KEYS).sort()).toEqual(["p1", "s1"]);
     expect(LICENSE_PUBLIC_KEYS.p1!.test).toBe(false);
     expect(LICENSE_PUBLIC_KEYS.s1!.test).toBe(true);
@@ -200,7 +200,7 @@ describe("キーの保存と確かめ（LicenseStore）", () => {
     expect(store().list()).toEqual([{ state: "invalid", problem: "format", licenseId: "lic_abc123" }]);
   });
 
-  it("決済の試験用の鍵（s1）で署名したキーは、試験の設定（MXSTAGE_LICENSE_TEST=1）のときだけ受け付ける", async () => {
+  it("決済のテスト用の鍵（s1）で署名したキーは、テストの設定（MXSTAGE_LICENSE_TEST=1）のときだけ受け付ける", async () => {
     const key = await issue(payload({ kid: "s1" }));
     expect(store().save(key)).toEqual({ ok: false, problem: "test_key" });
     const saved = store({ allowTestKeys: true }).save(key);
@@ -222,7 +222,7 @@ describe("キーの保存と確かめ（LicenseStore）", () => {
 });
 
 describe("開発用のキー（--dev-license）", () => {
-  it("ファイルに置かずに読んだキーも一覧に出て許可に使えるが、外せない。試験用の鍵のキーは試験の設定のときだけ", async () => {
+  it("ファイルに置かずに読んだキーも一覧に出て許可に使えるが、削除できない。テスト用の鍵のキーはテストの設定のときだけ", async () => {
     const devKey = await issue(payload({ kid: "s1", lic: "dev_fake_maximo", hosts: ["https://127.0.0.1:9797"] }));
     const dev = new LicenseStore({ dir, keys: KEYS, now: () => NOW, allowTestKeys: true, bundled: [devKey], revoked: new Set() });
     expect(dev.list()).toMatchObject([{ state: "valid", licenseId: "dev_fake_maximo", test: true, bundled: true }]);
@@ -267,7 +267,7 @@ describe("本番への反映の許可（authorize）", () => {
 describe("作業画面から使う入口（/_mxstage/license）", () => {
   const sameOrigin = (port: number) => ({ origin: `http://127.0.0.1:${port}`, "content-type": "application/json" });
 
-  it("一覧を返し、正しいキーだけを保存し、外せる。本番への反映の許可を返す", async () => {
+  it("一覧を返し、正しいキーだけを保存し、削除できる。本番への反映の許可を返す", async () => {
     const bridge = await startTestBridge({ license: store() });
     const post = (path: string, body: unknown) => rawRequest(bridge, path, { method: "POST", headers: sameOrigin(bridge.port), body: JSON.stringify(body) });
     const first = await rawRequest(bridge, LICENSE_PATH);
@@ -320,7 +320,7 @@ describe("作業画面から使う入口（/_mxstage/license）", () => {
     expect(getAuth.status).toBe(405);
   });
 
-  it("ライセンスを扱えない橋渡しは 503 を返す（本番への反映はできない）", async () => {
+  it("ライセンスを扱えないブリッジは 503 を返す（本番への反映はできない）", async () => {
     const bridge = await startTestBridge();
     const res = await rawRequest(bridge, LICENSE_PATH);
     expect(res.status).toBe(503);

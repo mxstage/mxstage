@@ -433,7 +433,7 @@ describe("describe_import / apply_mapping", () => {
     expect(e2.message).toMatch(/Could not read 古い\.xls: .*Save it as \.xlsx/);
   });
 
-  it("apply_mapping: シートにして、Maximo のシートと突き合わせ・値を移せる。取り込んだシートは反映できない", async () => {
+  it("apply_mapping: シートにして、Maximo のシートと照合・値を移せる。取り込んだシートは反映できない", async () => {
     const h = harness();
     maximoAssets(h.workspace);
     h.imports.add({ importId: "i1", fileName: "機器一覧.xlsx", contentType: "", bytes: await workbookBytes(), sha256: "" });
@@ -535,7 +535,7 @@ describe("describe_import / apply_mapping", () => {
     expect(r).toMatchObject({ rowCount: 2, keyColumns: ["機器番号"] });
   });
 
-  it("addColumns で、あとで埋める空の列を足せる（既にある名前は断る）", async () => {
+  it("addColumns で、あとで埋める空の列を追加できる（既にある名前は断る）", async () => {
     const h = harness();
     h.imports.add({ importId: "c1", fileName: "点検.csv", contentType: "text/csv", bytes: enc.encode("機器番号,結果\nA5001,良\nA5002,否\n"), sha256: "" });
     const r = await h.call("apply_mapping", { importId: "c1", sourceSheet: "点検.csv", headerRow: 1, name: "点検", addColumns: ["ASSETNUM", "PROBLEM"] });
@@ -600,7 +600,7 @@ function dailyReportRows(): Record<number, Array<string | number | null>> {
 }
 
 describe("帳票の読み取り・fillDown・unpivot（ツール）", () => {
-  it("describe_import: 帳票が並んだシートは formHint で知らせ、結合したセルも出す", async () => {
+  it("describe_import: 帳票が並んだシートは formHint で通知、結合したセルも出す", async () => {
     const h = harness();
     const bytes = await makeXlsx({ sheets: [{ name: "4月", rows: sheetRows(dailyReportRows()), merges: ["C1:E1", "C21:E21", "C41:E41"] }] });
     h.imports.add({ importId: "d1", fileName: "作業日報.xlsx", contentType: "", bytes, sha256: "" });

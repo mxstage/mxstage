@@ -1,26 +1,26 @@
-# 画面の見た目の約束（IBM Carbon Design System）
+# 画面のデザインルール（IBM Carbon Design System）
 
 MX Stage の画面（`src/app`）は [IBM Carbon Design System](https://carbondesignsystem.com) の **White テーマ** に合わせる。
-部品は `@carbon/react`、アイコンは `@carbon/icons-react`、書体は IBM Plex。ダークテーマは作らない。
+コンポーネントは `@carbon/react`、アイコンは `@carbon/icons-react`、書体は IBM Plex。ダークテーマは作らない。
 
-## どこに何があるか
+## ファイルの配置
 
 | もの | 置き場所 |
 |---|---|
-| Carbon の変数（`--cds-*`）と、使う部品の SCSS | `src/app/styles/carbon.scss` |
+| Carbon の変数（`--cds-*`）と、使うコンポーネントの SCSS | `src/app/styles/carbon.scss` |
 | このアプリの変数（`--mx-*`）| `carbon.scss` の `:root`（書体の並び・シートタブの件数の色）、`app.css` の `:root`（サイドパネルの幅） |
-| 画面の配置と、Carbon に無い部品（シートタブ・ペイン・行の詳細・変更履歴など） | `src/app/styles/app.css` |
+| 画面の配置と、Carbon に無いコンポーネント（シートタブ・ペイン・行の詳細・変更履歴など） | `src/app/styles/app.css` |
 | グリッド（canvas）の色と寸法 | `src/app/grid/SheetGrid.tsx`（`GRID_THEME` とその下の定数）、`src/app/grid/cellStyle.ts`（`TONE_STYLE`） |
-| 知らせ・ダイアログ・通知・リンク | `src/app/ui/Notice.tsx`・`Dialog.tsx`・`toast.tsx`・`Link.tsx` |
+| 通知・ダイアログ・通知・リンク | `src/app/ui/Notice.tsx`・`Dialog.tsx`・`toast.tsx`・`Link.tsx` |
 
-- 部品を足したら、`carbon.scss` にもその部品の SCSS を足す（全部を読むと CSS が数百 KB 増えるので、使うものだけを読んでいる）。
-- `app.css` では、`.cds--` で始まるセレクタは末尾の「Carbon の部品への意図した上書き」の欄にだけ書く。
-  Carbon の部品に付けた自前の class（`commit-button`・`notice` など）には幅や余白などの配置だけを書く。
-- 要素のセレクタ（`p`・`ul` など）は自前の範囲の中で `:where()` に包む（Carbon の部品の規則に勝たないように）。
+- コンポーネントを追加したら、`carbon.scss` にもそのコンポーネントの SCSS を追加する（全部を読むと CSS が数百 KB 増えるので、使うものだけを読んでいる）。
+- `app.css` では、`.cds--` で始まるセレクタは末尾の「Carbon のコンポーネントへの意図した上書き」の欄にだけ書く。
+  Carbon のコンポーネントに付けた自前の class（`commit-button`・`notice` など）には幅や余白などの配置だけを書く。
+- 要素のセレクタ（`p`・`ul` など）は自前の範囲の中で `:where()` に包む（Carbon のコンポーネントの規則に勝たないように）。
 
 ## グリッド（canvas）の色
 
-canvas には CSS の変数が届かないので、Carbon の White テーマの値を JavaScript に写している。テーマの値を変えたら、ここも合わせる。
+canvas には CSS の変数が届かないので、Carbon の White テーマの値を JavaScript にコピーしている。テーマの値を変えたら、ここも合わせる。
 
 | 役割 | 値 | Carbon の名前 |
 |---|---|---|
@@ -52,19 +52,19 @@ canvas には CSS の変数が届かないので、Carbon の White テーマの
 ## 書体
 
 - IBM Plex Sans（400・600）、IBM Plex Sans JP（400・600）、IBM Plex Mono（400）を `@fontsource` で同梱する（外部 CDN を使わない）。
-  Carbon の生産的な文字（productive type）は 400 と 600 しか使わないので、ほかの太さは入れない。
-- 日本語の書体は分割しない 1 ファイル（1 つの太さで約 0.9MB）を読む。大きいので Service Worker の先読みから外し、
+  Carbon の生産的な文字（productive type）は 400 と 600 しか使わないので、ほかの太さは含めない。
+- 日本語の書体は分割しない 1 ファイル（1 つの太さで約 0.9MB）を読む。大きいので Service Worker の先読みの対象から除外し、
   初めて使ったときに保存する（`src/app/pwa/cacheRules.ts`）。オフラインで初めて開いたときは、日本語だけ OS の字体で出る。
 - canvas は書体を読み終えても描き直さないので、`SheetGrid.tsx` は `document.fonts.load()` が済んだら描き直す。
 
-## 部品の約束
+## コンポーネントのルール
 
 - **作業画面で常に出ている primary のボタンは「Maximo に反映」だけ。** ダイアログと絞り込みのメニューには、それぞれ primary を 1 つずつ置く。
-- **アイコンだけのボタンは `IconButton`。** `label` がツールチップ、`aria-label` は読み上げと試験のための名前（今までの文言を変えない）。
+- **アイコンだけのボタンは `IconButton`。** `label` がツールチップ、`aria-label` は読み上げとテストのための名前（今までの文言を変えない）。
 - **ダイアログ（`ui/Dialog.tsx`）は開いている間だけ描く**（`{open && <Dialog …/>}`）。Carbon のモーダルは閉じても中身を DOM に残すため。
   最初のフォーカスは「やめる」側。閉じてはいけないダイアログ（カナリアの判断待ち）は `onClose` を渡さない（× も Esc も効かない）。
-- **知らせ（`ui/Notice.tsx`）の中にはボタンやリンクを置かない**（Carbon の InlineNotification が拒む）。操作は知らせの下に置く。
-  読み上げのアイコンの説明は日本語（エラー・注意・完了・お知らせ）。
+- **通知（`ui/Notice.tsx`）の中にはボタンやリンクを置かない**（Carbon の InlineNotification が拒む）。操作は通知の下に置く。
+  読み上げのアイコンの説明は日本語（エラー・注意・完了・お通知）。
 - **シートタブは Carbon の `Tabs` を使わない**（`pages/SheetTabs.tsx`）。閉じるボタンに英語の説明が付き、Delete キーで閉じてしまい、
   中身の無いタブパネルを指すため。見た目だけ Carbon の line タブに合わせる。
 - `Search`（消すボタンの文言が増える）・`PasswordInput`（鍵を見せるボタンが付く）・`CodeSnippet`（英語の「Copied!」）・`Tile`（見出しの意味が失われる）は使わない。
@@ -82,7 +82,7 @@ canvas には CSS の変数が届かないので、Carbon の White テーマの
 | Carbon のメニュー・モーダル | 9000 |
 | 通知（`.toasts`。モーダルより上） | 9500 |
 
-## 依存を入れるとき
+## 依存パッケージをインストールするとき
 
-`@carbon/react` と `@carbon/icons-react` は、入れるときに IBM のテレメトリ（`@ibm/telemetry-js`）を動かす。
-`IBM_TELEMETRY_DISABLED=true` を付けて入れる（導入スクリプト `scripts/setup-local.mjs` は自分で付ける）。
+`@carbon/react` と `@carbon/icons-react` は、インストール時に IBM のテレメトリ（`@ibm/telemetry-js`）を動かす。
+`IBM_TELEMETRY_DISABLED=true` を付けてインストールする（導入スクリプト `scripts/setup-local.mjs` は自分で付ける）。

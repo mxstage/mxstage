@@ -24,10 +24,10 @@ export const SKILL_DRAFTS_DIR = "skill-drafts";
 export const SKILL_HISTORY_DIR = "skill-history";
 /** 接続先の無い案（AI の会話に作業画面がつながっていなかった） */
 export const PC_DRAFT_SCOPE = "pc";
-/** 1 つの版のファイルで読む上限 */
+/** 1 つのバージョンのファイルで読む上限 */
 const VERSION_FILE_MAX_BYTES = 64 * 1024;
 const VERSION_FILE_RE = /^(\d{8}T\d{9}Z)_(m_[0-9a-f]{16})\.(md|deleted)$/;
-/** 変更履歴に返す版の数 */
+/** 変更履歴に返すバージョンの数 */
 const HISTORY_LIMIT = 50;
 
 export type SkillPlace = "connection" | "pc";
@@ -39,7 +39,7 @@ export interface SkillVersion {
   by: string;
   byId: string;
   deleted: boolean;
-  /** SKILL.md の metadata.version（削除の印・読めない版は null） */
+  /** SKILL.md の metadata.version（削除の印・読めないバージョンは null） */
   version: string | null;
 }
 
@@ -48,7 +48,7 @@ export interface SharedSkillSummary {
   description: string;
   version: string;
   place: SkillPlace;
-  /** 今の版（この PC だけの Skill で履歴が無ければ null） */
+  /** 今のバージョン（この PC だけの Skill で履歴が無ければ null） */
   versionId: string | null;
   updatedAt: string | null;
   updatedBy: string | null;
@@ -75,7 +75,7 @@ export interface SkillDraft {
   /** 接続先（PC_DRAFT_SCOPE なら接続先の無い案） */
   scope: string;
   createdAt: string;
-  /** 同じ名前の Skill を直す案なら、そのときの版 */
+  /** 同じ名前の Skill を直す案なら、そのときのバージョン */
   basedOn: string | null;
 }
 
@@ -153,7 +153,7 @@ export function skillNameProblem(name: string): string | null {
   return null;
 }
 
-/** 保存する前に確かめる（形・API キーらしいもの）。errors か secrets があれば保存しない */
+/** 保存する前に確認する（形・API キーらしいもの）。errors か secrets があれば保存しない */
 export function checkSkill(input: SkillInput): SkillCheck {
   const text = skillFileText({ ...input, name: input.name.trim() });
   const errors: string[] = [];
@@ -247,7 +247,7 @@ export class SkillShelf {
     };
   }
 
-  /** 接続先の Skill（今の版）。消したもの・読めないものは出さず、読めないものは problems に入れる */
+  /** 接続先の Skill（今のバージョン）。消したもの・読めないものは出さず、読めないものは problems に入れる */
   listConnection(scopeKey: string): { skills: SharedSkill[]; deleted: { name: string; at: string; by: string }[]; problems: SkillShelfProblem[] } {
     const dir = this.skillsDir(scopeKey);
     const names = this.store.memberNamesOf(scopeKey);
@@ -309,7 +309,7 @@ export class SkillShelf {
 
   /**
    * 接続先の Skill を保存する（新しい版を足す）。baseVersion は編集を始めたときの版（新しく作るなら null）。
-   * その後にほかの人（または別の窓）が保存していれば conflict を返す（force で置き換える。置き換えた版も履歴に残る）
+   * その後にほかの人（または別のウィンドウ）が保存していれば conflict を返す（force で置き換える。置き換えた版も履歴に残る）
    */
   saveConnection(scopeKey: string, input: SkillInput, opts: { baseVersion?: string | null; force?: boolean } = {}): SkillSaveResult {
     const name = input.name.trim();
@@ -351,7 +351,7 @@ export class SkillShelf {
     }
   }
 
-  /** 接続先の Skill を消す（削除の印を足す。変更履歴から元に戻せる） */
+  /** 接続先の Skill を消す（削除の印を追加する。変更履歴から元に戻せる） */
   removeConnection(scopeKey: string, name: string): boolean {
     const versions = this.versionsOf(scopeKey, name);
     const latest = versions[versions.length - 1];
@@ -361,7 +361,7 @@ export class SkillShelf {
     return true;
   }
 
-  /** 前の版に戻す（その版の中身を新しい版として足す） */
+  /** 前のバージョンに戻す（そのバージョンの中身を新しいバージョンとして追加する） */
   revertConnection(scopeKey: string, name: string, versionId: string): SkillSaveResult {
     const v = this.versionsOf(scopeKey, name).find((x) => x.id === versionId && !x.deleted);
     if (v === undefined) return { ok: false, code: "not_found", message: "That version was not found." };

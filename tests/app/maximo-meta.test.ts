@@ -65,7 +65,7 @@ describe("Maximo の定義の一覧（MXAPIINTOBJECT）で apimeta を補う", (
     ]);
   });
 
-  it("apimeta に載らない構造を、apimeta に載る構造と同じ適用先なら足し、それ以外の適用先は API で使えないものとして分ける", () => {
+  it("apimeta に載らない構造を、apimeta に載る構造と同じ適用先なら追加し、それ以外の適用先は API で使えないものとして分ける", () => {
     const listed = [item("MXAPIWO"), item("REP_ASSET")];
     const defined = [def("MXAPIWO", "統合"), def("REP_ASSET", "レポート"), def("EXT_WOPERMIT", "統合"), def("EXT_ASSETSUB", "レポート"), def("DMMAXAPPS", "マイグレーション・マネージャー"), def("WOSINVBAL", "WOS")];
     expect(mergeStructureLists(listed, defined)).toEqual({

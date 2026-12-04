@@ -313,7 +313,7 @@ describe("分類による区別", () => {
     expect(pivotCellState(p2!, col("FLOW"), null, value)).toBe("unknown");
   });
 
-  it("欠けに値を入れると、項目名・値・分類の単位・分類 ID の仕様の行を足す（差分・取り消しはそのまま）", () => {
+  it("欠けに値を入力すると、項目名・値・分類の単位・分類 ID の仕様の行を追加する（差分・取り消しはそのまま）", () => {
     const w = classifiedWorkspace();
     const s = w.getSheet("資産");
     const v = (row: Parameters<typeof s.finalValue>[0], col: string) => s.finalValue(row, col);
@@ -389,7 +389,7 @@ describe("分類の階層パス", () => {
     expect(findClassLabels([ws.getSheet("資産")]).size).toBe(0);
   });
 
-  it("仕様の表を読み込んだとき、分類 ID・分類のシートが足りなければ LLM に知らせる", () => {
+  it("仕様の表を読み込んだとき、分類 ID・分類のシートが足りなければ LLM に通知する", () => {
     const ws = classifiedWorkspace();
     const assets = ws.getSheet("資産").meta;
     // 分類 ID はあるが、分類のシートに階層パスが無い

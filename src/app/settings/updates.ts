@@ -1,4 +1,4 @@
-// 設定の「更新」が使う、橋渡しの /_mxstage/updates（src/bridge/updates.ts）の窓口。
+// 設定の「更新」が使う、橋渡しの /_mxstage/updates（src/bridge/updates.ts）のウィンドウ口。
 
 export const UPDATES_ENDPOINT = "/_mxstage/updates";
 export const UPDATES_CHECK_ENDPOINT = "/_mxstage/updates/check";

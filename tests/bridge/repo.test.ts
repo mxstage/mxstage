@@ -37,15 +37,15 @@ const LEGACY_NAME_ALLOWED = new Set([
   "tests/setup/setup-local.test.mjs",
 ]);
 
-/** git が管理している（または管理に入る予定の）ファイル。.gitignore で外したものは含めない */
+/** git が管理している（または管理に入る予定の）ファイル。.gitignore で削除したものは含めない */
 function repoFiles(): string[] {
   return execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: ROOT, encoding: "utf8" })
     .split("\0")
     .filter((f) => f !== "" && existsSync(join(ROOT, f)));
 }
 
-describe("リポジトリ全体の決まり", () => {
-  it("版は package.json・package-lock.json・作業画面（APP_VERSION）でそろっている", () => {
+describe("リポジトリ全体のルール", () => {
+  it("バージョンは package.json・package-lock.json・作業画面（APP_VERSION）でそろっている", () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { name: string; version: string };
     const lock = JSON.parse(readFileSync(join(ROOT, "package-lock.json"), "utf8")) as { name: string; version: string; packages: Record<string, { name?: string; version?: string }> };
     expect(pkg.name).toBe("mxstage");
@@ -54,7 +54,7 @@ describe("リポジトリ全体の決まり", () => {
     expect([lock.packages[""]?.name, lock.packages[""]?.version]).toEqual([pkg.name, pkg.version]);
   });
 
-  it("Claude の plugin（plugin/）は版が package.json とそろい、Anthropic のディレクトリの検査に通る形をしている", () => {
+  it("Claude の plugin（plugin/）はバージョンが package.json とそろい、Anthropic のディレクトリの検査に通る形をしている", () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string };
     const manifest = JSON.parse(readFileSync(join(ROOT, "plugin", ".claude-plugin", "plugin.json"), "utf8")) as Record<string, unknown>;
     // ディレクトリはコミットごとに取り込むので、リリースのたびに版を上げる
@@ -102,7 +102,7 @@ describe("リポジトリ全体の決まり", () => {
     expect(pkg.license).toBe("BUSL-1.1");
   });
 
-  it("リポジトリの開発用のキーは試験用の鍵（s1）で署名したもので、偽の Maximo（https://127.0.0.1:9797）にしか使えない", () => {
+  it("リポジトリの開発用のキーはテスト用の鍵（s1）で署名したもので、模擬の Maximo（https://127.0.0.1:9797）にしか使えない", () => {
     const keys = readDevLicenses(ROOT);
     expect(keys.length).toBeGreaterThan(0);
     const dir = mkdtempSync(join(tmpdir(), "mxs-devkey-"));
@@ -118,7 +118,7 @@ describe("リポジトリ全体の決まり", () => {
     }
   });
 
-  it("改名前の名前（mxstudio）は、移行の処理とその試験にだけ残っている", () => {
+  it("改名前の名前（mxstudio）は、移行の処理とそのテストにだけ残っている", () => {
     const files = repoFiles();
     expect(files.length).toBeGreaterThan(50);
     // 画像などのバイナリも、バイト列のまま探す（大文字小文字は問わない）

@@ -43,7 +43,7 @@ function parseLang(argv: readonly string[]): "ja" | "en" {
   throw new Error("--lang には ja か en を指定してください。");
 }
 
-/** 既定の小さなデータ（試験の偽物と同じ。日付・真偽値の編集を試せるよう値を足す） */
+/** 既定の小さなデータ（テストの偽物と同じ。日付・真偽値の編集を試せるよう値を追加する） */
 function sampleFake(baseUrl: string): FakeMaximo {
   const fake = createFakeMaximo(withDefinitions(sampleSeed({ baseUrl })));
   // 日付・日時・真偽値の編集を画面で試せるよう、作業指示に値を入れておく（試験の偽物の既定の値は変えない）
@@ -133,11 +133,11 @@ function main(): void {
   server.listen(port, "127.0.0.1", () => {
     process.stdout.write(
       [
-        `偽の Maximo: ${baseUrl}`,
+        `模擬の Maximo: ${baseUrl}`,
         `  API キー: ${fake.apiKey}`,
         `  オブジェクト構造: ${Object.keys(fake.state.os).map((s) => s.toUpperCase()).join(", ")}`,
         ...(summary ? [summary] : []),
-        "  作業画面（npm run dev:bridge のあと http://127.0.0.1:8790/app）の接続先にこの URL と API キーを入れてください。",
+        "  作業画面（npm run dev:bridge のあと http://127.0.0.1:8790/app）の接続先にこの URL と API キーを入力してください。",
         "  止めるときは Ctrl+C。",
         "",
       ].join("\n"),

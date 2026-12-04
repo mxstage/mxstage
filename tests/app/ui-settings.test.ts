@@ -256,7 +256,7 @@ describe("設定画面のフォーム", () => {
           skills: [{ name: "kita-tagno", description: "WO の説明から TAGNO を選び直す", version: "1.2.0", place: "connection", versionId: "20261002T051000000Z_m_00000000000000ff", updatedAt: "2026-10-02T05:10:00Z", updatedBy: "田中" }],
           deleted: [],
           problems: [],
-          drafts: [{ name: "kita-daily-report", description: "日報と作業指示の突き合わせ", version: "0.1.0", createdAt: "2026-10-16T00:40:00Z", basedOn: null, draftScope: "c_00000000000000a1" }],
+          drafts: [{ name: "kita-daily-report", description: "日報と作業指示の照合", version: "0.1.0", createdAt: "2026-10-16T00:40:00Z", basedOn: null, draftScope: "c_00000000000000a1" }],
         },
       },
       places: [
@@ -299,7 +299,7 @@ describe("設定画面のフォーム", () => {
     const builtIns = section.querySelector<HTMLDetailsElement>("details.sk-builtins")!;
     expect(builtIns.open).toBe(false);
     expect(builtIns.querySelector("summary")?.textContent).toContain("MX Stage の標準の Skill（3）");
-    expect(builtIns.textContent).toContain("目次: どの作業でも守る決まり");
+    expect(builtIns.textContent).toContain("目次: どの作業でも守るルール");
     expect(text).toContain("broken");
     // 辞書の［開く］は作業画面で開く
     const openButton = Array.from(section.querySelectorAll("button")).find((b) => b.textContent === "開く" && b.closest(".sk-row")?.textContent?.includes("北部 設備名の呼び方"));
@@ -311,7 +311,7 @@ describe("設定画面のフォーム", () => {
     expect(panel("connection").querySelector(".shared-folder")).toBeNull();
   });
 
-  it("AI の案を開いて確かめ、保存すると接続先の置き場所に保存し、案を片づける", async () => {
+  it("AI の案を開いて確認し、保存すると接続先の置き場所に保存し、案を片づける", async () => {
     const vault = new FakeVault();
     vault.view = { kind: "connected", info: { ...INFO, savedId: "c_00000000000000a1" } };
     const bridge = fakeSkillsBridge({
@@ -337,7 +337,7 @@ describe("設定画面のフォーム", () => {
       await new Promise((r) => setTimeout(r, 0));
     });
     await selectTab("skills");
-    const review = Array.from(panel("skills").querySelectorAll("button")).find((b) => b.textContent === "確かめる")!;
+    const review = Array.from(panel("skills").querySelectorAll("button")).find((b) => b.textContent === "確認する")!;
     await act(async () => {
       review.click();
       await new Promise((r) => setTimeout(r, 0));
@@ -355,10 +355,10 @@ describe("設定画面のフォーム", () => {
     expect(notify).toHaveBeenCalledWith("保存し、メンバーと共有しました。");
   });
 
-  it("接続方式の proxy は橋渡し経由と書く", async () => {
+  it("接続方式の proxy はブリッジ経由と書く", async () => {
     await render({ vault: new FakeVault() });
     const proxy = Array.from(container.querySelectorAll("option")).find((o) => o.getAttribute("value") === "proxy");
-    expect(proxy?.textContent).toContain("橋渡し");
+    expect(proxy?.textContent).toContain("ブリッジ");
     expect(proxy?.textContent).not.toContain("Cloudflare");
   });
 });
@@ -417,7 +417,7 @@ describe("設定画面のタブ", () => {
     expect(q<HTMLInputElement>('input[name="maximo-url"]')?.value).toBe("https://typed.test");
   });
 
-  it("ハッシュが外から変わったら（リンク・戻る・手で書き換え）そのタブにする", async () => {
+  it("ハッシュが外から変わったら（リンク・戻る・手動で書き換え）そのタブにする", async () => {
     await render({ vault: new FakeVault() });
     await act(async () => {
       navigate("/settings#language");

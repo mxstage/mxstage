@@ -71,23 +71,23 @@ export interface SettingsPageProps {
   /** 接続に成功したときの history.replaceState */
   replaceUrl?: (url: string) => void;
   clipboard?: ClipboardLike | null;
-  /** 「Skill と辞書」の窓口（省略時は橋渡しの /_mxstage/skills） */
+  /** 「Skill と辞書」のウィンドウ口（省略時は橋渡しの /_mxstage/skills） */
   skillsApi?: SkillsApi;
-  /** 辞書と置き場所の窓口（省略時は橋渡しの /_mxstage/dictionaries） */
+  /** 辞書と置き場所のウィンドウ口（省略時は橋渡しの /_mxstage/dictionaries） */
   dictionaryClient?: DictionaryClient;
   /** 辞書を作業画面で開く（省くと「Skill と辞書」の辞書に［開く］を出さない） */
   openDictionary?: (name: string) => void;
-  /** 終わったことを知らせる（トースト） */
+  /** 終わったことを通知する（トースト） */
   notify?: (text: string, tone?: "info" | "error") => void;
   /** ライセンスキーと接続先ごとの環境（本番／テスト）。省くとライセンスの節と環境の選択を出さない */
   license?: LicenseClient;
-  /** 橋渡しに保存した接続先。省くと保存の機能を出さない（API キーはこのタブのメモリだけ） */
+  /** ブリッジに保存した接続先。省くと保存の機能を出さない（API キーはこのタブのメモリだけ） */
   connections?: SavedConnectionsClient | null;
   /** 保存した接続先への接続（connections と一緒に渡す） */
   autoConnect?: AutoConnector | null;
-  /** 更新の窓口（省くと橋渡しの /_mxstage/updates） */
+  /** 更新のウィンドウ口（省くと橋渡しの /_mxstage/updates） */
   updates?: UpdatesApi;
-  /** デモの窓口（省くと橋渡しの /_mxstage/demo） */
+  /** デモのウィンドウ口（省くと橋渡しの /_mxstage/demo） */
   demo?: DemoApi;
 }
 
@@ -356,7 +356,7 @@ function MaximoSection({ vault, view, storage, passwordCredential, replaceUrl, l
     setShowForm(true);
   };
 
-  /** 保存してからつなぐ（API キーは入力欄から橋渡しへ 1 回だけ送り、すぐ入力欄を空にする） */
+  /** 保存してからつなぐ（API キーは入力欄からブリッジへ 1 回だけ送り、すぐ入力欄を空にする） */
   const saveAndConnect = async (support: SavedSupport, keyInput: HTMLInputElement, name: string, url: string) => {
     const apiKey = keyInput.value;
     keyInput.value = "";
@@ -792,7 +792,7 @@ function CopyButton({ text, clipboard }: { text: string; clipboard: ClipboardLik
   );
 }
 
-/** AI アシスタントの接続。橋渡しは stdio の MCP なので URL もトークンも無く、現状を示すだけにする */
+/** AI アシスタントの接続。ブリッジは stdio の MCP なので URL もトークンも無く、現状を示すだけにする */
 function LlmSection({ clipboard }: { clipboard: ClipboardLike | null }) {
   const status = localClientStatus();
   const t = m().llm;

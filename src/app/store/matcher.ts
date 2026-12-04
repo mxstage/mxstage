@@ -9,7 +9,7 @@ import { compileFilters } from "./filters";
 import { normalizeCompositeKey, normalizeKey, type CompositeKey } from "./normalize";
 import type { RowState, Sheet } from "./sheet";
 
-/** 置き換えの決まりの上限（AI が作る通称の直し方。多すぎるものは決まりではなく対応表なので、別のシートにして突合する） */
+/** 置き換えのルールの上限（AI が作る通称の直し方。多すぎるものはルールではなく対応表なので、別のシートにして突合する） */
 export const MAX_REWRITE_RULES = 30;
 /** contains で使う名前の最短の長さ（正規化と置き換えの後）。1 文字の名前はどの文にも含まれやすく、誤って結ぶもとになる */
 export const MIN_CONTAINS_LENGTH = 2;
@@ -85,7 +85,7 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 }
 
-/** 置き換えの決まりを関数にする。正規表現の誤りは invalid_args */
+/** 置き換えのルールを関数にする。正規表現の誤りは invalid_args */
 export function compileRewrite(rules: MatchConditions["rewrite"]): (s: string) => string {
   if (rules === undefined || rules.length === 0) return (s) => s;
   if (!Array.isArray(rules) || rules.length > MAX_REWRITE_RULES) {
@@ -236,7 +236,7 @@ export function compileMatcher(sheet: Sheet, target: Sheet, spec: MatchSpec, get
   }
 
   const aliasRules = spec.aliases ?? [];
-  /** この側の値に呼び名を当てる（当てた項目を applied に足す） */
+  /** この側の値に呼び名を当てる（当てた項目を applied に追加する） */
   const thisValue = (v: CellValue | undefined, applied: string[]): CellValue | undefined => {
     if (aliasRules.length === 0 || v === null || v === undefined || v === "") return v;
     const res = applyAliases(aliasRules, typeof v === "string" ? v : String(v));

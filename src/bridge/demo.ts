@@ -45,7 +45,7 @@ export const DEMO_LANGUAGE_LIMIT = 64 * 1024 * 1024;
 export const DEMO_REQUEST_BODY_LIMIT = 32 * 1024 * 1024;
 /** 使わないまま過ぎたらメモリから放す */
 export const DEMO_IDLE_UNLOAD_MS = 60 * 60 * 1000;
-/** 落としている途中で、この間なにも届かなければ切る */
+/** ダウンロードしている途中で、この間なにも届かなければ切る */
 export const DEMO_STALL_MS = 60_000;
 const DEMO_PATHS: readonly string[] = [DEMO_PATH, DEMO_DOWNLOAD_PATH, DEMO_RESET_PATH, DEMO_CLOSE_PATH, DEMO_REMOVE_PATH];
 
@@ -91,7 +91,7 @@ interface Loaded {
   lastUsedAt: number;
 }
 
-/** 置き場所の URL（https、または試験・確かめ用の http://127.0.0.1・localhost だけ）。末尾の / は外す */
+/** 置き場所の URL（https、または試験・確かめ用の http://127.0.0.1・localhost だけ）。末尾の / は削除する */
 export function normalizeDataUrl(raw: string | undefined): string {
   const value = (raw ?? "").trim();
   if (value === "") return DEMO_DATA_URL;
@@ -169,7 +169,7 @@ export class DemoManager {
   private current: Loaded | null = null;
   private loading: { lang: DemoLang; promise: Promise<FakeMaximo> } | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
-  /** 確かめた目録（落とし済みの言語があるとき） */
+  /** 確認した目録（ダウンロード済みの言語があるとき） */
   private manifestCache: DemoManifest | null = null;
 
   constructor(opts: DemoManagerOptions) {
@@ -211,7 +211,7 @@ export class DemoManager {
     }
   }
 
-  /** 落とし済みか（すべてのファイルを確かめ終えた印がある） */
+  /** ダウンロード済みか（すべてのファイルを確かめ終えた印がある） */
   isReady(lang: DemoLang): boolean {
     if (this.downloads[lang].state === "downloading") return false;
     const marker = this.markerPath(lang);
@@ -266,7 +266,7 @@ export class DemoManager {
   // 落とす
   // -------------------------------------------------------------------------
 
-  /** 落とし始める（終わるのを待たない。進み具合は status() で見る）。落とし済みなら何もしない */
+  /** 落とし始める（終わるのを待たない。進み具合は status() で見る）。ダウンロード済みなら何もしない */
   startDownload(lang: DemoLang): void {
     if (this.running.has(lang) || this.isReady(lang)) return;
     this.downloads[lang] = { state: "downloading", totalBytes: null, receivedBytes: 0, error: null };
@@ -284,7 +284,7 @@ export class DemoManager {
     this.running.set(lang, run);
   }
 
-  /** 落とし終わるのを待つ（試験用） */
+  /** 落とし終わるのを待つ（テスト用） */
   async whenDownloaded(lang: DemoLang): Promise<void> {
     await this.running.get(lang);
   }
@@ -343,7 +343,7 @@ export class DemoManager {
     renameSync(tmp, file);
   }
 
-  /** 1 つのファイルを落とす（limit を超えたら止める。DEMO_STALL_MS の間なにも届かなければ切る） */
+  /** 1 つのファイルをダウンロードする（limit を超えたら止める。DEMO_STALL_MS の間なにも届かなければ切る） */
   private async fetchBytes(url: string, limit: number, problem: DemoProblem, onProgress?: (n: number) => void): Promise<Buffer> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -392,7 +392,7 @@ export class DemoManager {
   // メモリに載せる・放す
   // -------------------------------------------------------------------------
 
-  /** その言語の仮想 Maximo（無ければ落とし済みのファイルから作る。同時の要求は 1 回にまとめ、別の言語は放す） */
+  /** その言語の仮想 Maximo（無ければダウンロード済みのファイルから作る。同時の要求は 1 回にまとめ、別の言語は放す） */
   async load(lang: DemoLang): Promise<FakeMaximo> {
     for (;;) {
       if (this.current?.lang === lang) {
@@ -494,7 +494,7 @@ export class DemoManager {
     this.unload();
   }
 
-  /** 落としたファイルを消す */
+  /** ダウンロードしたファイルを消す */
   async remove(lang: DemoLang): Promise<void> {
     if (this.running.has(lang)) throw new DemoError("busy");
     if (this.loading?.lang === lang) await this.loading.promise.catch(() => undefined);
@@ -512,7 +512,7 @@ export class DemoManager {
     this.downloads[lang] = emptyLanguage();
   }
 
-  /** サンプルの Excel（落とし済みのもの） */
+  /** サンプルの Excel（ダウンロード済みのもの） */
   async excel(lang: DemoLang, id: string): Promise<{ bytes: Buffer; fileName: string } | null> {
     if (!isDemoExcelId(id) || !this.isReady(lang)) return null;
     const manifest = this.localManifest();
@@ -526,7 +526,7 @@ export class DemoManager {
     }
   }
 
-  /** 橋渡しを止めるとき */
+  /** ブリッジを止めるとき */
   dispose(): void {
     this.unload();
   }

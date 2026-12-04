@@ -5,12 +5,12 @@ import { uiMessages } from "../ui/messages";
 
 export const SW_URL = "/sw.js";
 
-/** 新しい版を用意したときの知らせ（今の言語の文言） */
+/** 新しいバージョンを用意したときの通知（今の言語の文言） */
 export function updateReadyMessage(): string {
   return uiMessages().updateReady;
 }
 
-/** 使う部分だけの型（試験で偽物を渡せるように） */
+/** 使う部分だけの型（テストで偽物を渡せるように） */
 export interface ServiceWorkerLike {
   readonly state: string;
   addEventListener(type: "statechange", listener: () => void): void;
@@ -42,7 +42,7 @@ export function isUpdateReady(state: string, hasController: boolean): boolean {
 
 export interface RegisterOptions {
   container: ServiceWorkerContainerLike;
-  /** 新しい版が用意できたときに 1 回だけ呼ぶ */
+  /** 新しいバージョンが用意できたときに 1 回だけ呼ぶ */
   onUpdate?: (message: string) => void;
   url?: string;
 }

@@ -167,7 +167,7 @@ interface ChangeLine {
   rev: number;
   at: string;
   save: string;
-  /** 1 回の保存の中の順（同じ時刻の項目を、足した順に並べるため） */
+  /** 1 回の保存の中の順（同じ時刻の項目を、追加した順に並べるため） */
   n?: number;
   entry?: DictionaryEntryInput;
 }
@@ -188,7 +188,7 @@ export interface DictionaryStoreOptions {
   /** 状態フォルダ（~/.config/mxstage） */
   stateDir: string;
   now?: () => number;
-  /** 環境変数（OneDrive の場所の見分けに使う。試験で差し替える） */
+  /** 環境変数（OneDrive の場所の見分けに使う。テストで差し替える） */
   env?: NodeJS.ProcessEnv;
   /** 「ドキュメント」の場所（既定のフォルダはこの下の MX Stage\<接続先の名前>）。省くと documentsDir() */
   documentsDir?: string;
@@ -201,7 +201,7 @@ const DEMO_LABELS: Readonly<Record<string, string>> = { "demo-ja": "デモ", "de
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
 
-/** 接続先の名前を、フォルダの名前に使える形にする（Windows で使えない文字を _ に、末尾の点と空白を外す） */
+/** 接続先の名前を、フォルダの名前に使える形にする（Windows で使えない文字を _ に、末尾の点と空白を削除する） */
 export function folderNameOf(label: string): string {
   let name = label
     .normalize("NFC")
@@ -270,7 +270,7 @@ function isString(v: unknown, max: number): v is string {
   return typeof v === "string" && v.length <= max;
 }
 
-/** 変更の行の形を確かめる */
+/** 変更の行の形を確認する */
 function parseChangeLine(raw: unknown): ChangeLine | null {
   if (!raw || typeof raw !== "object") return null;
   const v = raw as Record<string, unknown>;
@@ -536,7 +536,7 @@ export class DictionaryStore {
     writeJsonAtomic(this.foldersFile(), { version: 1, folders });
   }
 
-  /** 客先の名前と接続先（API キーは書かない）。同じフォルダを選んだメンバーが接続先を足すのに使う */
+  /** 客先の名前と接続先（API キーは書かない）。同じフォルダを選んだメンバーが接続先を追加するのに使う */
   private writeProject(root: string, project: { name: string; connections: ProjectConnection[] }): void {
     const file = join(root, "project.json");
     const prev = readJson(file) as { connections?: unknown[] } | null;

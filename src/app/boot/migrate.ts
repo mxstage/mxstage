@@ -25,7 +25,7 @@ export interface MigrationStorage {
 }
 
 export interface LegacyMigrationResult {
-  /** 写した設定のキー（新しい名前） */
+  /** コピーした設定のキー（新しい名前） */
   moved: string[];
   /** 古い IndexedDB を消しに行ったか */
   deletedCatalog: boolean;

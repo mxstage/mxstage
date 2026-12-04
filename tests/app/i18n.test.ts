@@ -7,7 +7,7 @@ const m = defineMessages(
 );
 
 describe("作業画面の言語（src/shared/i18n.ts）", () => {
-  it("試験は日本語で始まる（tests/app/setup.ts）", () => {
+  it("テストは日本語で始まる（tests/app/setup.ts）", () => {
     expect(getLocale()).toBe("ja");
     expect(m().title).toBe("設定");
   });
@@ -22,7 +22,7 @@ describe("作業画面の言語（src/shared/i18n.ts）", () => {
     expect(m().nested.hint).toBe("キーを貼り付けてください");
   });
 
-  it("変わったときだけ知らせ、解除できる", () => {
+  it("変わったときだけ通知、解除できる", () => {
     const seen = vi.fn();
     const off = subscribeLocale(seen);
     setLocale("ja");

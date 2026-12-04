@@ -21,14 +21,14 @@ import { BRIDGE_KEY_HEADER } from "./bridgeKey.ts";
 import type { BridgeKeyStore } from "./bridgeKey.ts";
 import type { ImportTicket } from "./importUpload.ts";
 
-/** health に載せる名前（setup-local.mjs などがこれで橋渡しと見分ける） */
+/** health に載せる名前（setup-local.mjs などがこれでブリッジと見分ける） */
 export const BRIDGE_NAME = "mxstage-bridge";
-/** 内部経路の取り決めの版。互換の無い変更をしたら上げる */
+/** 内部経路の取り決めのバージョン。互換の無い変更をしたら上げる */
 export const BRIDGE_PEER_PROTOCOL = 2;
 
 export const PEER_PREFIX = "/_mxstage/";
 export const PEER_HEALTH_PATH = "/_mxstage/health";
-/** 改名前（mxstudio）の橋渡しの health の経路と名前。ポートを持っているのが改名前の橋渡しかを見分けるためだけに使う */
+/** 改名前（mxstudio）のブリッジの health の経路と名前。ポートを持っているのが改名前のブリッジかを見分けるためだけに使う */
 export const LEGACY_PEER_HEALTH_PATH = "/_mxstudio/health";
 export const LEGACY_BRIDGE_NAME = "mxstudio-bridge";
 export const PEER_INVOKE_PATH = "/_mxstage/invoke";
@@ -54,7 +54,7 @@ export interface HealthBody {
   stale?: boolean;
 }
 
-/** 発行だけできればよいチケットの窓口（primary では ImportTickets、client では primary への中継） */
+/** 発行だけできればよいチケットのウィンドウ口（primary では ImportTickets、client では primary への中継） */
 export interface TicketIssuer {
   create(): ImportTicket | Promise<ImportTicket>;
 }
@@ -126,7 +126,7 @@ export function parseInvokeRequest(value: unknown): HubInvokeRequest | null {
 }
 
 function forbidden(res: ServerResponse): void {
-  sendJson(res, 403, { ok: false, error: "forbidden_key", message: "橋渡しの鍵が一致しません。" });
+  sendJson(res, 403, { ok: false, error: "forbidden_key", message: "ブリッジの鍵が一致しません。" });
 }
 
 /** /_mxstage/* を処理する（入口の Host・Origin の検査は呼び出し側で済ませておく） */
@@ -253,7 +253,7 @@ async function streamInvoke(res: ServerResponse, hub: HubRpc, invoke: HubInvokeR
 /** 相手に届かなかった（接続を拒まれた）。何も実行されていないので、引き継いでから送り直してよい */
 export class PeerUnreachableError extends Error {
   constructor() {
-    super("primary の橋渡しに接続できませんでした");
+    super("primary のブリッジに接続できませんでした");
     this.name = "PeerUnreachableError";
   }
 }
@@ -380,7 +380,7 @@ export interface RemoteHubOptions {
   keyStore: BridgeKeyStore;
   /** 作業画面のオリジン（エラー文言に載せる） */
   appUrl: string;
-  /** 締切に足す余裕（primary の Hub が締切で決着させるのを待つ分） */
+  /** 締切に追加する余裕（primary の Hub が締切で決着させるのを待つ分） */
   graceMs?: number;
   /** status・チケットなど短い要求の上限 */
   shortTimeoutMs?: number;
@@ -399,9 +399,9 @@ function peerFailure(message: string): HubInvokeResponse {
 }
 
 const KEY_MISSING_MESSAGE =
-  "橋渡し同士の鍵ファイルが見つかりません。すでに動いている MX Stage の橋渡しを再起動してから、もう一度実行してください。";
+  "ブリッジ同士の鍵ファイルが見つかりません。すでに動いている MX Stage のブリッジを再起動してから、もう一度実行してください。";
 const KEY_REJECTED_MESSAGE =
-  "橋渡し同士の認証に失敗しました（鍵ファイルが食い違っています）。MX Stage の橋渡しをすべて止めてから起動し直してください。";
+  "ブリッジ同士の認証に失敗しました（鍵ファイルが食い違っています）。MX Stage のブリッジをすべて止めてから起動し直してください。";
 const TOO_LARGE_MESSAGE = "引数が大きすぎて作業画面へ送れません。対象を分けて、複数回に分けて実行してください。";
 
 function isHubInvokeResponse(value: unknown): value is HubInvokeResponse {
@@ -499,7 +499,7 @@ export class RemoteHub implements HubRpc {
               }
               const parsed = parseJson(Buffer.concat(chunks)) as { message?: unknown } | undefined;
               const detail = parsed && typeof parsed.message === "string" ? parsed.message.slice(0, 500) : `HTTP ${status}`;
-              finish(peerFailure(`primary の橋渡しがツール呼び出しを受け付けませんでした（${detail}）。ポート ${this.port} で別のアプリが動いていないか確認してください。`));
+              finish(peerFailure(`primary のブリッジがツール呼び出しを受け付けませんでした（${detail}）。ポート ${this.port} で別のアプリが動いていないか確認してください。`));
             });
             res.on("error", () => finish(status === 403 ? "forbidden" : lostResponse(req, this.appUrl)));
             res.on("close", () => finish(status === 403 ? "forbidden" : lostResponse(req, this.appUrl)));

@@ -71,7 +71,7 @@ describe("VaultCore の番兵の置き換え", () => {
     // /mx が転送する先も、接続した Maximo に限る
     expect(errorCode(() => proxy.prepare(proxyRequest({ headers: { "X-Maximo-Base": "https://other.test", "X-Maximo-Apikey": VAULT_SENTINEL } })))).toBe("forbidden_destination");
     // 番兵でないキーのヘッダ、キーのヘッダ無し、別のヘッダに番兵
-    expect(errorCode(() => proxy.prepare(proxyRequest({ headers: { "X-Maximo-Base": BASE, "X-Maximo-Apikey": "手で入れたキー" } })))).toBe("bad_request");
+    expect(errorCode(() => proxy.prepare(proxyRequest({ headers: { "X-Maximo-Base": BASE, "X-Maximo-Apikey": "手動で入れたキー" } })))).toBe("bad_request");
     expect(errorCode(() => proxy.prepare(proxyRequest({ headers: { "X-Maximo-Base": BASE } })))).toBe("bad_request");
     expect(errorCode(() => proxy.prepare(proxyRequest({ headers: { "X-Maximo-Base": BASE, "X-Maximo-Apikey": VAULT_SENTINEL, "x-other": VAULT_SENTINEL } })))).toBe("bad_request");
     expect(errorCode(() => proxy.prepare(proxyRequest({ method: "DELETE" })))).toBe("bad_request");
@@ -118,7 +118,7 @@ describe("VaultCore の自動ロック", () => {
     expect(errorCode(() => core.prepare(proxyRequest()))).toBe("locked");
   });
 
-  it("タイマーが動かなくても、送る直前に時間切れを確かめる", () => {
+  it("タイマーが動かなくても、送る直前に時間切れを確認する", () => {
     let t = 1_000;
     const onLock = vi.fn();
     const core = new VaultCore({ origin: ORIGIN, onLock, now: () => t, setTimeout: () => 0, clearTimeout: () => undefined });

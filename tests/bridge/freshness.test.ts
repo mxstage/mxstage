@@ -123,12 +123,12 @@ describe("skillCopyProblems", () => {
     return { repo, state, user, copies };
   }
 
-  it("導入が写すのは既定と、名前の合う利用者の Skill（既定と同じ名前は写さない）", () => {
+  it("導入がコピーするのは既定と、名前の合う利用者の Skill（既定と同じ名前はコピーしない）", () => {
     const { repo, user } = setup({});
     expect([...sourceSkills(repo, user).keys()].sort()).toEqual(["base", "mine"]);
   });
 
-  it("写しが元と同じなら何も言わない。違う・無いものを名前で返す", () => {
+  it("コピーが元と同じなら何も言わない。違う・無いものを名前で返す", () => {
     const { repo, state, user, copies } = setup({ installed: { skills: [{ name: "base" }, { name: "mine" }] } });
     put("claude-skills/base/SKILL.md", skill("base").replace(/\n/g, "\r\n"));
     put("claude-skills/mine/SKILL.md", skill("mine"));
@@ -141,7 +141,7 @@ describe("skillCopyProblems", () => {
     ]);
   });
 
-  it("写した先は記録（skillDirs）どおりに見る。記録に無い古い導入は Claude Code の場所（CLAUDE_CONFIG_DIR）を見る", () => {
+  it("コピーした先は記録（skillDirs）どおりに見る。記録に無い古い導入は Claude Code の場所（CLAUDE_CONFIG_DIR）を見る", () => {
     const { repo, state, user } = setup({});
     const codex = join(dir, "agents-skills");
     writeFileSync(
@@ -166,7 +166,7 @@ describe("skillCopyProblems", () => {
     }
   });
 
-  it("導入の記録が無い・その先に写していないなら見ない", () => {
+  it("導入の記録が無い・その先にコピーしていないなら見ない", () => {
     const { repo, state, user } = setup({ installed: { skills: [] } });
     expect(skillCopyProblems({ repoRoot: repo, stateDir: state, userSkillsDir: user })).toEqual([]);
     rmSync(join(state, "setup.json"));
@@ -177,7 +177,7 @@ describe("skillCopyProblems", () => {
 describe("updateNotices", () => {
   const base: UpdateState = { selfStale: false, isPrimary: false, primaryStale: false, staleBuild: [], skillCopies: [] };
 
-  it("古いものが無ければ知らせない", () => {
+  it("古いものが無ければ通知しない", () => {
     expect(updateNotices(base)).toEqual([]);
     expect(updatesText([])).toBeNull();
   });
@@ -188,7 +188,7 @@ describe("updateNotices", () => {
     expect(notices[0]?.message).toMatch(/relay/);
   });
 
-  it("client なら自分と primary を分けて言い、ビルドと Skill の写しも直し方と一緒に出す", () => {
+  it("client なら自分と primary を分けて言い、ビルドと Skill のコピーも直し方と一緒に出す", () => {
     const notices = updateNotices({
       ...base,
       selfStale: true,
@@ -249,7 +249,7 @@ describe("health の stale", () => {
 describe("MCP の結果に添える", () => {
   const notice: UpdateNotice = { kind: "app_build", message: "作業画面のビルドが古い", action: "導入をもう一度" };
 
-  it("withUpdates: get_status の structuredContent に updates を足し、文も足す。知らせが無ければそのまま", () => {
+  it("withUpdates: get_status の structuredContent に updates を追加し、文も追加する。通知が無ければそのまま", () => {
     const result = { content: [{ type: "text" as const, text: "{}" }], structuredContent: { tabConnected: true } };
     expect(withUpdates(result, [])).toBe(result);
     const out = withUpdates(result, [notice]);
@@ -305,7 +305,7 @@ describe("MCP の結果に添える", () => {
     await client.close();
   });
 
-  it("最初が get_status なら知らせは 1 回だけ。調べるのに失敗しても結果は返す", async () => {
+  it("最初が get_status なら通知は 1 回だけ。調べるのに失敗しても結果は返す", async () => {
     const client = await connect(() => Promise.reject(new Error("調べられない")));
     const status = await client.callTool({ name: "get_status", arguments: {} });
     expect(status.isError).toBeFalsy();

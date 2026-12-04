@@ -92,7 +92,7 @@ describe("日付の入力（DateCellEditor）", () => {
     const calls = await open(DateCellEditor, dtTarget, "2026-04-01 09:30");
     expect(container.querySelector<HTMLInputElement>('input[type="datetime-local"]')).not.toBeNull();
     await type("2026/10/1 8:05");
-    expect(helper()).toBe("2026-10-01 08:05 として入れます");
+    expect(helper()).toBe("2026-10-01 08:05 として入力します");
     expect(dataOf(calls.changes.at(-1))).toBe("2026/10/1 8:05");
     await key("Enter");
     expect(calls.finished).toHaveLength(1);

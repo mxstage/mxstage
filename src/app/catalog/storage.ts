@@ -23,11 +23,11 @@ export interface StoredObjectStructure {
  */
 export interface StoredApiList {
   baseUrl: string;
-  /** API で使える構造。apimeta の一覧に、Maximo の定義にあって apimeta に載らない構造を足したもの */
+  /** API で使える構造。apimeta の一覧に、Maximo の定義にあって apimeta に載らない構造を追加したもの */
   items: Array<Pick<ObjectStructureListItem, "name" | "description">>;
   /** Maximo に定義された構造の数。定義を読めなければ null */
   definedCount?: number | null;
-  /** apimeta に載らず、定義から足した数 */
+  /** apimeta に載らず、定義から追加した数 */
   addedFromDefinitions?: number;
   /** 定義はあるが、適用先が API で使えないため読み込まない構造 */
   notApi?: DefinedObjectStructure[];

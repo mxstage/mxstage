@@ -88,7 +88,7 @@ function text(v: CellValue | undefined): string {
   return v === null || v === undefined ? "" : String(v);
 }
 
-/** シートの行を辞書の項目にする（保存・検査・当てはめで使う） */
+/** シートの行を辞書の項目にする（保存・検査・適用で使う） */
 export function entryOfRow(sheet: Sheet, rowKey: string): DictionaryEntryInput & { modeRaw: CellValue } {
   const row = sheet.row(rowKey);
   const get = (col: string) => (row && sheet.hasColumn(col) ? sheet.finalValue(row, col) : null);
@@ -109,7 +109,7 @@ export function rowProblem(sheet: Sheet, rowKey: string): EntryProblem | null {
   return entryProblem({ ...e, mode: e.modeRaw }, dictionaryKindOf(sheet) ?? "alias");
 }
 
-/** シートの全項目（当てはめ用。ID は行キー） */
+/** シートの全項目（適用用。ID は行キー） */
 export function sheetEntries(sheet: Sheet): Array<DictionaryEntryInput & { id: string; modeRaw: CellValue }> {
   return sheet.viewRows("final").map((r) => ({ id: r.rowKey, ...entryOfRow(sheet, r.rowKey) }));
 }

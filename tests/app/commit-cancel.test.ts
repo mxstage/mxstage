@@ -417,7 +417,7 @@ describe("CommitController: 行をすべて削除した親の列の変更", () =
 });
 
 describe("CommitController: blockers が際限なく増えないこと", () => {
-  it("行をすべて削除した親が多いときは、先頭だけ並べて残りは件数で知らせる", async () => {
+  it("行をすべて削除した親が多いときは、先頭だけ並べて残りは件数で通知する", async () => {
     // 親 11 件（それぞれ子 1 行）。全行に親の列の変更を入れてから全行を削除する
     const extra: FakeRecordSeed[] = Array.from({ length: 8 }, (_, i) => ({
       attrs: { siteid: "BEDFORD", wonum: `WO40${String(i).padStart(2, "0")}`, description: `点検${i}`, status: "COMP" },

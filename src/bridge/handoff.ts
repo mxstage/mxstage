@@ -1,9 +1,9 @@
-// 作業を別の窓へ移す（作業画面の「この窓に移す」）。
-// 1. 移したい窓（作業が空）が POST /_mxstage/handoff/start { tabId } を送る
-// 2. 橋渡しは、作業のある primary の窓に workspace.export { token } を送る
-// 3. その窓は作業を直列化して POST /_mxstage/handoff/upload?token= に送る（送れないときは /refuse { token, reason }）
-// 4. 橋渡しは 1 の応答として作業を返す。移したい窓はそれで作業を作り直し、POST /_mxstage/handoff/done { token } を送る
-// 5. 橋渡しは送り元の窓に workspace.release を送り、送り元は作業を空にする
+// 作業を別のウィンドウへ移す（作業画面の「このウィンドウに移動」）。
+// 1. 移したいウィンドウ（作業が空）が POST /_mxstage/handoff/start { tabId } を送る
+// 2. 橋渡しは、作業のある primary のウィンドウに workspace.export { token } を送る
+// 3. そのウィンドウは作業を直列化して POST /_mxstage/handoff/upload?token= に送る（送れないときは /refuse { token, reason }）
+// 4. 橋渡しは 1 の応答として作業を返す。移したいウィンドウはそれで作業を作り直し、POST /_mxstage/handoff/done { token } を送る
+// 5. 橋渡しは送り元のウィンドウに workspace.release を送り、送り元は作業を空にする
 // 作業のデータは橋渡しのメモリを通るだけで、ファイルには書かない。どの入口も作業画面（同一オリジン）からだけ受ける。
 //
 // 再読み込みのあいだ預ける（作業画面の「再読み込み」。版違いのときなど）:
@@ -150,7 +150,7 @@ export class Handoffs {
       }
       this.pending.set(token, { token, targetTabId, sourceTabId, timer, delivered: false, settle: resolve });
     });
-    // 移したい窓が待つのをやめた（閉じた・読み込み直した）ら、受け取りを待たない
+    // 移したいウィンドウが待つのをやめた（閉じた・読み込み直した）ら、受け取りを待たない
     res.on("close", () => {
       const p = this.pending.get(token);
       if (p && !p.delivered) {
@@ -186,7 +186,7 @@ export class Handoffs {
       sendJson(res, 413, { ok: false, error: "too_large", message: "The work is too large to move." });
       return;
     }
-    // 中身は JSON のオブジェクトであることだけ確かめる（作り直すのは移したい窓）
+    // 中身は JSON のオブジェクトであることだけ確かめる（作り直すのは移したいウィンドウ）
     const first = data.subarray(0, 64).toString("utf8").trimStart();
     if (!first.startsWith("{")) {
       sendJson(res, 400, { ok: false, error: "invalid_request", message: "Send the work as JSON." });
@@ -194,7 +194,7 @@ export class Handoffs {
     }
     clearTimeout(p.timer);
     p.delivered = true;
-    // done を待つ間に、移したい窓が消えたら残らないよう、時間で片付ける
+    // done を待つ間に、移したいウィンドウが消えたら残らないよう、時間で片付ける
     p.timer = setTimeout(() => this.pending.delete(token), this.waitMs);
     p.settle({ ok: true, data });
     sendJson(res, 200, { ok: true });

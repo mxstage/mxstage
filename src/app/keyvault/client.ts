@@ -1,4 +1,4 @@
-// メインスレッド側の API キー保管の窓口（ConnectionProvider の実装）。
+// メインスレッド側の API キー保管のウィンドウ口（ConnectionProvider の実装）。
 // - キーそのものは持たない。connect で受け取ったキーはすぐ Web Worker へ渡し、手元に残さない。
 // - MaximoClient は apiKey に番兵を返し、fetchImpl で Worker に送信を頼む。Worker が番兵を本物のキーに置き換える。
 // - Worker が自動ロックしたら current() は null になる。
@@ -12,7 +12,7 @@ export interface VaultTransport {
   post(msg: MainToVault): void;
   listen(listener: (msg: VaultToMain) => void): void;
   terminate(): void;
-  /** Worker を起動できない・壊れたことを知らせる（任意）。待っている要求を終わらせるために使う */
+  /** Worker を起動できない・壊れたことを通知する（任意）。待っている要求を終わらせるために使う */
   onFailure?(listener: (message: string) => void): void;
 }
 
@@ -220,7 +220,7 @@ export class KeyVault implements ConnectionProvider {
 
   /**
    * 橋渡しに保存した接続先でつなぐ。API キーはこの画面に来ない（/mx に接続先の ID を送り、橋渡しがキーを付ける）。
-   * Worker のキーは使わないので消しておく。保存した接続先は無操作でもロックしない（どの窓でも自動でつなぐため）。
+   * Worker のキーは使わないので消しておく。保存した接続先は無操作でもロックしない（どのウィンドウでも自動でつなぐため）。
    */
   async connectSaved(saved: { id: string; name: string; baseUrl: string }): Promise<MaximoConnectionInfo> {
     const seq = ++this.connectSeq;
@@ -248,7 +248,7 @@ export class KeyVault implements ConnectionProvider {
     this.request((id) => ({ type: "lock", id })).catch(() => undefined);
   }
 
-  /** 利用者の操作を Worker に知らせる（自動ロックの時計を戻す）。間引いて送る */
+  /** 利用者の操作を Worker に通知する（自動ロックの時計を戻す）。間引いて送る */
   noteActivity(): void {
     if (this.view.kind !== "connected") return;
     const t = this.now();

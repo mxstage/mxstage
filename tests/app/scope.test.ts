@@ -163,7 +163,7 @@ describe("Maximo を軽く走査して件数を数える（scanScope）", () => 
     ]);
   });
 
-  it("値の種類が多すぎる軸は候補から外して skipped に出す", async () => {
+  it("値の種類が多すぎる軸は候補から削除して skipped に出す", async () => {
     const many: FakeRecordSeed[] = [];
     for (let i = 0; i < 250; i++) many.push({ attrs: { siteid: "BEDFORD", wonum: `WO${String(i).padStart(6, "0")}`, location: `L-${i}`, status: "作成中" } });
     const { client } = clientFor(woSeed(many));

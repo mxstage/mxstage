@@ -24,7 +24,7 @@ export const SCALE = 0.05;
 const running: BridgeServer[] = [];
 const tabs: FakeTab[] = [];
 
-/** 橋渡しの接続先（BridgeServer か、別プロセスの橋渡しのポート） */
+/** ブリッジの接続先（BridgeServer か、別プロセスのブリッジのポート） */
 export interface BridgeAddress {
   readonly port: number;
   readonly origin: string;
@@ -97,16 +97,16 @@ export interface FakeTabOptions {
   tabId?: string;
   focused?: boolean;
   protocol?: number;
-  /** Origin ヘッダ（既定は橋渡しのオリジン。null なら付けない） */
+  /** Origin ヘッダ（既定はブリッジのオリジン。null なら付けない） */
   origin?: string | null;
   /** hello を自動で送らない */
   noHello?: boolean;
   appVersion?: string;
-  /** hello で知らせるシートの数（省けば送らない） */
+  /** hello で通知するシートの数（省けば送らない） */
   sheets?: number;
-  /** hello で知らせる直前の様子（省けば送らない） */
+  /** hello で通知する直前の様子（省けば送らない） */
   diag?: string;
-  /** hello で知らせる接続先（省けば送らない） */
+  /** hello で通知する接続先（省けば送らない） */
   connection?: string | null;
 }
 
@@ -317,7 +317,7 @@ export class CliProcess {
 
   constructor(args: string[], sandbox: Pick<Sandbox, "env" | "keyFile">) {
     if (!isUnderTmp(sandbox.keyFile) || sandbox.env[BRIDGE_KEY_FILE_ENV] !== sandbox.keyFile) {
-      throw new Error("CLI の試験は一時フォルダの鍵ファイルでだけ動かします");
+      throw new Error("CLI のテストは一時フォルダの鍵ファイルでだけ動かします");
     }
     // 試験では本物のブラウザを開かない（橋渡しは、タブが無いとツールが作業画面を要るときに既定のブラウザを開く）。--no-open は先頭に置き、後ろの指定で上書きできる
     this.child = spawn(process.execPath, ["--experimental-strip-types", "src/bridge/cli.ts", "--no-open", ...args], {

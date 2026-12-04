@@ -14,7 +14,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe("改名前（mxstudio）の名前でブラウザに残っているものを移す", () => {
-  it("接続先と接続方式を新しい名前へ写し、古い名前は消す。古い IndexedDB は 1 回だけ消す", () => {
+  it("接続先と接続方式を新しい名前へコピーし、古い名前は消す。古い IndexedDB は 1 回だけ消す", () => {
     const storage = memoryStorage({ [LEGACY_STORAGE_KEYS.baseUrl]: "https://maximo.example.com", [LEGACY_STORAGE_KEYS.via]: "direct" });
     const deleteDatabase = vi.fn();
     const first = migrateLegacyBrowserState({ storage, indexedDB: { deleteDatabase } });
@@ -54,7 +54,7 @@ describe("改名前（mxstudio）の名前でブラウザに残っているも�
   });
 });
 
-describe("橋渡しの JSON を取りに行く URL", () => {
+describe("ブリッジの JSON を取りに行く URL", () => {
   it("毎回違う URL にする（改名前の Service Worker に保存させない）。経路は変えない", () => {
     expect(bridgeJsonUrl("/_mxstage/skills", 123)).toBe("/_mxstage/skills?t=123");
     expect(new URL(bridgeJsonUrl("/_mxstage/skills"), "http://127.0.0.1:8788").pathname).toBe("/_mxstage/skills");

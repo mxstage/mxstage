@@ -31,12 +31,12 @@ import type { UpdateManager } from "./updates.ts";
 import type { DemoManager } from "./demo.ts";
 import type { BridgeServer } from "./server.ts";
 
-/** CLI の client が primary の終了を確かめる間隔 */
+/** CLI の client が primary の終了を確認する間隔 */
 export const CLIENT_WATCH_INTERVAL_MS = 2_000;
 
 /** 起動時、ポートが「使用中なのに誰も応答しない」ときに取り直す回数 */
 const START_ATTEMPTS = 4;
-/** ポートの相手が MX Stage と分からなかったとき、聞き直すまでの間隔（終わりかけの橋渡しを別のアプリと見誤らない） */
+/** ポートの相手が MX Stage と分からなかったとき、聞き直すまでの間隔（終わりかけのブリッジを別のアプリと見誤らない） */
 const START_RETRY_DELAY_MS = 500;
 
 export type BridgeRole = "idle" | "primary" | "client" | "closed";
@@ -44,7 +44,7 @@ export type BridgeRole = "idle" | "primary" | "client" | "closed";
 export type CoordinatorStart =
   | { kind: "primary"; bridge: BridgeServer }
   | { kind: "client"; health: HealthBody }
-  /** ポートを別のアプリ（または互換の無い橋渡し）が使っている。ずらさずに終える */
+  /** ポートを別のアプリ（または互換の無いブリッジ）が使っている。ずらさずに終える */
   | { kind: "conflict"; message: string }
   | { kind: "error"; message: string };
 
@@ -58,14 +58,14 @@ export interface BridgeCoordinatorOptions {
   version: string;
   requestImpl?: UpstreamRequest;
   upstreamTimeoutMs?: number;
-  /** primary になるたびに新しい Hub を作る（試験で締切を縮める） */
+  /** primary になるたびに新しい Hub を作る（テストで締切を縮める） */
   createHub?: () => LocalHub;
-  /** client のとき、primary が終わっていないかを確かめる間隔。0 なら呼び出しの前だけ確かめる */
+  /** client のとき、primary が終わっていないかを確認する間隔。0 なら呼び出しの前だけ確認する */
   watchIntervalMs?: number;
   probeTimeoutMs?: number;
-  /** 起動時に相手が分からなかったとき、聞き直すまでの間隔（試験で縮める） */
+  /** 起動時に相手が分からなかったとき、聞き直すまでの間隔（テストで縮める） */
   startRetryDelayMs?: number;
-  /** client がツール呼び出しの締切に足す余裕 */
+  /** client がツール呼び出しの締切に追加する余裕 */
   remoteGraceMs?: number;
   /** stderr への 1 行ログ（鍵・作業データは渡さない） */
   log?: (line: string) => void;
@@ -91,7 +91,7 @@ export class BridgeCoordinator {
   readonly port: number;
   /** 作業画面のオリジン（primary でも client でも同じ URL） */
   readonly origin: string;
-  /** MCP が使う Hub。呼び出しのたびに役割を確かめ、primary ならローカルの Hub、client なら primary へ渡す */
+  /** MCP が使う Hub。呼び出しのたびに役割を確認し、primary ならローカルの Hub、client なら primary へ渡す */
   readonly hub: HubRpc;
   /** create_import_session のチケット（アップロードは primary のポートに届くので、発行も primary で行う） */
   readonly tickets: TicketIssuer;
@@ -120,7 +120,7 @@ export class BridgeCoordinator {
     this.tickets = { create: () => this.createTicket() };
   }
 
-  /** 作業中か（primary の Hub に、シートのある窓か実行中のツール呼び出しがある）。primary でなければ false */
+  /** 作業中か（primary の Hub に、シートのあるウィンドウか実行中のツール呼び出しがある）。primary でなければ false */
   isBusy(): boolean {
     return this.roleValue === "primary" && this.bridge !== null ? this.bridge.hub.isBusy() : false;
   }
@@ -149,7 +149,7 @@ export class BridgeCoordinator {
           this.becomePrimary(bridge, false);
           return { kind: "primary", bridge };
         } catch (err) {
-          if (!isPortInUseError(err)) return { kind: "error", message: `ポート ${this.port} で橋渡しを起動できませんでした。` };
+          if (!isPortInUseError(err)) return { kind: "error", message: `ポート ${this.port} でブリッジを起動できませんでした。` };
           // 聞いてから取りに行くまでの間に他の橋渡しが先に取った（または Windows が予約している）。もう一度聞く
           continue;
         }
@@ -159,7 +159,7 @@ export class BridgeCoordinator {
           if (probe.health.protocol !== BRIDGE_PEER_PROTOCOL) {
             return {
               kind: "conflict",
-              message: `ポート ${this.port} では版の違う MX Stage の橋渡し（${probe.health.version.slice(0, 40)}）が動いています。すべての MX Stage の橋渡しを止めてから起動し直してください。`,
+              message: `ポート ${this.port} ではバージョンの違う MX Stage のブリッジ（${probe.health.version.slice(0, 40)}）が動いています。すべての MX Stage のブリッジを止めてから起動し直してください。`,
             };
           }
           this.roleValue = "client";
@@ -168,13 +168,13 @@ export class BridgeCoordinator {
         case "legacy":
           return {
             kind: "conflict",
-            message: `ポート ${this.port} では古い版の MX Stage の橋渡しが動いています。それを止めてから起動し直してください。`,
+            message: `ポート ${this.port} では古いバージョンの MX Stage のブリッジが動いています。それを止めてから起動し直してください。`,
           };
         case "renamed":
           return {
             kind: "conflict",
             message:
-              `ポート ${this.port} では改名前の mxstudio の橋渡し${probe.version ? `（${probe.version}）` : ""}が動いています。` +
+              `ポート ${this.port} では改名前の mxstudio のブリッジ${probe.version ? `（${probe.version}）` : ""}が動いています。` +
               "Claude などの LLM のアプリをすべて終了し、mxstage.cmd（または node scripts/setup-local.mjs）を実行してから開き直してください。",
           };
         case "other":
@@ -278,9 +278,9 @@ export class BridgeCoordinator {
       // 前の primary につながっていたタブがつなぎ直してくるのを、猶予の間だけ待つ
       bridge.hub.expectReconnect();
       this.log(`mxstage bridge ${this.opts.version} listening on ${bridge.origin} (took over as primary)`);
-      this.log("primary の橋渡しが終了したため、このプロセスがポートを引き継ぎました。");
+      this.log("primary のブリッジが終了したため、このプロセスがポートを引き継ぎました。");
     }
-    if (!bridge.keyReady) this.log("警告: 橋渡しの鍵ファイルを用意できませんでした。他の MCP クライアントからの中継は受け付けられません。");
+    if (!bridge.keyReady) this.log("警告: ブリッジの鍵ファイルを用意できませんでした。他の MCP クライアントからの中継は受け付けられません。");
   }
 
   private startWatch(): void {
@@ -298,14 +298,14 @@ export class BridgeCoordinator {
     this.watchTimer = undefined;
   }
 
-  /** 呼び出しの前に役割を確かめ、primary ならローカルの Hub を返す */
+  /** 呼び出しの前に役割を確認し、primary ならローカルの Hub を返す */
   private async localHub(): Promise<LocalHub | null> {
     if (this.roleValue === "client") await this.tryTakeOver();
     return this.roleValue === "primary" && this.bridge ? this.bridge.hub : null;
   }
 
   private notRunning(): Error {
-    return new Error(this.roleValue === "closed" ? "橋渡しは終了しています" : "橋渡しはまだ起動していません");
+    return new Error(this.roleValue === "closed" ? "ブリッジは終了しています" : "ブリッジはまだ起動していません");
   }
 
   private async invoke(req: HubInvokeRequest, onProgress?: (p: InvokeProgress) => unknown): Promise<HubInvokeResponse> {
@@ -340,7 +340,7 @@ export class BridgeCoordinator {
         if (!(err instanceof PeerUnreachableError)) throw err;
       }
     }
-    throw new Error("primary の橋渡しに接続できませんでした");
+    throw new Error("primary のブリッジに接続できませんでした");
   }
 
   private async pushImport(msg: ImportChunkMsg): Promise<{ delivered: boolean }> {
@@ -368,6 +368,6 @@ export class BridgeCoordinator {
         if (!(err instanceof PeerUnreachableError)) throw err;
       }
     }
-    throw new Error("primary の橋渡しに接続できませんでした");
+    throw new Error("primary のブリッジに接続できませんでした");
   }
 }

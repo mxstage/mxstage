@@ -49,7 +49,7 @@ describe("絞り込みの札（ColumnFilterBar）", () => {
     expect(text()).toBe("");
   });
 
-  it("絞り込み中は札を出し、1 つずつ外せる", async () => {
+  it("絞り込み中は札を出し、1 つずつ削除できる", async () => {
     const removed: string[] = [];
     let cleared = 0;
     const filters: GridFilter[] = [
@@ -64,9 +64,9 @@ describe("絞り込みの札（ColumnFilterBar）", () => {
     expect(q(".filter-count")?.textContent).toBe("絞り込み中 12 / 2,494 行");
     // 札は Carbon の DismissibleTag（× はアイコンのボタン）
     expect(qa(".chip .cds--tag__label").map((c) => c.textContent)).toEqual(["ステータス: 作成中", "要約: 「不良」を含む"]);
-    await click(q('button[aria-label="STATUS の絞り込みを外す"]'));
+    await click(q('button[aria-label="STATUS の絞り込みを解除する"]'));
     expect(removed).toEqual(["STATUS"]);
-    await click(qa<HTMLButtonElement>("button").find((b) => b.textContent === "すべて外す") ?? null);
+    await click(qa<HTMLButtonElement>("button").find((b) => b.textContent === "すべて解除する") ?? null);
     expect(cleared).toBe(1);
   });
 });
@@ -93,7 +93,7 @@ describe("列ごとの絞り込みメニュー（ColumnFilterMenu）", () => {
     expect(applied).toEqual({ col: "STATUS", kind: "values", values: ["承認済み"] });
   });
 
-  it("文字を含むで絞り込む。選択が無く文字も空なら絞り込みを外す", async () => {
+  it("文字を含むで絞り込む。選択が無く文字も空なら絞り込みを解除する", async () => {
     let applied: GridFilter | null | undefined;
     await open((f) => (applied = f));
     await act(async () => setValue(q<HTMLInputElement>('input[aria-label="文字を含む"]')!, "承認"));
@@ -106,10 +106,10 @@ describe("列ごとの絞り込みメニュー（ColumnFilterMenu）", () => {
     expect(applied).toBeNull();
   });
 
-  it("空・空でない・外すのボタン", async () => {
+  it("空・空でない・解除するのボタン", async () => {
     const applied: Array<GridFilter | null> = [];
     await open((f) => applied.push(f));
-    for (const label of ["空でない", "空", "外す"]) {
+    for (const label of ["空でない", "空", "解除する"]) {
       await click(qa<HTMLButtonElement>(".actions button").find((b) => b.textContent === label) ?? null);
     }
     expect(applied).toEqual([{ col: "STATUS", kind: "notEmpty" }, { col: "STATUS", kind: "empty" }, null]);
@@ -145,7 +145,7 @@ describe("列ごとの絞り込みメニュー（ColumnFilterMenu）", () => {
     expect(q(".changes")).toBeNull();
   });
 
-  it("見出しのメニューから列を左に固定する・固定を外す（onTogglePin が無ければ出さない）", async () => {
+  it("見出しのメニューから列を左に固定する・固定を解除する（onTogglePin が無ければ出さない）", async () => {
     await open(() => {});
     expect(q(".head .pin")).toBeNull();
     let toggled = 0;
@@ -158,7 +158,7 @@ describe("列ごとの絞り込みメニュー（ColumnFilterMenu）", () => {
     await click(q<HTMLButtonElement>(".head .pin"));
     expect(toggled).toBe(1);
     await show(true);
-    expect(q(".head .pin")?.textContent).toBe("固定を外す");
+    expect(q(".head .pin")?.textContent).toBe("固定を解除する");
     expect(q(".head .pin")?.getAttribute("aria-pressed")).toBe("true");
   });
 

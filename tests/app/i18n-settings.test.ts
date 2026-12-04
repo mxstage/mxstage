@@ -73,7 +73,7 @@ afterEach(async () => {
   container.remove();
 });
 
-/** 設定のタブを選び、そのパネルだけが見えていることを確かめて返す */
+/** 設定のタブを選び、そのパネルだけが見えていることを確認して返す */
 async function selectTab(id: SettingsTab): Promise<HTMLElement> {
   await act(async () => container.querySelector<HTMLButtonElement>(`[role="tab"][data-tab="${id}"]`)!.click());
   const visible = Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]')).filter((p) => !p.hidden);

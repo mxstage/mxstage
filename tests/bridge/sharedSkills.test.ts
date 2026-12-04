@@ -108,7 +108,7 @@ describe("接続先ごとの置き場所", () => {
 });
 
 describe("接続先の Skill", () => {
-  it("保存のたびに版を足し、変更履歴から前の版に戻せる", () => {
+  it("保存のたびにバージョンを追加し、変更履歴から前のバージョンに戻せる", () => {
     const { store, shelf } = setup();
     store.ensurePlace(KITA);
     const first = shelf.saveConnection(KITA, skill("kita-tagno", "Use to choose TAGNO again from the WO description."), { baseVersion: null });
@@ -206,7 +206,7 @@ describe("この PC だけの Skill と AI の案", () => {
     expect(shelf.listDrafts(KITA)).toEqual([]);
   });
 
-  it("同じ名前なら接続先の Skill を使い、この PC だけの Skill は外す", () => {
+  it("同じ名前なら接続先の Skill を使い、この PC だけの Skill は削除する", () => {
     const { userSkillsDir } = setup();
     mkdirSync(join(userSkillsDir, "daily-report"), { recursive: true });
     writeFileSync(join(userSkillsDir, "daily-report", "SKILL.md"), skillFileText(skill("daily-report", "From this PC.")));

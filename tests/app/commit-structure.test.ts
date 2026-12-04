@@ -68,7 +68,7 @@ type Harness = ReturnType<typeof harness>;
 async function loadAndEdit(h: Harness, sheet: string, site: string, wonum: string, col: string, value: string) {
   await h.call("load_sheet", { name: sheet, os: "MXAPIWO", select: SELECT, where: [{ attr: "SITEID", op: "eq", value: site }] });
   const st = await h.call("get_status", {});
-  const res = await h.call("patch_cells", { sheet, edits: [{ rowKey: makeParentKey([site, wonum]), col, value }], baseRevision: st.revision, reason: "試験" });
+  const res = await h.call("patch_cells", { sheet, edits: [{ rowKey: makeParentKey([site, wonum]), col, value }], baseRevision: st.revision, reason: "テスト" });
   expect(res.applied).toBe(1);
 }
 
@@ -166,7 +166,7 @@ describe("structureDriftProblems", () => {
     expect(structureDriftProblems(meta, info(), changes)).toEqual([]);
   });
 
-  it("反映に使う列が無くなった・型や桁が変わった・子を特定する属性が変わった・キー列が変わったら知らせる", () => {
+  it("反映に使う列が無くなった・型や桁が変わった・子を特定する属性が変わった・キー列が変わったら通知する", () => {
     const problems = structureDriftProblems(
       meta,
       info({

@@ -47,7 +47,7 @@ function fakeVault(result: (saved: { id: string }) => Promise<void>) {
 }
 
 describe("どの接続先へつなぐか", () => {
-  it("この窓で選んだもの → 橋渡しが覚えている最後のもの → 1 つだけならそれ", async () => {
+  it("このウィンドウで選んだもの → ブリッジが覚えている最後のもの → 1 つだけならそれ", async () => {
     const state = { connections: [conn("c_a"), conn("c_b")], lastUsedId: "c_b" as string | null };
     const { fetchImpl } = bridgeFetch(state);
     const mine = new SavedConnectionsClient({ fetch: fetchImpl, storage: memoryStorage({ [SELECTED_CONNECTION_KEY]: "c_a" }) });
@@ -83,7 +83,7 @@ describe("自動の接続", () => {
     expect(storage.data.get(SELECTED_CONNECTION_KEY)).toBe("c_a");
   });
 
-  it("橋渡しが起動中でつながらなければ、間を置いてやり直す", async () => {
+  it("ブリッジが起動中でつながらなければ、間を置いてやり直す", async () => {
     const state = { connections: [conn("c_a")], lastUsedId: "c_a" as string | null, down: true };
     const { fetchImpl } = bridgeFetch(state);
     const saved = new SavedConnectionsClient({ fetch: fetchImpl });
@@ -116,7 +116,7 @@ describe("自動の接続", () => {
     timers.shift()?.();
     await vi.waitFor(() => expect(auto.failure()).toMatchObject({ retrying: false }));
     expect(timers).toHaveLength(0);
-    // 窓に戻ってきても、同じキーのままなら試さない
+    // ウィンドウに戻ってきても、同じキーのままなら試さない
     error = null;
     await auto.attempt();
     expect(vault.connected).toEqual([]);
@@ -127,7 +127,7 @@ describe("自動の接続", () => {
     expect(auto.failure()).toBeNull();
   });
 
-  it("利用者が切った窓では、自分でつなぐまで自動でつながない", async () => {
+  it("利用者が切ったウィンドウでは、自分でつなぐまで自動でつながない", async () => {
     const state = { connections: [conn("c_a")], lastUsedId: "c_a" as string | null };
     const { fetchImpl } = bridgeFetch(state);
     const saved = new SavedConnectionsClient({ fetch: fetchImpl });

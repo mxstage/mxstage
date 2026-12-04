@@ -25,7 +25,7 @@ export function settingsTabOf(hash: string): SettingsTab | null {
 }
 /** 読み込んだオブジェクト構造を見る画面 */
 export const STRUCTURES_PATH = "/structures";
-/** history.pushState は popstate を出さないので、自前のイベントで画面に知らせる */
+/** history.pushState は popstate を出さないので、自前のイベントで画面に通知する */
 export const NAVIGATE_EVENT = "mxstage:navigate";
 
 export function resolveRoute(pathname: string): Route {

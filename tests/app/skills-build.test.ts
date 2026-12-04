@@ -82,7 +82,7 @@ interface Parts {
   name?: string;
   description?: string;
   version?: string;
-  /** description の後に足す frontmatter の行 */
+  /** description の後に追加する frontmatter の行 */
   extra?: string;
   body?: string;
 }
@@ -90,7 +90,7 @@ interface Parts {
 const DEFAULT_BODY = '# 見出し\n\nget_status を呼ぶ。conflicts の lookup_ambiguous を見る。例 `{"attr": "SITEID", "op": "eq", "value": "X"}`';
 
 function skillText(p: Parts = {}): string {
-  const lines = ["---", `name: ${p.name ?? "sample-skill"}`, `description: ${p.description ?? '"試験用の Skill。get_status を呼ぶときに使う。"'}`];
+  const lines = ["---", `name: ${p.name ?? "sample-skill"}`, `description: ${p.description ?? '"テスト用の Skill。get_status を呼ぶときに使う。"'}`];
   if (p.extra !== undefined) lines.push(p.extra);
   lines.push("metadata:", `  version: ${p.version ?? '"1.0.0"'}`, "---", "", p.body ?? DEFAULT_BODY);
   return lines.join("\n");
@@ -108,7 +108,7 @@ function bodyOfBytes(bytes: number): string {
 }
 
 describe("build-skills: validateSkill", () => {
-  it("正しい SKILL.md は通り、本文と版を取り出す（BOM と CRLF も受け付ける）", () => {
+  it("正しい SKILL.md は通り、本文とバージョンを取り出す（BOM と CRLF も受け付ける）", () => {
     const errors: string[] = [];
     const skill = build.validateSkill("sample-skill", `﻿${skillText().replace(/\n/g, "\r\n")}`, KNOWN, errors);
     expect(errors).toEqual([]);
@@ -138,9 +138,9 @@ describe("build-skills: validateSkill", () => {
     { title: "name に予約語", text: skillText({ name: "claude-helper" }), error: /reserved word claude/, dirName: "claude-helper" },
     { title: "許可外のキー", text: skillText({ extra: "license: MIT" }), error: /key license is not allowed/ },
     { title: "metadata の許可外のキー", text: skillText({ version: '"1.0.0"\n  author: someone' }), error: /metadata key author/ },
-    { title: "版が引用符なし", text: skillText({ version: "1.0.0" }), error: /put metadata\.version in quotes/ },
-    { title: "版の書式が違う", text: skillText({ version: '"v1"' }), error: /number\.number\.number/ },
-    { title: "版が無い", text: skillText().replace(/metadata:\n {2}version: .*\n/, ""), error: /metadata\.version is missing/ },
+    { title: "バージョンが引用符なし", text: skillText({ version: "1.0.0" }), error: /put metadata\.version in quotes/ },
+    { title: "バージョンの書式が違う", text: skillText({ version: '"v1"' }), error: /number\.number\.number/ },
+    { title: "バージョンが無い", text: skillText().replace(/metadata:\n {2}version: .*\n/, ""), error: /metadata\.version is missing/ },
     { title: "description が無い", text: skillText().replace(/^description: .*\n/m, ""), error: /description is missing/ },
     { title: "description が YAML で真偽値に読まれる", text: skillText({ description: "yes" }), error: /other than a string/ },
     { title: "description に XML タグ", text: skillText({ description: '"<b>強調</b> を使う"' }), error: /< or >/ },

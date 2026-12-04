@@ -19,17 +19,17 @@ function git(cwd, ...args) {
   return r.stdout.trim();
 }
 
-/** 試験用のリポジトリ（架空の客先名「ACME 化学」とサイト「ZZQ」を客先の情報とみなす） */
+/** テスト用のリポジトリ（架空の客先名「ACME 化学」とサイト「ZZQ」を客先の情報とみなす） */
 function makeRepo() {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mxs-publish-"));
   const repo = path.join(dir, "repo");
   mkdirSync(repo);
   git(repo, "init", "-q", "-b", "main");
-  git(repo, "config", "user.name", "試験");
+  git(repo, "config", "user.name", "テスト");
   git(repo, "config", "user.email", "test@example.invalid");
   git(repo, "config", "core.autocrlf", "false");
   const terms = path.join(dir, "publish-terms.txt");
-  writeFileSync(terms, "# 試験の語\n\nACME化学\n\\bZZQ\\b\ni:secret-host\n", "utf8");
+  writeFileSync(terms, "# テストの語\n\nACME化学\n\\bZZQ\\b\ni:secret-host\n", "utf8");
   const commit = (files, message) => {
     for (const [name, content] of Object.entries(files)) {
       mkdirSync(path.dirname(path.join(repo, name)), { recursive: true });
@@ -107,7 +107,7 @@ test("--pre-push: 送り先にまだ無いコミットだけを調べ、当た�
   const r = makeRepo();
   try {
     const clean = r.commit({ "a.txt": "ok\n" }, "最初");
-    const dirty = r.commit({ "b.txt": "host: SECRET-HOST.example\n" }, "足す");
+    const dirty = r.commit({ "b.txt": "host: SECRET-HOST.example\n" }, "追加する");
     const blocked = cli(r.repo, ["--terms", r.terms, "--pre-push", "origin", "https://example.invalid/r.git"], `refs/heads/main ${dirty} refs/heads/main ${ZERO}\n`);
     assert.equal(blocked.code, 1, blocked.out);
     assert.match(blocked.out, /送りません/);
@@ -135,7 +135,7 @@ test("ファイルのパスとコミットの説明文も調べる。画像な�
   }
 });
 
-test("--worktree: まだコミットしていないファイルも調べる（.gitignore で外したものは除く）", () => {
+test("--worktree: まだコミットしていないファイルも調べる（.gitignore で削除したものは除く）", () => {
   const r = makeRepo();
   try {
     r.commit({ ".gitignore": "local/\n", "a.txt": "ok\n" }, "最初");

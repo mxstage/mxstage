@@ -1,8 +1,8 @@
 // 橋渡しに保存した Maximo の接続先（/_mxstage/connections。src/bridge/connections.ts）。
 // - API キーは橋渡しが OS の保護付きで暗号化して預かる。作業画面はキーを受け取らず、接続先の ID だけを /mx に送る。
-// - どの窓（PWA・普通のタブ・AI クライアントの中のブラウザ）で開いても、開いたときに自動でつなぐ（autoConnect）。
-//   選ぶ順: この窓（ブラウザ）で前に選んだ接続先 → 橋渡しが覚えている最後に使った接続先 → 1 つしか無ければそれ。
-// - 落とし済みのデモ（設定の「デモ」）は別の配列 demo で届く。前に選んでいればデモにもつなぐが、「1 つしか無ければそれ」には数えない。
+// - どのウィンドウ（PWA・普通のタブ・AI クライアントの中のブラウザ）で開いても、開いたときに自動でつなぐ（autoConnect）。
+//   選ぶ順: このウィンドウ（ブラウザ）で前に選んだ接続先 → 橋渡しが覚えている最後に使った接続先 → 1 つしか無ければそれ。
+// - ダウンロード済みのデモ（設定の「デモ」）は別の配列 demo で届く。前に選んでいればデモにもつなぐが、「1 つしか無ければそれ」には数えない。
 
 import { demoLangOfConnectionId } from "../../shared/demo";
 import { demoMessages } from "../demo/messages";
@@ -11,7 +11,7 @@ import type { Environment } from "@mxstage/eam-connectors/license";
 export const CONNECTIONS_ENDPOINT = "/_mxstage/connections";
 export const CONNECTIONS_REMOVE_ENDPOINT = "/_mxstage/connections/remove";
 export const CONNECTIONS_USE_ENDPOINT = "/_mxstage/connections/use";
-/** この窓（ブラウザ）で選んだ接続先を覚えておく localStorage のキー */
+/** このウィンドウ（ブラウザ）で選んだ接続先を覚えておく localStorage のキー */
 export const SELECTED_CONNECTION_KEY = "mxstage.maximo.connectionId";
 
 export interface SavedConnection {
@@ -28,10 +28,10 @@ export interface SavedConnection {
 export type ProtectionKind = "dpapi" | "keychain" | "file";
 
 export interface SavedConnectionsSnapshot {
-  /** loading: 読み込み中 / ready: 読めた / unavailable: 橋渡しが古い・つながらない */
+  /** loading: 読み込み中 / ready: 読めた / unavailable: ブリッジが古い・つながらない */
   status: "loading" | "ready" | "unavailable";
   connections: readonly SavedConnection[];
-  /** 落とし済みのデモ（予約の ID demo-ja・demo-en。常にテスト環境） */
+  /** ダウンロード済みのデモ（予約の ID demo-ja・demo-en。常にテスト環境） */
   demo: readonly SavedConnection[];
   lastUsedId: string | null;
   protection: ProtectionKind | null;
@@ -95,7 +95,7 @@ export class SavedConnectionsClient {
     return this.state.connections.find((c) => c.id === id) ?? this.state.demo.find((c) => c.id === id) ?? null;
   }
 
-  /** この窓で前に選んだ接続先の ID */
+  /** このウィンドウで前に選んだ接続先の ID */
   selectedId(): string | null {
     try {
       return this.storage?.getItem(SELECTED_CONNECTION_KEY) || null;
@@ -160,7 +160,7 @@ export class SavedConnectionsClient {
     return this.state;
   }
 
-  /** 保存する（API キーは橋渡しへ 1 回だけ送り、手元に残さない） */
+  /** 保存する（API キーはブリッジへ 1 回だけ送り、手元に残さない） */
   async save(input: SaveConnectionInput): Promise<SaveOutcome> {
     const res = await this.call(CONNECTIONS_ENDPOINT, input);
     if (res === null || (res.status !== 200 && res.status !== 422)) return { ok: false, problem: "bridge_unavailable" };
@@ -176,7 +176,7 @@ export class SavedConnectionsClient {
     return res?.status === 200 && res.json.removed === true;
   }
 
-  /** この接続先を使う（この窓と、橋渡しの「最後に使った接続先」に覚える） */
+  /** この接続先を使う（このウィンドウと、ブリッジの「最後に使った接続先」に覚える） */
   async markUsed(id: string): Promise<void> {
     this.remember(id);
     const res = await this.call(CONNECTIONS_USE_ENDPOINT, { id });

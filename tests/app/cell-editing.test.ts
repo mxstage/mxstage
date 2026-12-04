@@ -323,7 +323,7 @@ describe("一覧の出どころ（grid/valueLists.ts）", () => {
   });
 });
 
-describe("偽の Maximo の値の一覧（開発・試験用）", () => {
+describe("模擬の Maximo の値の一覧（開発・テスト用）", () => {
   it("jsonschemas に hasList を出し、読み込んだ列に印が付く", async () => {
     const { client } = connect();
     const info = await getObjectStructureInfo(client, "MXAPIWO");

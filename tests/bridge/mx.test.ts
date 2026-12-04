@@ -90,7 +90,7 @@ describe("ヘッダの絞り込み", () => {
     expect(out).not.toHaveProperty("x-maximo-apikey");
   });
 
-  it("上流の応答ヘッダから危ないものを外す", () => {
+  it("上流の応答ヘッダから危ないものを削除する", () => {
     const out = sanitizeUpstreamHeaders(
       { "set-cookie": ["a=1"], "www-authenticate": "Basic", "access-control-allow-origin": "*", "content-type": "application/json", location: "https://evil.example" },
       302,

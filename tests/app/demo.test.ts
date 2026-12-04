@@ -26,7 +26,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
   return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), data };
 }
 
-/** 橋渡しの /_mxstage/connections の偽物（落とし済みのデモは別の配列） */
+/** 橋渡しの /_mxstage/connections の偽物（ダウンロード済みのデモは別の配列） */
 function bridgeFetch(state: { connections: SavedConnection[]; demo: SavedConnection[]; lastUsedId: string | null }) {
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -61,7 +61,7 @@ describe("接続先の一覧のデモ", () => {
     expect(both.preferred()?.id).toBe(real.id);
   });
 
-  it("この窓で選んだのがデモで、そのデモが消えていればつながない", async () => {
+  it("このウィンドウで選んだのがデモで、そのデモが消えていればつながない", async () => {
     const client = new SavedConnectionsClient({ fetch: bridgeFetch({ connections: [], demo: [], lastUsedId: null }), storage: memoryStorage({ [SELECTED_CONNECTION_KEY]: "demo-en" }) });
     await client.refresh();
     expect(client.preferred()).toBeNull();
@@ -213,7 +213,7 @@ function setup(api: FakeDemoApi) {
 }
 
 describe("設定の「デモ」", () => {
-  it("落とす大きさと置き場所を書き、押すと落としてからデモにつなぐ", async () => {
+  it("ダウンロードする大きさと置き場所を書き、押すとダウンロードしてからデモにつなぐ", async () => {
     const api = new FakeDemoApi();
     const s = setup(api);
     await act(async () => {
@@ -229,11 +229,11 @@ describe("設定の「デモ」", () => {
     s.bridge.demo = [DEMO_JA];
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     await act(async () => {
-      buttonByText("データを落としてつなぐ").click();
+      buttonByText("データをダウンロードしてつなぐ").click();
     });
     await settle();
     expect(api.calls).toContain("download:ja");
-    expect(container.textContent).toContain("落としています");
+    expect(container.textContent).toContain("ダウンロードしています");
     await act(async () => {
       vi.advanceTimersByTime(800);
     });
@@ -257,7 +257,7 @@ describe("設定の「デモ」", () => {
     expect(container.textContent).not.toContain("作業画面に取り込む");
   });
 
-  it("消すときは確かめ、つないでいれば切ってから消す", async () => {
+  it("消すときは確認し、つないでいれば切ってから消す", async () => {
     const api = new FakeDemoApi();
     api.finish("ja");
     const s = setup(api);
@@ -268,20 +268,20 @@ describe("設定の「デモ」", () => {
     });
     await settle();
     await act(async () => {
-      buttonByText("落としたデータを消す").click();
+      buttonByText("ダウンロードしたデータを消す").click();
     });
     expect(confirm).toHaveBeenCalled();
     expect(api.calls).not.toContain("remove:ja");
     confirm.mockReturnValue(true);
     await act(async () => {
-      buttonByText("落としたデータを消す").click();
+      buttonByText("ダウンロードしたデータを消す").click();
     });
     await settle();
     expect(api.calls).toContain("remove:ja");
     expect(s.vault.view.kind).toBe("disconnected");
   });
 
-  it("--no-demo の橋渡しでは、切っていると知らせる", async () => {
+  it("--no-demo のブリッジでは、切っていると通知する", async () => {
     const api = new FakeDemoApi();
     api.status = async () => ({ kind: "disabled" });
     const s = setup(api);

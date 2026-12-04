@@ -37,7 +37,7 @@ export function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-/** 偽の Maximo の種を、公開するファイルに分ける（定義と、構造ごとの記録） */
+/** 模擬の Maximo の種を、公開するファイルに分ける（定義と、構造ごとの記録） */
 export function seedToFiles(seed: FakeSeed): { osdefs: Uint8Array; records: Array<{ os: string; count: number; bytes: Uint8Array }> } {
   const defs: Record<string, Omit<FakeOsSeed, "records">> = {};
   const records: Array<{ os: string; count: number; bytes: Uint8Array }> = [];
@@ -51,7 +51,7 @@ export function seedToFiles(seed: FakeSeed): { osdefs: Uint8Array; records: Arra
   return { osdefs: gzipSync(Buffer.from(JSON.stringify({ objectStructures: defs }), "utf8"), { level: 9 }), records };
 }
 
-/** 公開したファイルから偽の Maximo の種を組み立て直す */
+/** 公開したファイルから模擬の Maximo の種を組み立て直す */
 export function filesToSeed(osdefs: Uint8Array, records: Array<{ os: string; bytes: Uint8Array }>): FakeSeed {
   const parsed = JSON.parse(gunzipSync(osdefs).toString("utf8")) as { objectStructures: Record<string, FakeOsSeed> };
   const seed: FakeSeed = { logRequests: false, objectStructures: parsed.objectStructures };

@@ -32,7 +32,7 @@ type RelayOverrides = Partial<
   >
 >;
 
-/** 作業を別の窓へ移す入口（src/bridge/handoff.ts） */
+/** 作業を別のウィンドウへ移す入口（src/bridge/handoff.ts） */
 export const HANDOFF_ENDPOINTS = {
   start: "/_mxstage/handoff/start",
   upload: "/_mxstage/handoff/upload",
@@ -57,20 +57,20 @@ export interface RuntimeOptions {
   /** relayUrl(location) */
   relayUrl: string;
   workspaceName?: string;
-  /** ツールが呼ばれたことを知らせる（API キーの自動ロックの時計を戻す） */
+  /** ツールが呼ばれたことを通知する（API キーの自動ロックの時計を戻す） */
   noteActivity?: () => void;
   now?: () => number;
   /** 作業画面に届いたファイルの置き場（Claude が送ったもの・ドロップしたもの）。作業終了で空にする */
   imports?: ImportStore;
   onImport?: (file: ImportedFile) => void;
   onImportError?: (importId: string, reason: ImportErrorReason) => void;
-  /** 試験用（WebSocketImpl・window・document・タイマーなど） */
+  /** テスト用（WebSocketImpl・window・document・タイマーなど） */
   relayOverrides?: RelayOverrides;
-  /** 別の窓から移してきた作業（無ければ空の作業で始める） */
+  /** 別のウィンドウから移してきた作業（無ければ空の作業で始める） */
   initialWorkspace?: Workspace;
-  /** この窓の作業が別の窓へ移り終わった（画面は空の作業で作り直す） */
+  /** このウィンドウの作業が別のウィンドウへ移り終わった（画面は空の作業で作り直す） */
   onReleased?: () => void;
-  /** 作業を送る fetch（試験で差し替える） */
+  /** 作業を送る fetch（テストで差し替える） */
   fetch?: typeof fetch;
 }
 
@@ -84,7 +84,7 @@ export interface Runtime {
   readonly dictionaries?: DictionaryService;
   /** 突き合わせの結果（「突き合わせ先」の列と帯。src/app/match/views.ts） */
   readonly matches?: MatchViewStore;
-  /** hello で Hub に知らせるツール名 */
+  /** hello で Hub に通知するツール名 */
   readonly tools: readonly string[];
   readonly tabId: string;
   /** 変わるまで同じオブジェクトを返す */
@@ -167,7 +167,7 @@ export function createRuntime(opts: RuntimeOptions): Runtime {
   });
   const initial = relay.getStatus();
   let disposed = false;
-  // シートの数が変わったら Hub に知らせる（シートのある窓が primary になるように）
+  // シートの数が変わったら Hub に知らせる（シートのあるウィンドウが primary になるように）
   const offSheets = workspace.subscribe(() => relay.notifyState());
   // 接続先が変わったら Hub に知らせる（AI に渡す客先の Skill を、今の接続先のものにする）
   const offConnection = opts.connection.subscribe(() => relay.notifyState());
@@ -177,7 +177,7 @@ export function createRuntime(opts: RuntimeOptions): Runtime {
   };
 
   /**
-   * 別の窓が「この窓に移す」を押した。作業を直列化して橋渡しへ送る（橋渡しはメモリを通すだけ）。
+   * 別のウィンドウが「このウィンドウに移動」を押した。作業を直列化して橋渡しへ送る（橋渡しはメモリを通すだけ）。
    * 反映中・読み込み中は移せないので断る（途中の作業を置き去りにしないため）
    */
   async function exportWorkspace(token: string): Promise<void> {
@@ -191,7 +191,7 @@ export function createRuntime(opts: RuntimeOptions): Runtime {
       }
       await post(`${HANDOFF_ENDPOINTS.upload}?token=${token}`, JSON.stringify(workspace.toJSON()));
     } catch {
-      // 送れなければ、移したい窓が時間切れで知らせる
+      // 送れなければ、移したいウィンドウが時間切れで知らせる
     }
   }
 

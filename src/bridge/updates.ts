@@ -1,7 +1,7 @@
 // 新しい版の確認と入れ替え（設定の「更新」）。
 // - 既定はオフ。オフの間は外へ一切問い合わせない（利用者が「今すぐ確かめる」を押したときだけ 1 回問い合わせる）。
 // - オンにすると 1 日 1 回、GitHub のリリース（api.github.com）に最新の版の番号だけを問い合わせる。こちらの情報は送らない。
-// - 導入スクリプト（git）で入れたもの: 新しい版があり、作業中でない（シートのある窓・実行中のツール呼び出しが無い）とき、
+// - 導入スクリプト（git）で入れたもの: 新しい版があり、作業中でない（シートのあるウィンドウ・実行中のツール呼び出しが無い）とき、
 //   リリースのタグまで早送りし、導入（依存の取得と画面の作成）をやり直して、橋渡しを起動し直す。
 //   手元に変更がある・main 以外・取得元が違うときは触らない（開発用の写しを壊さない）。
 // - Claude Desktop の拡張機能（.mcpb）で入れたもの: 自分では入れ替えない（Claude Desktop が管理する場所のため）。
@@ -100,7 +100,7 @@ export function parseLatestRelease(json: unknown): LatestRelease | null {
   };
 }
 
-/** コマンドを動かす口（試験で差し替える）。標準出力を返す。失敗したら例外 */
+/** コマンドを動かす口（テストで差し替える）。標準出力を返す。失敗したら例外 */
 export type RunCommand = (file: string, args: readonly string[], opts: { cwd: string; timeoutMs: number }) => Promise<string>;
 
 const runCommand: RunCommand = (file, args, opts) =>
@@ -113,11 +113,11 @@ const runCommand: RunCommand = (file, args, opts) =>
 
 /** 版ごとのフォルダへの用意（src/bridge/selfUpdate.ts の SelfUpdater）。起動の台本で起こしているときだけ使う */
 export interface ManagedUpdates {
-  /** 起動の台本で起こしていて、このやり方で更新できるか */
+  /** 起動スクリプトで起こしていて、このやり方で更新できるか */
   isManaged(): Promise<boolean>;
-  /** 新しい版を用意して終わるまで待つ */
+  /** 新しいバージョンを用意して終わるまで待つ */
   prepareAndWait(): Promise<{ ok: boolean; error: string | null }>;
-  /** 自動の確かめ（起動のときと 6 時間ごと。新しい版があれば用意する） */
+  /** 自動の確かめ（起動のときと 6 時間ごと。新しいバージョンがあれば用意する） */
   autoTick(): Promise<void>;
 }
 
@@ -128,11 +128,11 @@ export interface UpdateManagerOptions {
   kind: InstallKind;
   /** git のとき、リポジトリの根 */
   repoRoot?: string;
-  /** 作業中か（シートのある窓・実行中のツール呼び出し）。作業中は入れ替えない */
+  /** 作業中か（シートのあるウィンドウ・実行中のツール呼び出し）。作業中は入れ替えない */
   isBusy: () => boolean;
-  /** この橋渡しがポートを持っているか（primary だけが確かめ・入れ替えを行う） */
+  /** このブリッジがポートを持っているか（primary だけが確かめ・入れ替えを行う） */
   isPrimary: () => boolean;
-  /** 入れ替えたあとに橋渡しを起動し直す。できない（AI クライアントが起動した橋渡し）なら null */
+  /** 入れ替えたあとにブリッジを起動し直す。できない（AI クライアントが起動したブリッジ）なら null */
   restart?: (() => void) | null;
   fetch?: typeof fetch;
   run?: RunCommand;
@@ -140,7 +140,7 @@ export interface UpdateManagerOptions {
   log?: (line: string) => void;
   /** 置き場所を開く（.mcpb のダウンロードのあと） */
   reveal?: (path: string) => void;
-  /** 版ごとのフォルダへの用意。あって isManaged() なら、git の入れ替えはその場で行わず、これに任せる */
+  /** バージョンごとのフォルダへの用意。あって isManaged() なら、git の入れ替えはその場で行わず、これに任せる */
   managed?: ManagedUpdates | null;
 }
 
@@ -179,14 +179,14 @@ export class UpdateManager {
     };
   }
 
-  /** 自動の更新を切り替える。オンにしたらすぐ 1 回確かめる */
+  /** 自動の更新を切り替える。オンにしたらすぐ 1 回確認する */
   async setAutoUpdate(on: boolean): Promise<UpdateStatus> {
     this.write({ ...this.read(), autoUpdate: on });
     if (on) await this.check();
     return this.status();
   }
 
-  /** 新しい版を確かめる（利用者が押したとき・自動の確認） */
+  /** 新しいバージョンを確認する（利用者が押したとき・自動の確認） */
   async check(): Promise<UpdateStatus> {
     if (this.busy) {
       await this.busy.catch(() => undefined);
@@ -239,7 +239,7 @@ export class UpdateManager {
     this.timer = null;
   }
 
-  /** 見張り: 1 日 1 回確かめ、git なら作業中でないときに入れ替える */
+  /** 見張り: 1 日 1 回確認し、git なら作業中でないときに入れ替える */
   async tick(): Promise<void> {
     if (!this.opts.isPrimary() || this.busy) return;
     const s = this.read();
@@ -316,7 +316,7 @@ export class UpdateManager {
     this.phase = "restart_needed";
   }
 
-  /** 起動の台本で起こしている導入: 新しい版を別のフォルダに用意し、次の起動で切り替える（その場では入れ替えない） */
+  /** 起動スクリプトで起こしている導入: 新しいバージョンを別のフォルダに用意し、次の起動で切り替える（その場では入れ替えない） */
   private async prepareManaged(): Promise<void> {
     this.phase = "applying";
     this.error = null;

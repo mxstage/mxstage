@@ -95,35 +95,35 @@ export function scopeRows<T extends { parentKey: string; childName: string | nul
 // 並べ方（利用者が隠す・戻す・入れ替える・組に無い表を足す）
 //
 // 組（親・子・参照先のマスタ）は今までどおり自動で決め、その上に利用者の並べ方を重ねる。
-// 並べ方はシートの組ごとに持つ（タブを切り替えて戻ると同じ並び）。窓は MAX_PANES 枚まで。
+// 並べ方はシートの組ごとに持つ（タブを切り替えて戻ると同じ並び）。ウィンドウは MAX_PANES 枚まで。
 // ---------------------------------------------------------------------------
 
 export interface PaneLayout {
-  /** 並び（ペインのキー）。ここに無いペインは後ろに足す */
+  /** 並び（ペインのキー）。ここに無いペインは後ろに追加する */
   order: string[];
   /** 隠したペイン */
   hidden: string[];
-  /** 組に無いのに足したペイン（別のシートの表） */
+  /** 組に無いのに追加したペイン（別のシートの表） */
   extras: string[];
 }
 
 export const EMPTY_LAYOUT: PaneLayout = { order: [], hidden: [], extras: [] };
 
 export interface ArrangedPane extends PaneSpec {
-  /** 窓に出しているか */
+  /** ウィンドウに出しているか */
   shown: boolean;
-  /** 組に無いのに足したペインか */
+  /** 組に無いのに追加したペインか */
   extra: boolean;
 }
 
 export interface ArrangedPanes {
-  /** 組と足したペイン（並びの順。隠したものも含む） */
+  /** 組と追加したペイン（並びの順。隠したものも含む） */
   all: ArrangedPane[];
-  /** 窓に出すペイン（並びの順。MAX_PANES 枚まで） */
+  /** ウィンドウに出すペイン（並びの順。MAX_PANES 枚まで） */
   shown: PaneSpec[];
 }
 
-/** 1 つのシート自身のペイン（子があれば親と子ごと、無ければ全体）。「表を足す」の候補にする */
+/** 1 つのシート自身のペイン（子があれば親と子ごと、無ければ全体）。「表を追加する」の候補にする */
 export function ownPanes(meta: SheetMeta): PaneSpec[] {
   const children = Object.keys(meta.childIdAttrs);
   if (children.length === 0) return [{ key: `${meta.name}::all`, title: meta.name, subtitle: sourceLabel(meta), sheet: meta.name, scope: { kind: "all" } }];
@@ -162,7 +162,7 @@ export function tooManyPanes(max: number = MAX_PANES): string {
   return pagesMessages().panes.tooMany(max);
 }
 
-/** 窓に出す・隠す。足したペインを隠したら、組から外す（帯からも消える。「表を足す」で戻せる） */
+/** ウィンドウに出す・隠す。追加したペインを隠したら、組から除外する（帯からも消える。「表を追加する」で戻せる） */
 export function togglePane(layout: PaneLayout, arranged: ArrangedPanes, key: string, max: number = MAX_PANES): LayoutChange {
   const pane = arranged.all.find((p) => p.key === key);
   if (pane === undefined) return { layout };
@@ -174,7 +174,7 @@ export function togglePane(layout: PaneLayout, arranged: ArrangedPanes, key: str
   return { layout: { ...layout, hidden: layout.hidden.filter((k) => k !== key) } };
 }
 
-/** 組に無い表を足す（窓に空きが無ければ足さない） */
+/** 組に無い表を追加する（ウィンドウに空きが無ければ追加しない） */
 export function addPane(layout: PaneLayout, arranged: ArrangedPanes, key: string, max: number = MAX_PANES): LayoutChange {
   if (arranged.all.some((p) => p.key === key && p.shown)) return { layout };
   if (arranged.shown.length >= max) return { error: tooManyPanes(max) };
@@ -198,7 +198,7 @@ export function swapPanes(layout: PaneLayout, arranged: ArrangedPanes, a: string
 }
 
 // ---------------------------------------------------------------------------
-// 窓の大きさ（ペインの間の境目をつかんで動かす）
+// ウィンドウの大きさ（ペインの間の境目をつかんで動かす）
 //
 // 並べ方は 2 列（count-2/3/4）と 2 段（count-3/4）なので、列の境目と段の境目の 2 つの割合だけを持つ。
 // 4 枚のときは上下の段で列の境目を共有する（境目が揃っていたほうが表を見比べやすい）。
@@ -213,7 +213,7 @@ export interface PaneSplit {
 
 export const EVEN_SPLIT: PaneSplit = { col: 0.5, row: 0.5 };
 
-/** 窓がこれより細く・低くならないようにする（表の見出しと数行は見えるように） */
+/** ウィンドウがこれより細く・低くならないようにする（表の見出しと数行は見えるように） */
 export const MIN_PANE_PX = 160;
 
 /** 境目の割合を、両側が MIN_PANE_PX 以上残るように収める。大きさが分からない（0）ときは 1 割〜9 割 */
@@ -223,12 +223,12 @@ export function clampSplit(ratio: number, size: number, minPx: number = MIN_PANE
   return Math.min(1 - min, Math.max(min, ratio));
 }
 
-/** 窓の枚数に応じた、列と段の境目があるか */
+/** ウィンドウの枚数に応じた、列と段の境目があるか */
 export function splitAxes(count: number): { col: boolean; row: boolean } {
   return { col: count >= 2, row: count >= 3 };
 }
 
-/** 窓を並べる grid の列と段の大きさ（fr の比で渡す。合計を 1 未満にすると余白が残るので 100 に揃える） */
+/** ウィンドウを並べる grid の列と段の大きさ（fr の比で渡す。合計を 1 未満にすると余白が残るので 100 に揃える） */
 export function paneGridTemplate(count: number, split: PaneSplit): { columns?: string; rows?: string } {
   const axes = splitAxes(count);
   const fr = (a: number) => `minmax(0, ${(a * 100).toFixed(2)}fr) minmax(0, ${((1 - a) * 100).toFixed(2)}fr)`;

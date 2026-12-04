@@ -61,7 +61,7 @@ describe("列の絞り込み", () => {
     expect(distinctValues(rows, "STATUS", valueOf, 1)).toEqual([{ value: "作成中", count: 2 }]);
   });
 
-  it("同じ列の絞り込みは 1 つに置き換え、null で外す", () => {
+  it("同じ列の絞り込みは 1 つに置き換え、null で削除する", () => {
     const a: GridFilter = { col: "STATUS", kind: "values", values: ["作成中"] };
     const b: GridFilter = { col: "STATUS", kind: "contains", text: "承認" };
     expect(setFilter([a], b, "STATUS")).toEqual([b]);

@@ -18,7 +18,7 @@ import type { ToolName } from "../../src/shared/toolDefs";
 const SCOPE = "c_0123456789abcdef";
 const ME = { id: "m_aaaaaaaaaaaaaaaa", name: "武藤" };
 
-/** 橋渡しの代わり（メモリの中だけ）。保存すると版が変わり、履歴が増える */
+/** ブリッジの代わり（メモリの中だけ）。保存するとバージョンが変わり、履歴が増える */
 class FakeClient extends DictionaryClient {
   dicts = new Map<string, { id: string; name: string; entries: DictionaryEntry[]; history: HistoryItem[] }>();
   version = 1;
@@ -170,7 +170,7 @@ describe("辞書のシート", () => {
     expect(service.openOf("設備の呼び名")?.history).toHaveLength(1);
   });
 
-  it("ほかのメンバーの保存を取り込む。保存前の変更があれば作り直さず知らせる", async () => {
+  it("ほかのメンバーの保存を取り込む。保存前の変更があれば作り直さず通知する", async () => {
     const { client, workspace, service, notes } = setup();
     const id = client.add("呼び名", [["ごみクレ", "ごみクレーン", "text"]]);
     await service.refresh();
@@ -187,7 +187,7 @@ describe("辞書のシート", () => {
     expect(service.openOf("呼び名")?.newerBy).toBe("田中");
   });
 
-  it("閉じたシートは開いている辞書から外す", async () => {
+  it("閉じたシートは開いている辞書から削除する", async () => {
     const { client, workspace, service } = setup();
     client.add("呼び名");
     service.start();
@@ -199,7 +199,7 @@ describe("辞書のシート", () => {
   });
 });
 
-describe("辞書を使った突き合わせ", () => {
+describe("辞書を使った照合", () => {
   function data(ws: Workspace) {
     excelSheet(ws, "日報", ["ID", "DAY", "TEXT"], [
       { ID: "r1", DAY: "2026-05-11", TEXT: "ごみクレ A 異音" },
@@ -214,7 +214,7 @@ describe("辞書を使った突き合わせ", () => {
   }
   const ARGS = { left: "日報", right: "WO", normalize: ["trim", "nfkc", "upper", "removeSpaces"] as const, extra: { contains: { col: "TEXT", targetCol: "NAME" }, dateWithin: { col: "DAY", targetStart: "START" } } };
 
-  it("match_sheets の dictionaries で辞書を開いて当て、結果を作業画面に覚える。辞書を直すと突き合わせ直す", async () => {
+  it("match_sheets の dictionaries で辞書を開いて当て、結果を作業画面に覚える。辞書を直すと照合し直す", async () => {
     const { client, workspace, connection, service } = setup();
     client.add("呼び名", [["ごみクレ A", "ごみクレーン A号機", "text"]]);
     data(workspace);
@@ -253,7 +253,7 @@ describe("辞書を使った突き合わせ", () => {
     matches.dispose();
   });
 
-  it("辞書を使っていなかった突き合わせに、辞書を足して突き合わせ直せる", () => {
+  it("辞書を使っていなかった照合に、辞書を追加して照合直せる", () => {
     const { workspace } = setup();
     data(workspace);
     workspace.createSheet(
@@ -274,7 +274,7 @@ describe("接続先を切り替えたとき", () => {
   const KITA = "c_00000000000000a1";
   const MINAMI = "c_00000000000000b2";
 
-  /** 接続先ごとに辞書を持つ橋渡しの代わり */
+  /** 接続先ごとに辞書を持つブリッジの代わり */
   class ScopedClient extends DictionaryClient {
     readonly by = new Map<string, FakeClient>([
       [KITA, new FakeClient()],

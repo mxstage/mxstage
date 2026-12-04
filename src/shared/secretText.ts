@@ -15,7 +15,7 @@ export interface SecretFinding {
 const ASSIGNMENT = /\b(api[_-]?key|apikey|maxauth|password|passwd|pwd|secret|client[_-]?secret|access[_-]?token|auth[_-]?token|token)\b\s*[:=：]\s*["'`]?([^\s"'`<>(){}[\],;]{6,})/i;
 const BEARER = /\b(bearer|basic)\s+([A-Za-z0-9+/=._-]{16,})/i;
 const PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
-/** 長い乱数のような語（英字と数字がまじり、24 文字以上）。ハイフンだけでつないだ名前（Skill の名前など）は外す */
+/** 長い乱数のような語（英字と数字がまじり、24 文字以上）。ハイフンだけでつないだ名前（Skill の名前など）は削除する */
 const TOKEN = /(?<![A-Za-z0-9_+/=-])([A-Za-z0-9_+/=-]{24,})(?![A-Za-z0-9_+/=-])/g;
 
 /** 値が置き場所の印（<API キー>、xxxx、*** など）なら、秘密ではない */

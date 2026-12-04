@@ -56,7 +56,7 @@ const PASS_RESPONSE_HEADERS = ["content-type", "retry-after"] as const;
 const KEY_HEADER: Record<MaximoVia, string> = { proxy: "x-maximo-apikey", direct: "apikey" };
 const ALL_KEY_HEADERS = new Set(Object.values(KEY_HEADER));
 
-/** Maximo の URL を検査して正規化する。proxy は 橋渡しの /mx と同じく https://host[:port] だけ */
+/** Maximo の URL を検査して正規化する。proxy は ブリッジの /mx と同じく https://host[:port] だけ */
 export function parseVaultBaseUrl(raw: string, via: MaximoVia): { baseUrl: string; baseOrigin: string } {
   let u: URL;
   try {

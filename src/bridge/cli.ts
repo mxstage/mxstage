@@ -38,7 +38,7 @@ import { HELP_TEXT, parseArgs } from "./options.ts";
 import { WorkScreenOpener, launchWorkScreen } from "./workScreen.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-/** 画面用の橋渡しが、次の起動で起こす版が変わったかを見る間隔 */
+/** 画面用のブリッジが、次の起動で起こすバージョンが変わったかを見る間隔 */
 const FOLLOW_INTERVAL_MS = 60_000;
 /** 起動してすぐは見ない（起動し直しが続かないように） */
 const FOLLOW_MIN_UPTIME_S = 120;
@@ -55,7 +55,7 @@ export function bridgeVersion(): string {
   }
 }
 
-/** 作業画面を開く（Chrome か Edge のアプリ窓、無ければ既定のブラウザ。標準入出力は渡さない。開けなくても橋渡しは動く） */
+/** 作業画面を開く（Chrome か Edge のアプリウィンドウ、無ければ既定のブラウザ。標準入出力は渡さない。開けなくてもブリッジは動く） */
 export function openInBrowser(url: string): void {
   void launchWorkScreen(url);
 }
@@ -192,12 +192,12 @@ export async function main(argv: readonly string[]): Promise<number> {
     case "client":
       if (!opts.mcp) {
         // 画面の配信だけを頼まれたが、既に同じポートで橋渡しが配っている。やることは無い
-        record(`mxstage bridge ${version}: ポート ${coordinator.port} では既に MX Stage の橋渡し（${started.health.version.slice(0, 40)}）が動いています。そちらを使います。`);
+        record(`mxstage bridge ${version}: ポート ${coordinator.port} では既に MX Stage のブリッジ（${started.health.version.slice(0, 40)}）が動いています。そちらを使います。`);
         await coordinator.close();
         return 0;
       }
       record(`mxstage bridge ${version} relaying to ${coordinator.origin} (primary ${started.health.version.slice(0, 40)}; app: ${coordinator.origin}/app)`);
-      record("既に動いている MX Stage の橋渡しにツール呼び出しを渡します（この PC の Hub は 1 つです）。");
+      record("既に動いている MX Stage のブリッジにツール呼び出しを渡します（この PC の Hub は 1 つです）。");
       break;
   }
   if (opts.insecure) record("警告: --insecure が指定されています。Maximo の証明書を検証しません（このプロセスが primary のときだけ有効です）。");
@@ -246,7 +246,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       : null;
   follow?.unref?.();
 
-  /** 新しい版に入れ替えたあと、同じ引数で起動し直す（ポートを空けてから新しいプロセスを起こす。台本があれば台本から起こす） */
+  /** 新しいバージョンに入れ替えたあと、同じ引数で起動し直す（ポートを空けてから新しいプロセスを起こす。台本があれば台本から起こす） */
   async function restartSelf(): Promise<void> {
     if (restarting) return;
     restarting = true;

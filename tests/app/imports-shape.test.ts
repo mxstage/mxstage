@@ -22,7 +22,7 @@ function build(t: RawTable, opts: ShapeOptions, extra: { rename?: Record<string,
   return buildShapedSheet(shapeImport(t, opts), { name: "x", source, ...extra });
 }
 
-/** 作業日報の帳票 1 枚（start 行から 12 行。行を足した帳票・列の位置が違う帳票も作れる） */
+/** 作業日報の帳票 1 枚（start 行から 12 行。行を追加した帳票・列の位置が違う帳票も作れる） */
 function report(start: number, o: { no: string; date: string; contract: string; lines: Array<[string, string, number | string]>; notes?: string; shift?: number }): Record<number, CellValue[]> {
   const s = o.shift ?? 0;
   const pad = (cells: CellValue[]) => [...Array<CellValue>(s).fill(null), ...cells];
@@ -265,7 +265,7 @@ describe("unpivot", () => {
     expect(() => shapeImport(t, { headerRow: 4, unpivot: { columns: ["E:G"], labelColumn: "区分", valueColumn: "MARK", keepEmpty: false } })).toThrow(/already used/);
   });
 
-  it("数量が号機の名前より多ければ、名前の数まで分けて結果で知らせる", () => {
+  it("数量が号機の名前より多ければ、名前の数まで分けて結果で通知する", () => {
     const b = build(t, { ...opts, unpivot: { ...opts.unpivot!, repeat: { countColumn: "数量", labels: ["A"], column: "UNIT" } } });
     expect(b.notes).toMatchObject({ unpivot: { repeatNote: expect.stringContaining("Give more labels") } });
   });

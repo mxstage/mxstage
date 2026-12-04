@@ -52,7 +52,7 @@ export const LEGEND_TONES: readonly Exclude<CellTone, "normal" | "readonly">[] =
 
 /**
  * 横持ちの表（grid/PivotGrid.tsx）だけで使う、行の無いセルの色。凡例（pages/TopBar.tsx）と同じものを使う。
- * missing: 欠け（分類にある項目なのに行が無い。値を入れると行を足す。yellow 10）
+ * missing: 欠け（分類にある項目なのに行が無い。値を入力すると行を足す。yellow 10）
  * none: 分類に無い項目・分類が分からない（直せない。layer-01）
  */
 export const PIVOT_CELL_STYLE = {

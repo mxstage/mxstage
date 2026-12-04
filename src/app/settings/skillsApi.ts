@@ -45,7 +45,7 @@ export interface SkillDraftSummary {
   description: string;
   version: string;
   createdAt: string;
-  /** 同じ名前の Skill を直す案なら、そのときの版 */
+  /** 同じ名前の Skill を直す案なら、そのときのバージョン */
   basedOn: string | null;
   /** 案の置き場の印（接続先の印、または pc） */
   draftScope: string;
@@ -61,7 +61,7 @@ export interface ConnectionSkillsListing {
 }
 
 export interface SkillsListing extends SkillList {
-  /** 今の接続先の Skill（接続していない・古い橋渡しなら null） */
+  /** 今の接続先の Skill（接続していない・古いブリッジなら null） */
   connection: ConnectionSkillsListing | null;
   /** 接続先の無い AI の案 */
   pcDrafts: SkillDraftSummary[];

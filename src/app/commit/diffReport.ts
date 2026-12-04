@@ -147,7 +147,7 @@ export const diffReportMessages = defineMessages(
   },
 );
 
-/** レポートに要るものの写し（シートを後から変えても、写しは変わらない） */
+/** レポートに必要なもののコピー（シートを後から変えても、コピーは変わらない） */
 export interface ReportSnapshot {
   sheet: string;
   meta: SheetMeta;
@@ -156,7 +156,7 @@ export interface ReportSnapshot {
   addedRows: number;
   deletedRows: number;
   batches: BatchInfo[];
-  /** 反映の依頼と件数（パネルの写し）。無ければ省く */
+  /** 反映の依頼と件数（パネルのコピー）。無ければ省く */
   panel: Pick<CommitPanelState, "note" | "requestedBy" | "counts" | "target"> | null;
   takenAt: number;
 }
@@ -192,7 +192,7 @@ function decode(s: string): string {
   }
 }
 
-/** 今のシートの差分の写しを取る（差分はページをたどって全件） */
+/** 今のシートの差分のコピーを取る（差分はページをたどって全件） */
 export function takeReportSnapshot(workspace: Workspace, sheet: string, panel: CommitPanelState | null, now: number = Date.now()): ReportSnapshot {
   const entries: DiffItem[] = [];
   let cursor: string | undefined;
@@ -228,7 +228,7 @@ export function takeReportSnapshot(workspace: Workspace, sheet: string, panel: C
   };
 }
 
-/** 差分レポートのブック（シートの並び）を作る。試験しやすいよう、バイト列にする前の形で返す */
+/** 差分レポートのブック（シートの並び）を作る。テストしやすいよう、バイト列にする前の形で返す */
 export function diffReportSheets(input: DiffReportInput): XlsxSheet[] {
   const t = diffReportMessages();
   const snap = input.snapshot;

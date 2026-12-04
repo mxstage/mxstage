@@ -267,7 +267,7 @@ describe("オブジェクト構造の画面", () => {
     expect(text()).toContain("Maximo の接続先がまだありません");
   });
 
-  it("Maximo に定義された数・API で使える数（apimeta に載らず足した数）と、API で使えないため読み込まない構造を出す", async () => {
+  it("Maximo に定義された数・API で使える数（apimeta に載らず追加した数）と、API で使えないため読み込まない構造を出す", async () => {
     const s = seed();
     s.objectStructures.EXT_WOPERMIT = { description: "許可申請", hiddenFromApimeta: true, keyAttrs: ["ext_wopermitid"], attrs: { ext_wopermitid: { type: "integer" } } };
     withDefinitions(s, [

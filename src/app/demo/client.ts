@@ -1,4 +1,4 @@
-// 設定の「デモ」が使う、橋渡しの /_mxstage/demo（src/bridge/demo.ts）の窓口。
+// 設定の「デモ」が使う、橋渡しの /_mxstage/demo（src/bridge/demo.ts）のウィンドウ口。
 
 import {
   DEMO_CLOSE_PATH,
@@ -16,7 +16,7 @@ import {
   type DemoStatus,
 } from "../../shared/demo";
 
-/** 橋渡しの答え。disabled: --no-demo / unavailable: 古い橋渡し・つながらない */
+/** ブリッジの答え。disabled: --no-demo / unavailable: 古い橋渡し・つながらない */
 export type DemoState = { kind: "ready"; status: DemoStatus; error: string | null } | { kind: "disabled" } | { kind: "unavailable" };
 
 function parseLanguage(v: unknown): DemoLanguageStatus | null {

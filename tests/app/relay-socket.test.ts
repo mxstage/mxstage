@@ -31,7 +31,7 @@ const bytesOf = (s: string): number => encoder.encode(s).byteLength;
 const TAB_ID = "tab-test";
 const HEARTBEAT_MS = RELAY_TIMEOUTS.heartbeatMs;
 
-/** 偽の WebSocket。client 側の操作を記録し、サーバ側の操作（accept・receive・serverClose）を試験から呼ぶ */
+/** 偽の WebSocket。client 側の操作を記録し、サーバ側の操作（accept・receive・serverClose）をテストから呼ぶ */
 class FakeWebSocket implements WebSocketLike {
   static instances: FakeWebSocket[] = [];
 
@@ -802,7 +802,7 @@ describe("心拍と再接続", () => {
     expect(ws2.framesOf("hello")[0]).toMatchObject({ tabId: TAB_ID });
   });
 
-  it("つなぎ直した hello で、直前の様子（止まっていた時間、閉じられた理由）を知らせる", () => {
+  it("つなぎ直した hello で、直前の様子（止まっていた時間、閉じられた理由）を通知する", () => {
     const h = setup();
     const ws = open(h);
     // main thread が 30 秒止まった: 時計だけ進み、心拍のタイマーは遅れて動く
@@ -825,7 +825,7 @@ describe("心拍と再接続", () => {
     expect(String(ws3.framesOf("hello")[0]?.diag ?? "")).not.toContain("blocked");
   });
 
-  it("今つないでいる接続先を hello で知らせ、変わったら tab.state で知らせる（AI に渡す客先の Skill を橋渡しが選ぶ）", () => {
+  it("今つないでいる接続先を hello で通知、変わったら tab.state で通知する（AI に渡す客先の Skill をブリッジが選ぶ）", () => {
     let connection: string | null = "c_00000000000000a1";
     let sheets = 0;
     const h = setup({ getConnection: () => connection, getSheetCount: () => sheets });

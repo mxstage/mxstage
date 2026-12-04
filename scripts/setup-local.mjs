@@ -106,21 +106,21 @@ const LEGACY = Object.freeze({
   migratedMarker: "migrated-from-mxstudio.json",
 });
 
-/** 橋渡しが立ち上がるのを待つ時間 */
+/** ブリッジが立ち上がるのを待つ時間 */
 const START_TIMEOUT_MS = 20_000;
 const PROBE_INTERVAL_MS = 250;
 const PROBE_TIMEOUT_MS = 1_500;
-/** 取り消しで橋渡しを止めたあと、別の橋渡し（Claude が起動した client）がポートを引き継がないか見張る時間 */
+/** 取り消しでブリッジを止めたあと、別のブリッジ（Claude が起動した client）がポートを引き継がないか見張る時間 */
 const TAKEOVER_WATCH_MS = 4_000;
 
 // ---------------------------------------------------------------------------
 // 手順の記録
 // ---------------------------------------------------------------------------
 
-/** 橋渡しを動かせる Node の最小版（--experimental-strip-types が入った版） */
+/** ブリッジを動かせる Node の最小バージョン（--experimental-strip-types が入ったバージョン） */
 export const MIN_NODE = [22, 6, 0];
 
-/** "22.19.0" のような版が MIN_NODE 以上か */
+/** "22.19.0" のようなバージョンが MIN_NODE 以上か */
 export function nodeVersionOk(version) {
   const parts = String(version).replace(/^v/, "").split(".").map((n) => Number.parseInt(n, 10) || 0);
   for (let i = 0; i < MIN_NODE.length; i++) {
@@ -151,7 +151,7 @@ export function newestMtime(target) {
   return newest;
 }
 
-/** npm install が要るか。要るならその理由、要らなければ null */
+/** npm install が必要なか。必要なならその理由、要らなければ null */
 export function needsInstall(repoRoot) {
   const modules = path.join(repoRoot, "node_modules");
   if (!isDir(modules)) return "node_modules がありません";
@@ -161,7 +161,7 @@ export function needsInstall(repoRoot) {
   return null;
 }
 
-/** npm run build が要るか。要るならその理由、要らなければ null */
+/** npm run build が必要なか。必要なならその理由、要らなければ null */
 export function needsBuild(repoRoot) {
   const built = newestMtime(path.join(repoRoot, "dist", "app", "index.html"));
   if (built === 0) return "画面のビルド（dist/app）がありません";
@@ -187,16 +187,16 @@ const USAGE = `MX Stage をこの PC に入れる（1 ステップ導入）
   node scripts/setup-local.mjs --uninstall
   node scripts/setup-local.mjs --status
 
-  --uninstall              取り消す（Claude の設定から外す・ショートカットを消す・橋渡しを止める）
+  --uninstall              取り消す（Claude の設定から削除する・ショートカットを消す・ブリッジを止める）
   --status                 今の状態を出すだけ（何も書き換えない）
-  --port <番号>            使うポート（既定: ${DEFAULT_PORT}。橋渡しは Claude と同じポートを共有するので、塞がっていてもずらさない）
-  --bridge <パス>          橋渡しの入口（既定: ${BRIDGE_CANDIDATES[0]} などを順に探す）。指定すると、起動の台本を使わずにこの入口をそのまま登録する
-  --launcher / --no-launcher  起動の台本（~/.config/mxstage/launch.mjs）を登録する／しない（既定: --bridge が無ければ登録する。
-                           台本は、チャットの mxstage_update が用意した新しい版を、次の起動で起こす）
+  --port <番号>            使うポート（既定: ${DEFAULT_PORT}。ブリッジは Claude と同じポートを共有するので、塞がっていてもずらさない）
+  --bridge <パス>          ブリッジの入口（既定: ${BRIDGE_CANDIDATES[0]} などを順に探す）。指定すると、起動スクリプトを使わずにこの入口をそのまま登録する
+  --launcher / --no-launcher  起動スクリプト（~/.config/mxstage/launch.mjs）を登録する／しない（既定: --bridge が無ければ登録する。
+                           台本は、チャットの mxstage_update が用意した新しいバージョンを、次の起動で起こす）
   --dry-run                書き換えずに、やることだけ出す
   --no-install             npm install を実行しない
   --no-build               npm run build を実行しない
-  --no-start               橋渡しを起動しない
+  --no-start               ブリッジを起動しない
   --no-autostart           ログイン時の自動起動を作らない
   --no-shortcut            デスクトップのショートカットを作らない
   --no-open                最後にアプリを開かない
@@ -211,9 +211,9 @@ const USAGE = `MX Stage をこの PC に入れる（1 ステップ導入）
   --json                   機械可読な JSON で結果を出す
   --help                   この説明を出す
 
-  試験用（ふだんは使わない。書き換え先を差し替える）:
+  テスト用（ふだんは使わない。書き換え先を差し替える）:
   --state-dir <パス>          記録とバックアップの置き場（既定: ~/.config/mxstage）
-  --legacy-state-dir <パス>   改名前（mxstudio）の記録の置き場（既定: ~/.config/mxstudio。試験中は指定したときだけ移す）
+  --legacy-state-dir <パス>   改名前（mxstudio）の記録の置き場（既定: ~/.config/mxstudio。テスト中は指定したときだけ移す）
   --claude-code-config <パス> Claude Code の設定ファイル（既定: ~/.claude.json）
   --claude-desktop-config <パス> Claude Desktop の設定ファイル（既定: %APPDATA%\\Claude\\claude_desktop_config.json。
                               指定すると、Microsoft Store 版の置き場所は --claude-desktop-packages-dir を指定したときだけ探す）
@@ -227,8 +227,8 @@ const USAGE = `MX Stage をこの PC に入れる（1 ステップ導入）
   --agents-skills-dir <パス>  Codex が読む個人の Skill の置き場所（既定: ~/.agents/skills）
   --bob-dir <パス>            IBM Bob の設定フォルダ（既定: ~/.bob。MCP は settings/mcp.json、Skill は skills/）
   --claude-cli <パス>        claude コマンドの場所（環境変数 ${CLAUDE_CLI_ENV} でも指定できる）。
-                              使うのは Claude Code の設定が既定の場所のときだけ（試験中は一時フォルダの偽物だけ）
-  環境変数 ${TEST_GUARD_ENV}=1  試験中の印。書き先（一時フォルダの中で、本物の書き先でないこと）・--port・--bridge・
+                              使うのは Claude Code の設定が既定の場所のときだけ（テスト中は一時フォルダの偽物だけ）
+  環境変数 ${TEST_GUARD_ENV}=1  テスト中の印。書き先（一時フォルダの中で、本物の書き先でないこと）・--port・--bridge・
                               --no-open・--no-install・--no-build（Skill を入れるなら --claude-skills-dir、
                               Antigravity に登録するなら --antigravity-dir、Codex に登録するなら --codex-dir と
                               --agents-skills-dir、IBM Bob に登録するなら --bob-dir、Claude Desktop に登録するなら
@@ -270,7 +270,7 @@ export function parseArgs(argv) {
     agentsSkillsDir: null,
     bobDir: null,
     claudeCli: null,
-    /** 起動の台本を登録するか（null: --bridge が無ければ登録する） */
+    /** 起動スクリプトを登録するか（null: --bridge が無ければ登録する） */
     launcher: null,
   };
   const withValue = {
@@ -390,7 +390,7 @@ function timestamp() {
   return new Date().toISOString().replace(/[:.]/g, "-");
 }
 
-/** 書き換える前のファイルを控える。控えた場所を返す（元が無ければ null） */
+/** 書き換える前のファイルをバックアップる。バックアップた場所を返す（元が無ければ null） */
 function backupFile(filePath, backupDir) {
   if (!existsSync(filePath)) return null;
   mkdirSync(backupDir, { recursive: true });
@@ -440,7 +440,7 @@ export function nodeFlagsFor(bridgeEntry, accepts = (flag) => process.allowedNod
   return accepts("--experimental-strip-types") ? ["--experimental-strip-types"] : [];
 }
 
-/** 橋渡しを起動する引数（node に渡す並び。extra は --no-mcp など） */
+/** ブリッジを起動する引数（node に渡す並び。extra は --no-mcp など） */
 export function bridgeArgs(bridgeEntry, port, extra = []) {
   return [...nodeFlagsFor(bridgeEntry), bridgeEntry, ...extra, "--port", String(port)];
 }
@@ -454,7 +454,7 @@ export function isSameEntry(a, b) {
   return left.length === right.length && left.every((v, i) => v === right[i]);
 }
 
-/** MX Stage の橋渡しを指している設定か（取り消しのとき、人が自分で足した設定を消さないため） */
+/** MX Stage のブリッジを指している設定か（取り消しのとき、人が自分で追加した設定を消さないため） */
 export function isOurEntry(entry, bridgeEntry) {
   if (!entry || typeof entry !== "object") return false;
   const args = Array.isArray(entry.args) ? entry.args : [];
@@ -462,7 +462,7 @@ export function isOurEntry(entry, bridgeEntry) {
   return args.some((a) => typeof a === "string" && (/[\\/]bridge[\\/]/.test(a) || isLauncherPath(a)));
 }
 
-/** 起動の台本のパスか（~/.config/mxstage/launch.mjs。状態フォルダは試験で差し替わるので、名前と親の名前で見る） */
+/** 起動スクリプトのパスか（~/.config/mxstage/launch.mjs。状態フォルダは試験で差し替わるので、名前と親の名前で見る） */
 export function isLauncherPath(p) {
   if (typeof p !== "string") return false;
   const parts = p.replace(/\\/g, "/").toLowerCase().split("/");
@@ -638,7 +638,7 @@ export function mergeMcpServer(json, name, entry) {
   return { next, previous, changed };
 }
 
-/** mcpServers から 1 ブロックだけ外す（restore があればそれに戻す） */
+/** mcpServers から 1 ブロックだけ削除する（restore があればそれに戻す） */
 export function removeMcpServer(json, name, restore) {
   const base = json && typeof json === "object" ? json : {};
   const servers = base.mcpServers && typeof base.mcpServers === "object" && !Array.isArray(base.mcpServers) ? base.mcpServers : {};
@@ -650,7 +650,7 @@ export function removeMcpServer(json, name, restore) {
   return { next: { ...base, mcpServers: nextServers }, changed: true, previous };
 }
 
-/** バックアップから、その名前の設定だけを読み直す（秘密を自分の記録に写さないため） */
+/** バックアップから、その名前の設定だけを読み直す（秘密を自分の記録にコピーしないため） */
 export function entryFromBackup(backupPath, name) {
   if (!backupPath || !isFile(backupPath)) return null;
   const read = readJsonFile(backupPath);
@@ -667,7 +667,7 @@ export function entryFromBackup(backupPath, name) {
 // ほかの行（コメントや並びも）には触らない。
 // ---------------------------------------------------------------------------
 
-/** Codex が橋渡しの起動を待つ秒数（既定の 10 秒では、初回の起動や引き継ぎで足りないことがある） */
+/** Codex がブリッジの起動を待つ秒数（既定の 10 秒では、初回の起動や引き継ぎで足りないことがある） */
 export const CODEX_STARTUP_TIMEOUT_SEC = 30;
 
 /** Codex に入れる設定（比べる・分類するための形。書くのは buildCodexBlock） */
@@ -854,7 +854,7 @@ export function findCodexTable(text, name = MCP_NAME) {
   return { eol, lines, start, end, block, entry, otherForm };
 }
 
-/** [mcp_servers.mxstage] の表を書く（あれば置き換え、無ければ末尾に足す）。ほかの行には触らない */
+/** [mcp_servers.mxstage] の表を書く（あれば置き換え、無ければ末尾に追加する）。ほかの行には触らない */
 export function upsertCodexTable(text, block) {
   const found = findCodexTable(text);
   const blockLines = block.split("\n");
@@ -870,7 +870,7 @@ export function upsertCodexTable(text, block) {
   return lines.join(found.eol);
 }
 
-/** [mcp_servers.mxstage] の表を外す（restore があればその表に戻す）。name を渡すとその名前の表を外す */
+/** [mcp_servers.mxstage] の表を削除する（restore があればその表に戻す）。name を渡すとその名前の表を削除する */
 export function removeCodexTable(text, restore = null, name = MCP_NAME) {
   const found = findCodexTable(text, name);
   if (found.start < 0) return { next: text, changed: false };
@@ -938,7 +938,7 @@ function shellFolders() {
   }
 }
 
-/** 橋渡しの入口を探す。見つからなければ null（候補も返して、画面に出せるようにする） */
+/** ブリッジの入口を探す。見つからなければ null（候補も返して、画面に出せるようにする） */
 export function resolveBridgeEntry(repoRoot, explicit, exists = isFile) {
   if (explicit) {
     const resolved = path.resolve(repoRoot, explicit);
@@ -955,7 +955,7 @@ export function resolveBridgeEntry(repoRoot, explicit, exists = isFile) {
 // 起動の台本と版ごとのフォルダ（チャットからの更新。src/bridge/selfUpdate.ts・scripts/launch.mjs）
 // ---------------------------------------------------------------------------
 
-/** 起動の台本の置き場所（状態フォルダの直下。版のフォルダの外なので、どの版が動いていても置き換えられる） */
+/** 起動スクリプトの置き場所（状態フォルダの直下。バージョンのフォルダの外なので、どのバージョンが動いていても置き換えられる） */
 export function launcherPathOf(stateDir) {
   return path.join(stateDir, LAUNCHER_FILE);
 }
@@ -977,7 +977,7 @@ function gitStatus(args, cwd) {
  * main のままの写しなら null。開発用の写しは、チャットからの更新で別の版に切り替えない
  */
 export function cloneDevReason(repoRoot, git = gitOut) {
-  if (!existsSync(path.join(repoRoot, ".git"))) return "git の写しではない";
+  if (!existsSync(path.join(repoRoot, ".git"))) return "git のコピーではない";
   const origin = git(["remote", "get-url", "origin"], repoRoot);
   if (origin === null) return "git で読めない";
   if (!/github\.com[/:]mxstage\/mxstage(\.git)?\/?$/i.test(origin)) return "取得元が github.com/mxstage/mxstage ではない";
@@ -989,7 +989,7 @@ export function cloneDevReason(repoRoot, git = gitOut) {
   return null;
 }
 
-/** 版のフォルダの印（.mxstage-ready.json）を読む */
+/** バージョンのフォルダの印（.mxstage-ready.json）を読む */
 function readReadyMarker(dir) {
   try {
     const v = JSON.parse(readFileSync(path.join(dir, READY_MARKER), "utf8"));
@@ -1015,7 +1015,7 @@ export function planLaunchState({ repoRoot, stateDir, entry, state, git = gitOut
     const marker = readReadyMarker(repoRoot);
     const ref = { commit: marker?.commit ?? "unknown", dir: repoRoot, version: marker?.version ?? null, preparedAt: marker?.preparedAt ?? null };
     const ready = state.ready && isSameOrInside(state.ready.dir, repoRoot) && isSameOrInside(repoRoot, state.ready.dir) ? null : state.ready;
-    return { next: { ...state, seed: state.seed ?? seedHere, current: ref, ready }, forward: null, note: `版のフォルダ（${path.basename(repoRoot)}）を起こします` };
+    return { next: { ...state, seed: state.seed ?? seedHere, current: ref, ready }, forward: null, note: `バージョンのフォルダ（${path.basename(repoRoot)}）を起こします` };
   }
   const dev = cloneDevReason(repoRoot, git);
   if (dev !== null) {
@@ -1028,9 +1028,9 @@ export function planLaunchState({ repoRoot, stateDir, entry, state, git = gitOut
   const forward = current !== null && current.commit !== head && existsSync(path.join(current.dir, "scripts", "setup-local.mjs")) ? current.dir : null;
   const note =
     current !== null
-      ? `版のフォルダ（${path.basename(current.dir)}）の方が新しいので、それを起こします`
+      ? `バージョンのフォルダ（${path.basename(current.dir)}）の方が新しいので、それを起こします`
       : ready !== null
-        ? `このフォルダを起こします（用意済みの版 ${path.basename(ready.dir)} に、次の起動で切り替わります）`
+        ? `このフォルダを起こします（用意済みのバージョン ${path.basename(ready.dir)} に、次の起動で切り替わります）`
         : "このフォルダを起こします";
   return { next: { ...state, seed: seedHere, current, ready }, forward, note };
 }
@@ -1044,7 +1044,7 @@ function defaultAncestor(stateDir, a, b) {
   return code === 0 ? true : code === 1 ? false : null;
 }
 
-/** 起動の台本を状態フォルダに置く（別の名前に書いてから置き換える。動いている橋渡しは台本を開いたままにしない） */
+/** 起動スクリプトを状態フォルダに置く（別の名前に書いてから置き換える。動いているブリッジは台本を開いたままにしない） */
 function writeLauncher(stateDir) {
   mkdirSync(stateDir, { recursive: true });
   const target = launcherPathOf(stateDir);
@@ -1332,7 +1332,7 @@ export function isInside(dir, child) {
   return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
 }
 
-/** 試験中の印が立っているか */
+/** テスト中の印が立っているか */
 export function isTestGuard(env = process.env) {
   return env[TEST_GUARD_ENV] === "1";
 }
@@ -1574,40 +1574,40 @@ export function expectedPeerProtocol(bridgeEntry, read = (p) => readFileSync(p, 
  */
 export function singleBridgeStep(port, probe, expectRunning = true, expectedProtocol = null) {
   if (probe.state === "bridge" && probe.health) {
-    const version = typeof probe.health.version === "string" && /^[\w.+-]{1,32}$/.test(probe.health.version) ? `・版 ${probe.health.version}` : "";
+    const version = typeof probe.health.version === "string" && /^[\w.+-]{1,32}$/.test(probe.health.version) ? `・バージョン ${probe.health.version}` : "";
     const pid = Number.isInteger(probe.health.pid) ? `・プロセス ${probe.health.pid}` : "";
     const running = probe.health.protocol;
     if (Number.isInteger(expectedProtocol) && Number.isInteger(running) && running !== expectedProtocol) {
       return step(
         "warn",
         "bridge_single",
-        `ポート ${port} で動いている橋渡しは、このリポジトリの橋渡しと取り決めの版が違います（動いている橋渡し: ${running}${version}、このリポジトリ: ${expectedProtocol}）。`,
-        "このままでは、Claude Code / Claude Desktop が起動する橋渡しがこの橋渡しに中継できず、ツールが使えません。Claude Code / Claude Desktop を終了し、動いている橋渡しを止めてから（docs/local.md の 4 章「今すぐ橋渡しを止める」）、もう一度実行してください。",
+        `ポート ${port} で動いているブリッジは、このリポジトリのブリッジと取り決めのバージョンが違います（動いているブリッジ: ${running}${version}、このリポジトリ: ${expectedProtocol}）。`,
+        "このままでは、Claude Code / Claude Desktop が起動するブリッジがこのブリッジに中継できず、ツールが使えません。Claude Code / Claude Desktop を終了し、動いているブリッジを止めてから（docs/local.md の 4 章「今すぐブリッジを止める」）、もう一度実行してください。",
       );
     }
     return step(
       "ok",
       "bridge_single",
-      `ポート ${port} で橋渡しが 1 つ動いています（${HEALTH_PATH} が ${BRIDGE_NAME} と応えました${version}${pid}）。`,
-      "Claude Code / Claude Desktop が起動する橋渡しは、別のポートには立たず、この橋渡しに中継します（作業画面もツールも同じ橋渡しを通ります）。",
+      `ポート ${port} でブリッジが 1 つ動いています（${HEALTH_PATH} が ${BRIDGE_NAME} と応えました${version}${pid}）。`,
+      "Claude Code / Claude Desktop が起動するブリッジは、別のポートには立たず、このブリッジに中継します（作業画面もツールも同じブリッジを通ります）。",
     );
   }
   if (probe.state === "bridge") {
     return step(
       "warn",
       "bridge_single",
-      `ポート ${port} で動いている橋渡しは古い版です（${HEALTH_PATH} に応えません）。`,
-      "古い版は、Claude が起動する橋渡しを隣のポートに別に立てるので、作業画面とツールが別々の橋渡しにつながります。いったん止めてから（docs/local.md の 4 章「今すぐ橋渡しを止める」）、もう一度実行してください。",
+      `ポート ${port} で動いているブリッジは古いバージョンです（${HEALTH_PATH} に応えません）。`,
+      "古いバージョンは、Claude が起動するブリッジを隣のポートに別に立てるので、作業画面とツールが別々のブリッジにつながります。いったん止めてから（docs/local.md の 4 章「今すぐブリッジを止める」）、もう一度実行してください。",
     );
   }
   if (probe.state === "other") {
-    return step("warn", "bridge_single", `ポート ${port} には MX Stage の橋渡しではないものが応えています。`, "そのプログラムを止めてから、もう一度実行してください。");
+    return step("warn", "bridge_single", `ポート ${port} には MX Stage のブリッジではないものが応えています。`, "そのプログラムを止めてから、もう一度実行してください。");
   }
   return step(
     expectRunning ? "warn" : "skip",
     "bridge_single",
-    `ポート ${port} で橋渡しは動いていません。`,
-    "最初に起動した橋渡し（ログイン時の自動起動、または Claude Code / Claude Desktop が起動したもの）がこのポートを持ち、あとから起動したものはそこへ中継します。今すぐ作業画面を使うなら、この導入をもう一度実行してください。",
+    `ポート ${port} でブリッジは動いていません。`,
+    "最初に起動したブリッジ（ログイン時の自動起動、または Claude Code / Claude Desktop が起動したもの）がこのポートを持ち、あとから起動したものはそこへ中継します。今すぐ作業画面を使うなら、この導入をもう一度実行してください。",
   );
 }
 
@@ -1637,22 +1637,22 @@ export function keyFileEnvStep(env = process.env) {
   return step(
     "warn",
     "bridge_key_env",
-    `環境変数 ${BRIDGE_KEY_FILE_ENV} が設定されています。この導入が起動する橋渡しは、既定の場所ではなくその鍵ファイルを使います。`,
-    "Claude Code / Claude Desktop とログイン時の自動起動の橋渡しはこの値を受け取らないので、橋渡し同士の鍵が食い違い、ツール呼び出しの中継が認証に失敗します。試験のために設定したものなら、設定していないコマンドプロンプト（またはダブルクリック）で実行し直してください。",
+    `環境変数 ${BRIDGE_KEY_FILE_ENV} が設定されています。この導入が起動するブリッジは、既定の場所ではなくその鍵ファイルを使います。`,
+    "Claude Code / Claude Desktop とログイン時の自動起動のブリッジはこの値を受け取らないので、ブリッジ同士の鍵が食い違い、ツール呼び出しの中継が認証に失敗します。テストのために設定したものなら、設定していないコマンドプロンプト（またはダブルクリック）で実行し直してください。",
   );
 }
 
-/** 隣のポートに橋渡しが残っているときの 1 行 */
+/** 隣のポートにブリッジが残っているときの 1 行 */
 export function otherBridgesStep(ports) {
   return step(
     "warn",
     "bridge_others",
-    `隣のポートでも橋渡しが動いています（ポート ${ports.join(" / ")}）。止めていません。`,
-    "今の橋渡しはポートをずらさないので、これは更新前の古い版か、手で別のポートに起動したものです。Claude Code / Claude Desktop が起動したものなら Claude を終了すると止まります。手で起動したものは、そのウィンドウを閉じてください。",
+    `隣のポートでもブリッジが動いています（ポート ${ports.join(" / ")}）。止めていません。`,
+    "今のブリッジはポートをずらさないので、これは更新前の古いバージョンか、手動で別のポートに起動したものです。Claude Code / Claude Desktop が起動したものなら Claude を終了すると止まります。手動で起動したものは、そのウィンドウを閉じてください。",
   );
 }
 
-/** 橋渡しを起動して、応えるようになるまで待つ（ポートはずらさない）。extraEnv は橋渡しに足す環境変数 */
+/** ブリッジを起動して、応えるようになるまで待つ（ポートはずらさない）。extraEnv はブリッジに追加する環境変数 */
 async function startBridge(nodePath, bridgeEntry, port, repoRoot, extraEnv = {}) {
   const args = bridgeArgs(bridgeEntry, port, BRIDGE_SERVE_ARGS);
   const env = { ...process.env, ...extraEnv };
@@ -1708,13 +1708,13 @@ export function isServeBridgeCommandLine(commandLine, bridgeEntry) {
  * 戻り値: { ok: true, pid, commandLine }（見つからなければ pid は 0）/ { ok: false, reason }
  */
 function inspectProcess({ pid, port }) {
-  if (!IS_WINDOWS) return { ok: false, reason: "Windows ではないので、プロセスを確かめられません。" };
+  if (!IS_WINDOWS) return { ok: false, reason: "Windows ではないので、プロセスを確認できません。" };
   const script =
     "$id = 0; if ($env:MXS_PORT) { $c = Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort ([int]$env:MXS_PORT) -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($null -ne $c) { $id = [int]$c.OwningProcess } } else { $id = [int]$env:MXS_PID }; " +
     "$p = $null; if ($id -gt 0) { $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $id) -ErrorAction SilentlyContinue }; " +
     "if ($null -eq $p) { '{\"pid\":0,\"commandLine\":\"\"}' } else { @{ pid = $id; commandLine = [string]$p.CommandLine } | ConvertTo-Json -Compress }";
   const ran = runPowerShell(script, port ? { MXS_PORT: String(port), MXS_PID: "" } : { MXS_PORT: "", MXS_PID: String(pid) });
-  if (!ran.ok) return { ok: false, reason: `プロセスを確かめられません: ${ran.stderr.trim().slice(0, 200)}` };
+  if (!ran.ok) return { ok: false, reason: `プロセスを確認できません: ${ran.stderr.trim().slice(0, 200)}` };
   try {
     const lines = ran.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const parsed = JSON.parse(lines[lines.length - 1] ?? "");
@@ -1724,7 +1724,7 @@ function inspectProcess({ pid, port }) {
   }
 }
 
-/** 橋渡しが（また）応えるようになるまで待つ。応えたら true */
+/** ブリッジが（また）応えるようになるまで待つ。応えたら true */
 async function waitUntilBridge(port, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -1755,10 +1755,10 @@ function stopBridgeByPid(pid, bridgeEntries) {
   if (!info.ok) return { ok: false, reason: info.reason };
   if (info.pid === 0) return { ok: true, stopped: false, reason: `プロセス ${pid} はもう動いていません。` };
   if (!entries.some((e) => isBridgeCommandLine(info.commandLine, e))) {
-    return { ok: false, reason: `プロセス ${pid} は ${entries[0] ?? "mxstage"} の橋渡しではないようです。止めませんでした。` };
+    return { ok: false, reason: `プロセス ${pid} は ${entries[0] ?? "mxstage"} のブリッジではないようです。止めませんでした。` };
   }
   if (!entries.some((e) => isServeBridgeCommandLine(info.commandLine, e))) {
-    return { ok: true, stopped: false, mcp: true, reason: `プロセス ${pid} は Claude Code / Claude Desktop が起動した橋渡しなので、止めませんでした。` };
+    return { ok: true, stopped: false, mcp: true, reason: `プロセス ${pid} は Claude Code / Claude Desktop が起動したブリッジなので、止めませんでした。` };
   }
   try {
     process.kill(pid);
@@ -1774,7 +1774,7 @@ function stopBridgeByPid(pid, bridgeEntries) {
 // ショートカット
 // ---------------------------------------------------------------------------
 
-/** ブラウザをアプリ窓で開くための実行ファイルを探す（Chrome → Edge の順） */
+/** ブラウザをアプリウィンドウで開くための実行ファイルを探す（Chrome → Edge の順） */
 export function findBrowser(exists = isFile) {
   const programFiles = process.env.ProgramFiles || "C:\\Program Files";
   const programFilesX86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
@@ -1914,7 +1914,7 @@ async function install(opts, paths, out) {
       step(
         "error",
         "node",
-        `Node ${process.versions.node} では動きません（${MIN_NODE.join(".")} 以上が要ります）。何も書き換えていません。`,
+        `Node ${process.versions.node} では動きません（${MIN_NODE.join(".")} 以上が必要です）。何も書き換えていません。`,
         "https://nodejs.org から LTS（22 以上）を入れてから、もう一度実行してください（Windows なら winget install OpenJS.NodeJS.LTS）。",
       ),
     );
@@ -1927,12 +1927,12 @@ async function install(opts, paths, out) {
   if (!found.entry) {
     const where = found.explicit ? `指定された ${found.missing}` : BRIDGE_CANDIDATES.join(" / ");
     out.push(
-      step("error", "bridge_entry", `橋渡しの入口が見つかりません（探した場所: ${where}）。`, "橋渡しがまだこのリポジトリにありません。入口ができたら、この導入をもう一度実行してください（--bridge <パス> で場所を指定することもできます）。"),
+      step("error", "bridge_entry", `ブリッジの入口が見つかりません（探した場所: ${where}）。`, "ブリッジがまだこのリポジトリにありません。入口ができたら、この導入をもう一度実行してください（--bridge <パス> で場所を指定することもできます）。"),
     );
     return result;
   }
   result.bridgeEntry = found.entry;
-  out.push(step("ok", "bridge_entry", `橋渡しの入口: ${found.entry}`));
+  out.push(step("ok", "bridge_entry", `ブリッジの入口: ${found.entry}`));
 
   // --- 起動の台本（Claude などには台本を登録し、台本がどの版を起こすかを決める。--bridge を指定したときは入口をそのまま登録する）---
   // entry: Claude などの設定・自動起動・画面用の橋渡しが起動するもの。found.entry: このフォルダの橋渡しの入口
@@ -1948,7 +1948,7 @@ async function install(opts, paths, out) {
   }
   // ショートカットの作業フォルダ。台本を使うときは、あとで消えうる版のフォルダではなく状態フォルダにする
   const shortcutDir = launcherPath ? paths.stateDir : paths.repoRoot;
-  /** このプロセスのコマンドラインが、この導入の橋渡し（台本・入口のどちらで起動したものでも）か */
+  /** このプロセスのコマンドラインが、この導入のブリッジ（台本・入口のどちらで起動したものでも）か */
   const ourCommandLine = (line) => isBridgeCommandLine(line, entry) || isBridgeCommandLine(line, found.entry);
   const ourServeCommandLine = (line) => isServeBridgeCommandLine(line, entry) || isServeBridgeCommandLine(line, found.entry);
 
@@ -1960,7 +1960,7 @@ async function install(opts, paths, out) {
     else {
       const ran = runNpm(["install"], paths.repoRoot);
       if (ran.ok) out.push(step("ok", "npm_install", `npm install を実行しました（${install}）。`));
-      else out.push(step("error", "npm_install", `npm install に失敗しました。${ran.error}`, `手で ${paths.repoRoot} に移動して npm install を実行してください。`));
+      else out.push(step("error", "npm_install", `npm install に失敗しました。${ran.error}`, `手動で ${paths.repoRoot} に移動して npm install を実行してください。`));
     }
   } else {
     out.push(step("ok", "npm_install", "依存（node_modules）は入っています。"));
@@ -1974,7 +1974,7 @@ async function install(opts, paths, out) {
     else {
       const ran = runNpm(["run", "build"], paths.repoRoot);
       if (ran.ok && isFile(indexHtml)) out.push(step("ok", "build", `画面をビルドしました（${build}。dist/app）。`));
-      else out.push(step("error", "build", `ビルドに失敗しました。${ran.error}`, `手で ${paths.repoRoot} に移動して npm run build を実行してください。`));
+      else out.push(step("error", "build", `ビルドに失敗しました。${ran.error}`, `手動で ${paths.repoRoot} に移動して npm run build を実行してください。`));
     }
   } else {
     out.push(step("ok", "build", "画面のビルドは最新です（dist/app/index.html）。"));
@@ -2001,14 +2001,14 @@ async function install(opts, paths, out) {
       step(
         "error",
         "port",
-        `ポート ${port} を、MX Stage の橋渡しではないプログラムが使っています。何も書き換えずに止めます。`,
-        "橋渡しは Claude Code / Claude Desktop と同じポートを共有するので、別のポートへはずらしません。そのプログラムを止めてからもう一度実行するか、--port <番号> で空いている番号を指定してください（Claude の設定とショートカットもその番号で作ります）。",
+        `ポート ${port} を、MX Stage のブリッジではないプログラムが使っています。何も書き換えずに止めます。`,
+        "ブリッジは Claude Code / Claude Desktop と同じポートを共有するので、別のポートへはずらしません。そのプログラムを止めてからもう一度実行するか、--port <番号> で空いている番号を指定してください（Claude の設定とショートカットもその番号で作ります）。",
       ),
     );
     return result;
   }
   if (decided.reused) {
-    out.push(step("ok", "port", `ポート ${port} で橋渡しが既に動いています。これを使います（起動し直しはしません）。`, "リポジトリを更新したあとは、橋渡しを止めてから導入し直すと新しい橋渡しで動きます（docs/local.md の 3 章）。"));
+    out.push(step("ok", "port", `ポート ${port} でブリッジが既に動いています。これを使います（起動し直しはしません）。`, "リポジトリを更新したあとは、ブリッジを止めてから導入し直すと新しいブリッジで動きます（docs/local.md の 3 章）。"));
   } else {
     out.push(step("ok", "port", `ポート ${port} を使います。`));
   }
@@ -2018,7 +2018,7 @@ async function install(opts, paths, out) {
       step(
         "warn",
         "port_old",
-        `前回の導入のポート ${state.port} でも橋渡しが動いています。今回はポート ${port} を使うので、そちらは使われません。`,
+        `前回の導入のポート ${state.port} でもブリッジが動いています。今回はポート ${port} を使うので、そちらは使われません。`,
         "止めてください（最小化された node のウィンドウを閉じる／タスクマネージャー。docs/local.md の 4 章）。Claude Code / Claude Desktop が起動したものなら、Claude を終了すると止まります。",
       ),
     );
@@ -2027,14 +2027,14 @@ async function install(opts, paths, out) {
   // --- 起動の台本と、どの版を起こすかの記録 ---
   if (launcherPath && launchPlan) {
     if (dry) {
-      out.push(step("skip", "launcher", `起動の台本を ${launcherPath} に置きます（${launchPlan.note}）。--dry-run なので書いていません。`));
+      out.push(step("skip", "launcher", `起動スクリプトを ${launcherPath} に置きます（${launchPlan.note}）。--dry-run なので書いていません。`));
     } else {
       try {
         writeLauncher(paths.stateDir);
         writeVersions(paths.stateDir, launchPlan.next);
-        out.push(step("ok", "launcher", `起動の台本: ${launcherPath}（${launchPlan.note}）。`, "Claude などにはこの台本を登録します。チャットで「MX Stage を更新して」と頼むと、新しい版を別のフォルダに用意し、次に Claude を開き直したときに切り替わります。"));
+        out.push(step("ok", "launcher", `起動スクリプト: ${launcherPath}（${launchPlan.note}）。`, "Claude などにはこの台本を登録します。チャットで「MX Stage を更新して」と頼むと、新しいバージョンを別のフォルダに用意し、次に Claude を開き直したときに切り替わります。"));
       } catch (err) {
-        out.push(step("error", "launcher", `起動の台本を置けませんでした: ${err instanceof Error ? err.message : String(err)}`, `${paths.stateDir} に書けるか確かめてから、もう一度実行してください。`));
+        out.push(step("error", "launcher", `起動スクリプトを置けませんでした: ${err instanceof Error ? err.message : String(err)}`, `${paths.stateDir} に書けるか確認してから、もう一度実行してください。`));
         return result;
       }
     }
@@ -2053,20 +2053,20 @@ async function install(opts, paths, out) {
         step(
           "ok",
           "bridge_start",
-          `ポート ${port} の橋渡しは Claude Code / Claude Desktop が起動したもの（プロセス ${owner.pid}）です。画面用の橋渡しは起動していません。`,
-          "Claude を終了するとこの橋渡しも終わり、ほかに橋渡しが動いていなければ作業画面はつながらなくなります。そのときは .\\mxstage.cmd をもう一度実行するか、スタートアップの mxstage-bridge.lnk を実行してください。",
+          `ポート ${port} のブリッジは Claude Code / Claude Desktop が起動したもの（プロセス ${owner.pid}）です。画面用のブリッジは起動していません。`,
+          "Claude を終了するとこのブリッジも終わり、ほかにブリッジが動いていなければ作業画面はつながらなくなります。そのときは .\\mxstage.cmd をもう一度実行するか、スタートアップの mxstage-bridge.lnk を実行してください。",
         ),
       );
     } else if (owner?.ok && owner.pid > 0) {
       result.bridgePid = null;
-      out.push(step("warn", "bridge_start", `ポート ${port} で動いている橋渡しは、この入口（${found.entry}）から起動したものではないようです。`, "別の場所にある MX Stage の橋渡しかもしれません。止めてから導入し直すか、--port で別の番号を指定してください。"));
+      out.push(step("warn", "bridge_start", `ポート ${port} で動いているブリッジは、この入口（${found.entry}）から起動したものではないようです。`, "別の場所にある MX Stage のブリッジかもしれません。止めてから導入し直すか、--port で別の番号を指定してください。"));
     } else {
       result.bridgePid = Number.isInteger(decided.health?.pid) ? decided.health.pid : (state.bridgePid ?? null);
     }
   } else if (!opts.start) {
-    out.push(step("skip", "bridge_start", "--no-start なので橋渡しを起動していません。"));
+    out.push(step("skip", "bridge_start", "--no-start なのでブリッジを起動していません。"));
   } else if (dry) {
-    out.push(step("skip", "bridge_start", `橋渡しを起動します（node ${bridgeArgs(entry, port, BRIDGE_SERVE_ARGS).join(" ")}）。--dry-run なので実行していません。`));
+    out.push(step("skip", "bridge_start", `ブリッジを起動します（node ${bridgeArgs(entry, port, BRIDGE_SERVE_ARGS).join(" ")}）。--dry-run なので実行していません。`));
   } else {
     const keyEnv = keyFileEnvStep();
     if (keyEnv) out.push(keyEnv);
@@ -2074,17 +2074,17 @@ async function install(opts, paths, out) {
     if (started.ok) {
       // 起動する直前に別の橋渡しがポートを取ったときは、応えているのはそちら。health の番号を優先する
       result.bridgePid = Number.isInteger(started.health?.pid) ? started.health.pid : started.pid;
-      out.push(step("ok", "bridge_start", `橋渡しを起動しました（ポート ${port}${result.bridgePid ? `・プロセス ${result.bridgePid}` : ""}）。`));
+      out.push(step("ok", "bridge_start", `ブリッジを起動しました（ポート ${port}${result.bridgePid ? `・プロセス ${result.bridgePid}` : ""}）。`));
     } else {
       // 遅れて立ち上がるかもしれないので、番号は記録しておく（--uninstall で止められるように）
       if (Number.isInteger(started.pid) && !started.exited) result.bridgePid = started.pid;
-      const why = started.exited ? "橋渡しが起動してすぐに終了しました。" : `橋渡しが ${Math.round(START_TIMEOUT_MS / 1000)} 秒たっても応答しません。`;
+      const why = started.exited ? "ブリッジが起動してすぐに終了しました。" : `ブリッジが ${Math.round(START_TIMEOUT_MS / 1000)} 秒たっても応答しません。`;
       out.push(
         step(
           "error",
           "bridge_start",
           `${why}${started.detail ? `\n         ${started.detail.replace(/\n/g, "\n         ")}` : ""}`,
-          `手で次を実行して、出てくるエラーを見てください: node ${quoteArgs(bridgeArgs(entry, port, BRIDGE_SERVE_ARGS))}`,
+          `手動で次を実行して、出てくるエラーを見てください: node ${quoteArgs(bridgeArgs(entry, port, BRIDGE_SERVE_ARGS))}`,
         ),
       );
     }
@@ -2113,7 +2113,7 @@ async function install(opts, paths, out) {
       opts,
       paths,
       { id: "claude_code", label: "Claude Code", configPath: paths.claudeCodeConfig },
-      { why: claudeCodeSkipWhy(extension), okHint: CLAUDE_CODE_FORCE_HINT, duplicateHint: "Claude Desktop の Code タブではツールが二重に見えます。要らなければ claude mcp remove --scope user mxstage で外してください。" },
+      { why: claudeCodeSkipWhy(extension), okHint: CLAUDE_CODE_FORCE_HINT, duplicateHint: "Claude Desktop の Code タブではツールが二重に見えます。要らなければ claude mcp remove --scope user mxstage で削除してください。" },
       entry,
       lastWritten,
       result,
@@ -2160,14 +2160,14 @@ async function install(opts, paths, out) {
       target: nodePath,
       args: quoteArgs(bridgeArgs(entry, port, BRIDGE_SERVE_ARGS)),
       workDir: shortcutDir,
-      description: "MX Stage の橋渡し（ローカル）",
+      description: "MX Stage のブリッジ（ローカル）",
       windowStyle: 7, // 最小化して起動する
     });
     if (made.ok) {
       result.installed.startup = startupPath;
-      out.push(step("ok", "autostart", `ログイン時に橋渡しを起動します（${startupPath}）。`, "やめたいときは、このファイルを消すだけです。"));
+      out.push(step("ok", "autostart", `ログイン時にブリッジを起動します（${startupPath}）。`, "やめたいときは、このファイルを消すだけです。"));
     } else {
-      out.push(step("error", "autostart", `自動起動のショートカットを作れませんでした。${made.detail}`, `エクスプローラーで shell:startup を開き、node.exe への"ショートカット"を手で作ってください（リンク先: ${quoteArgs([nodePath, ...bridgeArgs(entry, port, BRIDGE_SERVE_ARGS)])}）。`));
+      out.push(step("error", "autostart", `自動起動のショートカットを作れませんでした。${made.detail}`, `エクスプローラーで shell:startup を開き、node.exe への"ショートカット"を手動で作ってください（リンク先: ${quoteArgs([nodePath, ...bridgeArgs(entry, port, BRIDGE_SERVE_ARGS)])}）。`));
     }
   }
 
@@ -2196,16 +2196,16 @@ async function install(opts, paths, out) {
       if (made.ok) {
         result.installed.desktopShortcut = lnkPath;
         if (existsSync(urlPath)) rmSync(urlPath, { force: true });
-        out.push(step("ok", "shortcut", `デスクトップに作業画面のショートカットを作りました（${path.basename(lnkPath)}・${browser.kind} のアプリ窓）。`));
+        out.push(step("ok", "shortcut", `デスクトップに作業画面のショートカットを作りました（${path.basename(lnkPath)}・${browser.kind} のアプリウィンドウ）。`));
       } else {
         writeFileSync(urlPath, buildInternetShortcut(result.appUrl), "utf8");
         result.installed.desktopShortcut = urlPath;
-        out.push(step("warn", "shortcut", `アプリ窓のショートカットを作れなかったので、既定のブラウザで開くショートカットにしました（${path.basename(urlPath)}）。${made.detail}`));
+        out.push(step("warn", "shortcut", `アプリウィンドウのショートカットを作れなかったので、既定のブラウザで開くショートカットにしました（${path.basename(urlPath)}）。${made.detail}`));
       }
     } else {
       writeFileSync(urlPath, buildInternetShortcut(result.appUrl), "utf8");
       result.installed.desktopShortcut = urlPath;
-      out.push(step("ok", "shortcut", `デスクトップにショートカットを作りました（${path.basename(urlPath)}・既定のブラウザで開きます）。`, "Chrome か Edge があれば、枠の無いアプリ窓で開くようにします。"));
+      out.push(step("ok", "shortcut", `デスクトップにショートカットを作りました（${path.basename(urlPath)}・既定のブラウザで開きます）。`, "Chrome か Edge があれば、枠の無いアプリウィンドウで開くようにします。"));
     }
   }
 
@@ -2232,7 +2232,7 @@ async function install(opts, paths, out) {
   // --- アプリを開く ---
   if (!opts.open) out.push(step("skip", "open", "--no-open なのでアプリを開いていません。"));
   else if (dry) out.push(step("skip", "open", `アプリを開きます（${result.appUrl}）。--dry-run なので開いていません。`));
-  else if (out.some((s) => s.id === "bridge_start" && s.level === "error")) out.push(step("skip", "open", "橋渡しが動いていないので、アプリは開きません。"));
+  else if (out.some((s) => s.id === "bridge_start" && s.level === "error")) out.push(step("skip", "open", "ブリッジが動いていないので、アプリは開きません。"));
   else {
     const opened = openApp(result.appUrl, paths.repoRoot);
     if (opened) out.push(step("ok", "open", `作業画面を開きました（${result.appUrl}）。`));
@@ -2268,7 +2268,7 @@ export function previousEntrySteps(id, previousEntry, classification, backup) {
   if (!previousEntry || classification.kind === "none") return [];
   const summary = JSON.stringify(redactEntry(previousEntry));
   if (classification.kind === "user") {
-    return [step("warn", `${id}_prev`, `置き換えた前の設定（値は伏せています）: ${summary}`, "戻すときは --uninstall を実行してください（控えから戻します）。")];
+    return [step("warn", `${id}_prev`, `置き換えた前の設定（値は伏せています）: ${summary}`, "戻すときは --uninstall を実行してください（バックアップから戻します）。")];
   }
   if (classification.kind === "ours") {
     return [step("ok", `${id}_prev`, "置き換えた前の MX Stage の設定は、前回この導入が書いたものなので、取り消し（--uninstall）で戻す先としては記録しません。")];
@@ -2278,7 +2278,7 @@ export function previousEntrySteps(id, previousEntry, classification, backup) {
       "warn",
       `${id}_prev`,
       `置き換えた前の MX Stage の設定は、指しているファイルが見つからないので（${classification.missing.join(" / ")}）、取り消し（--uninstall）で戻す先としては記録しません（値は伏せています: ${summary}）。`,
-      backup ? `取り消すと MX Stage の設定は外れるだけになります。前の設定が必要なら、控えから手で戻してください: ${backup}` : "取り消すと MX Stage の設定は外れるだけになります。",
+      backup ? `取り消すと MX Stage の設定は外れるだけになります。前の設定が必要なら、バックアップから手動で戻してください: ${backup}` : "取り消すと MX Stage の設定は外れるだけになります。",
     ),
   ];
 }
@@ -2314,7 +2314,7 @@ function registerCode(opts, paths, entry, bridgeEntry, lastWritten, result, out)
   try {
     backup = backupFile(configPath, paths.backupDir);
   } catch (err) {
-    out.push(step("error", "claude_code", `控えを取れないので書き換えません: ${err instanceof Error ? err.message : String(err)}`));
+    out.push(step("error", "claude_code", `バックアップを取れないので書き換えません: ${err instanceof Error ? err.message : String(err)}`));
     return;
   }
   if (backup) result.backups.push(backup);
@@ -2350,7 +2350,7 @@ function registerCode(opts, paths, entry, bridgeEntry, lastWritten, result, out)
       if (again.error) throw new Error(again.error);
       writeJsonFileAtomic(configPath, mergeMcpServer(again.json, MCP_NAME, entry).next);
     } catch (err) {
-      out.push(step("error", "claude_code", `Claude Code の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `控え: ${backup}` : undefined));
+      out.push(step("error", "claude_code", `Claude Code の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `バックアップ: ${backup}` : undefined));
       return;
     }
   }
@@ -2360,7 +2360,7 @@ function registerCode(opts, paths, entry, bridgeEntry, lastWritten, result, out)
       "ok",
       "claude_code",
       `Claude Code に ${MCP_NAME} を登録しました${replacedNote(classification.kind)}（${configPath}${wroteWithCli ? "・claude コマンド" : ""}）。`,
-      backup ? `書き換える前の控え: ${backup}` : undefined,
+      backup ? `書き換える前のバックアップ: ${backup}` : undefined,
     ),
   );
   out.push(...previousEntrySteps("claude_code", merged.previous, classification, backup));
@@ -2406,8 +2406,8 @@ function installDesktop(opts, paths, entry, bridgeEntry, lastWritten, result, ou
 function retireDesktopEntryForExtension(opts, paths, location, extension, bridgeEntry, lastWritten, result, out) {
   return retireEntryForExtension(opts, paths, location, {
     why: `${location.label} には拡張機能（.mcpb）の ${MCP_NAME} が入っていて有効なので（${extension.id}）、設定ファイルには登録しません（二重に登録しないため）。`,
-    okHint: "拡張機能を外したときは、この導入をもう一度実行すると設定ファイルに登録します。",
-    duplicateHint: "同じ名前のサーバが 2 つ読み込まれます。どちらかを外してください（設定ファイルの mcpServers から消すか、Settings の「Extensions」で拡張機能を無効にする）。",
+    okHint: "拡張機能を削除したときは、この導入をもう一度実行すると設定ファイルに登録します。",
+    duplicateHint: "同じ名前のサーバが 2 つ読み込まれます。どちらかを削除してください（設定ファイルの mcpServers から消すか、Settings の「Extensions」で拡張機能を無効にする）。",
   }, bridgeEntry, lastWritten, result, out);
 }
 
@@ -2437,7 +2437,7 @@ function retireEntryForExtension(opts, paths, target, texts, bridgeEntry, lastWr
     return false;
   }
   if (opts.dryRun) {
-    out.push(step("skip", id, `${why}前にこの導入が書いた ${MCP_NAME} を設定ファイルから外します（${configPath}）。--dry-run なので書いていません。`));
+    out.push(step("skip", id, `${why}前にこの導入が書いた ${MCP_NAME} を設定ファイルから削除します（${configPath}）。--dry-run なので書いていません。`));
     return false;
   }
   let backup = null;
@@ -2446,10 +2446,10 @@ function retireEntryForExtension(opts, paths, target, texts, bridgeEntry, lastWr
     if (backup) result.backups.push(backup);
     writeJsonFileAtomic(configPath, removeMcpServer(read.json, MCP_NAME, null).next);
   } catch (err) {
-    out.push(step("error", id, `${label} の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `控え: ${backup}` : undefined));
+    out.push(step("error", id, `${label} の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `バックアップ: ${backup}` : undefined));
     return false;
   }
-  out.push(step("ok", id, `${why}前にこの導入が書いた ${MCP_NAME} を設定ファイルから外しました（${configPath}）。`, [backup ? `書き換える前の控え: ${backup}` : null, okHint].filter(Boolean).join(" ")));
+  out.push(step("ok", id, `${why}前にこの導入が書いた ${MCP_NAME} を設定ファイルから削除しました（${configPath}）。`, [backup ? `書き換える前のバックアップ: ${backup}` : null, okHint].filter(Boolean).join(" ")));
   return true;
 }
 
@@ -2544,7 +2544,7 @@ function registerCodex(opts, paths, nodePath, bridgeEntry, port, lastWritten, re
   try {
     backup = backupFile(configPath, paths.backupDir);
   } catch (err) {
-    out.push(step("error", id, `控えを取れないので書き換えません: ${err instanceof Error ? err.message : String(err)}`));
+    out.push(step("error", id, `バックアップを取れないので書き換えません: ${err instanceof Error ? err.message : String(err)}`));
     return false;
   }
   if (backup) result.backups.push(backup);
@@ -2554,11 +2554,11 @@ function registerCodex(opts, paths, nodePath, bridgeEntry, port, lastWritten, re
   try {
     writeTextFileAtomic(configPath, upsertCodexTable(text, block));
   } catch (err) {
-    out.push(step("error", id, `Codex の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `控え: ${backup}` : undefined));
+    out.push(step("error", id, `Codex の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `バックアップ: ${backup}` : undefined));
     return false;
   }
   result.installed.codex = true;
-  const hints = [backup ? `書き換える前の控え: ${backup}` : null, "デスクトップ版・CLI・IDE 拡張が同じ設定を読みます。新しい会話から MX Stage のツールが使えます（出てこなければ Codex を開き直してください）。"].filter(Boolean);
+  const hints = [backup ? `書き換える前のバックアップ: ${backup}` : null, "デスクトップバージョン・CLI・IDE 拡張が同じ設定を読みます。新しい会話から MX Stage のツールが使えます（出てこなければ Codex を開き直してください）。"].filter(Boolean);
   out.push(step("ok", id, `Codex に ${MCP_NAME} を登録しました${replacedNote(classification.kind)}（${configPath}）。`, hints.join(" ")));
   out.push(...previousEntrySteps(id, previousEntry, classification, backup));
   return true;
@@ -2593,7 +2593,7 @@ function registerMcpConfigFile(opts, paths, target, entry, bridgeEntry, lastWrit
   try {
     backup = backupFile(configPath, paths.backupDir);
   } catch (err) {
-    out.push(step("error", id, `控えを取れないので書き換えません: ${err instanceof Error ? err.message : String(err)}`));
+    out.push(step("error", id, `バックアップを取れないので書き換えません: ${err instanceof Error ? err.message : String(err)}`));
     return false;
   }
   if (backup) result.backups.push(backup);
@@ -2603,11 +2603,11 @@ function registerMcpConfigFile(opts, paths, target, entry, bridgeEntry, lastWrit
   try {
     writeJsonFileAtomic(configPath, merged.next);
   } catch (err) {
-    out.push(step("error", id, `${label} の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `控え: ${backup}` : undefined));
+    out.push(step("error", id, `${label} の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `バックアップ: ${backup}` : undefined));
     return false;
   }
   result.installed[installedKey] = true;
-  const hints = [backup ? `書き換える前の控え: ${backup}` : null, hint ?? null].filter(Boolean);
+  const hints = [backup ? `書き換える前のバックアップ: ${backup}` : null, hint ?? null].filter(Boolean);
   out.push(step("ok", id, `${label} に ${MCP_NAME} を登録しました${replacedNote(classification.kind)}（${configPath}）。`, hints.length > 0 ? hints.join(" ") : undefined));
   out.push(...previousEntrySteps(id, merged.previous, classification, backup));
   return true;
@@ -2645,7 +2645,7 @@ export function readRepoSkills(repoRoot) {
   return readSkillsIn(path.join(repoRoot, "skills"));
 }
 
-/** frontmatter の name（無ければ null）。細かい検証は橋渡しが行う（作業画面の設定に問題として出る） */
+/** frontmatter の name（無ければ null）。細かい検証はブリッジが行う（作業画面の設定に問題として出る） */
 export function skillFrontmatterName(text) {
   const lines = normalizeSkillText(text).split("\n");
   if (lines[0] !== "---") return null;
@@ -2823,8 +2823,8 @@ function retireMovedSkills(target, oldDir, recordedList, out) {
       failed.push(`${sk.name}（${err instanceof Error ? err.message : String(err)}）`);
     }
   }
-  if (removed.length > 0) out.push(step("ok", `${target.id}_moved`, `${target.label} の Skill の置き場所が変わったので、前の場所の写しを消しました（${oldDir}: ${removed.join(", ")}）。`));
-  if (kept.length > 0) out.push(step("warn", `${target.id}_moved`, `前の置き場所の Skill は書き換えられているので残しました（${oldDir}: ${kept.join(", ")}）。`, `${target.label} は ${target.dir} から読みます。要らなければ手で消してください。`));
+  if (removed.length > 0) out.push(step("ok", `${target.id}_moved`, `${target.label} の Skill の置き場所が変わったので、前の場所のコピーを消しました（${oldDir}: ${removed.join(", ")}）。`));
+  if (kept.length > 0) out.push(step("warn", `${target.id}_moved`, `前の置き場所の Skill は書き換えられているので残しました（${oldDir}: ${kept.join(", ")}）。`, `${target.label} は ${target.dir} から読みます。要らなければ手動で消してください。`));
   if (failed.length > 0) out.push(step("warn", `${target.id}_moved`, `前の置き場所の Skill を消せませんでした: ${failed.join(" / ")}`));
 }
 
@@ -2868,7 +2868,7 @@ function copySkillsTo(target, skills, paths, state, result, out) {
     const plan = planSkillRemoval(readTextIfFile(file), sk.sha256);
     if (plan === "keep") {
       // 書き換えられている。消さずに記録からだけ外す（利用者の手を消さない）
-      out.push(step("warn", target.id, `${sk.name} はもう配っていませんが、書き換えられているので残しました（${dir}）。`, "要らなければ手で消してください。"));
+      out.push(step("warn", target.id, `${sk.name} はもう配っていませんが、書き換えられているので残しました（${dir}）。`, "要らなければ手動で消してください。"));
       continue;
     }
     if (plan === "remove") {
@@ -2894,8 +2894,8 @@ function copySkillsTo(target, skills, paths, state, result, out) {
     );
   }
   if (retired.length > 0) out.push(step("ok", `${target.id}_retired`, `もう配っていない Skill を消しました（${target.dir}: ${retired.join(", ")}）。`));
-  if (backups.length > 0) out.push(step("warn", `${target.id}_backup`, `同じ名前の Skill が書き換えられていたので、控えを取ってから置き換えました: ${backups.join(" / ")}`));
-  if (failed.length > 0) out.push(step("error", target.id, `Skill を入れられませんでした: ${failed.join(" / ")}`, `${target.dir} に書き込めるか確かめてから、もう一度実行してください。`));
+  if (backups.length > 0) out.push(step("warn", `${target.id}_backup`, `同じ名前の Skill が書き換えられていたので、バックアップを取ってから置き換えました: ${backups.join(" / ")}`));
+  if (failed.length > 0) out.push(step("error", target.id, `Skill を入れられませんでした: ${failed.join(" / ")}`, `${target.dir} に書き込めるか確認してから、もう一度実行してください。`));
 }
 
 function uninstallSkills(opts, paths, state, out) {
@@ -2953,7 +2953,7 @@ function uninstallSkillsFrom(target, opts, paths, state, out) {
   } else if (kept.length === 0 && failed.length === 0) {
     out.push(step("ok", target.id, "この導入が入れた Skill は、もうありません。"));
   }
-  if (kept.length > 0) out.push(step("warn", target.id, `書き換えられている Skill は残しました（${target.dir}: ${kept.join(", ")}）。`, "要らなければ手で消してください。"));
+  if (kept.length > 0) out.push(step("warn", target.id, `書き換えられている Skill は残しました（${target.dir}: ${kept.join(", ")}）。`, "要らなければ手動で消してください。"));
   if (failed.length > 0) out.push(step("warn", target.id, `Skill を消せませんでした: ${failed.join(" / ")}`));
 }
 
@@ -2977,7 +2977,7 @@ export function compareSkillCopies(repoRoot, stateDir, dir) {
   return { changed, missing, same };
 }
 
-/** Skill の写しが今の元と揃っているか。target を省くと Claude Code の分 */
+/** Skill のコピーが今の元と揃っているか。target を省くと Claude Code の分 */
 export function skillsStatusStep(paths, state, target = { id: "skills", label: "Skill", dir: paths.claudeSkillsDir, record: "skills" }) {
   const { id, label, dir, record } = target;
   const recorded = Array.isArray(state?.installed?.[record]) ? state.installed[record].map((sk) => sk.name) : [];
@@ -2985,7 +2985,7 @@ export function skillsStatusStep(paths, state, target = { id: "skills", label: "
   const { changed, missing, same } = compareSkillCopies(paths.repoRoot, paths.stateDir, dir);
   if (changed.length > 0 || missing.length > 0) {
     const parts = [changed.length > 0 ? `中身が元と違う: ${changed.join(", ")}` : null, missing.length > 0 ? `まだ配っていない: ${missing.join(", ")}` : null].filter(Boolean);
-    return step("warn", id, `${label}: 写しが今の Skill と揃っていません（${parts.join("／")}。${dir}）。`, "導入をもう一度実行すると写し直します（書き換えていた写しは、控えを取ってから置き換えます）。新しい会話から使えます。");
+    return step("warn", id, `${label}: コピーが今の Skill と揃っていません（${parts.join("／")}。${dir}）。`, "導入をもう一度実行するとコピー直します（書き換えていたコピーは、バックアップを取ってから置き換えます）。新しい会話から使えます。");
   }
   return step("ok", id, `${label}: ${same.join(", ")}（${dir}。元と同じ中身）`);
 }
@@ -2994,25 +2994,25 @@ export function skillsStatusStep(paths, state, target = { id: "skills", label: "
  * 動いている橋渡しが、起動したあとに更新されたコードで動いていないか（health の stale）。
  * stale を載せない古い版の橋渡しなら null（何も言わない）。
  */
-/** 起動の台本と、次の起動で起こす版（台本が無ければ null） */
+/** 起動スクリプトと、次の起動で起こすバージョン（台本が無ければ null） */
 export function launcherStatusStep(stateDir) {
   const launcherPath = launcherPathOf(stateDir);
   if (!existsSync(launcherPath)) return null;
   const state = readVersions(stateDir);
   const chosen = chooseLaunch(state);
-  if (chosen.entry === null) return step("warn", "launcher", `起動の台本（${launcherPath}）が起こせる版がありません。`, "MX Stage を入れたフォルダで node scripts/setup-local.mjs を実行してください。");
-  const what = chosen.source === "ready" ? `用意済みの版（${chosen.root}）。次の起動で切り替わります` : chosen.source === "current" ? `版のフォルダ（${chosen.root}）` : `導入したフォルダ（${chosen.root}）`;
-  return step("ok", "launcher", `起動の台本: ${launcherPath}。次の起動で起こすもの: ${what}。`);
+  if (chosen.entry === null) return step("warn", "launcher", `起動スクリプト（${launcherPath}）が起こせるバージョンがありません。`, "MX Stage を入れたフォルダで node scripts/setup-local.mjs を実行してください。");
+  const what = chosen.source === "ready" ? `用意済みのバージョン（${chosen.root}）。次の起動で切り替わります` : chosen.source === "current" ? `バージョンのフォルダ（${chosen.root}）` : `導入したフォルダ（${chosen.root}）`;
+  return step("ok", "launcher", `起動スクリプト: ${launcherPath}。次の起動で起こすもの: ${what}。`);
 }
 
 export function bridgeCodeStep(probe) {
   if (probe?.state !== "bridge" || typeof probe.health?.stale !== "boolean") return null;
-  if (!probe.health.stale) return step("ok", "bridge_code", "動いている橋渡しは、今のリポジトリのコードで動いています。");
+  if (!probe.health.stale) return step("ok", "bridge_code", "動いているブリッジは、今のリポジトリのコードで動いています。");
   return step(
     "warn",
     "bridge_code",
-    "動いている橋渡しは、起動したあとにリポジトリのコードが更新されています（中継は古いコードのままです）。",
-    "止めて起動し直してください。Claude が起動したものならその Claude を終了し、自動起動や導入で起動したものは docs/local.md の「今すぐ橋渡しを止める」のあと導入をもう一度実行します。",
+    "動いているブリッジは、起動したあとにリポジトリのコードが更新されています（中継は古いコードのままです）。",
+    "止めて起動し直してください。Claude が起動したものならその Claude を終了し、自動起動や導入で起動したものは docs/local.md の「今すぐブリッジを止める」のあと導入をもう一度実行します。",
   );
 }
 
@@ -3075,7 +3075,7 @@ export async function probeLegacyBridge(port, timeoutMs = PROBE_TIMEOUT_MS) {
   }
 }
 
-/** 改名前の橋渡しの health が done（本文か null を受ける）を満たすまで待つ。満たしたときの health（null もある）を返し、時間切れなら undefined */
+/** 改名前のブリッジの health が done（本文か null を受ける）を満たすまで待つ。満たしたときの health（null もある）を返し、時間切れなら undefined */
 async function waitForLegacyBridge(port, done, timeoutMs = 5_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -3086,7 +3086,7 @@ async function waitForLegacyBridge(port, done, timeoutMs = 5_000) {
   return undefined;
 }
 
-/** 改名前の既定の Skill の写しを探す場所（今の導入が知っている Skill の置き場所） */
+/** 改名前の既定の Skill のコピーを探す場所（今の導入が知っている Skill の置き場所） */
 function knownSkillDirs(paths) {
   return [paths.claudeSkillsDir, paths.antigravitySkillsDir, paths.antigravityLegacySkillsDir, paths.codexSkillsDir];
 }
@@ -3136,12 +3136,12 @@ function withoutSkippedClients(opts, leftovers) {
 /** --status の行: 改名前（mxstudio）の導入が残したもの（無ければ null） */
 export function legacyStatusStep(leftovers, bridgeRunning, port) {
   const parts = leftovers.map((l) => (l.kind === "mcp" ? `${l.label} の登録（${l.path}）` : l.path));
-  if (bridgeRunning) parts.unshift(`ポート ${port} で動いている改名前の橋渡し`);
+  if (bridgeRunning) parts.unshift(`ポート ${port} で動いている改名前のブリッジ`);
   if (parts.length === 0) return null;
   return step("warn", "legacy", `改名前（mxstudio）の導入が残したものがあります: ${parts.join(" / ")}`, "LLM のアプリをすべて終了してから導入をもう一度実行すると、片付けて MX Stage に移します（mxstage.cmd）。");
 }
 
-/** 改名前の置き場所から写すもの（利用者の Skill と公開前の検査の語の一覧）のうち、新しい置き場所にまだ無いもの */
+/** 改名前の置き場所からコピーするもの（利用者の Skill と公開前の検査の語の一覧）のうち、新しい置き場所にまだ無いもの */
 function pendingLegacyCopies(paths, legacyDir) {
   const from = path.join(legacyDir, USER_SKILLS_DIR_NAME);
   let skills = [];
@@ -3154,7 +3154,7 @@ function pendingLegacyCopies(paths, legacyDir) {
   return { skills, terms };
 }
 
-/** 改名前の置き場所から写し終えた印を書く。写したあとに利用者が消したものを、次の導入や橋渡しの起動で写し直さないため */
+/** 改名前の置き場所からコピー終えた印を書く。コピーしたあとに利用者が消したものを、次の導入やブリッジの起動でコピー直さないため */
 function writeLegacyMarker(marker, legacyDir, copied) {
   try {
     writeJsonFileAtomic(marker, { from: legacyDir, copied, at: new Date().toISOString() });
@@ -3173,7 +3173,7 @@ function writeLegacyMarker(marker, legacyDir, copied) {
 async function stopLegacyBridge(opts, port, entries, install, out) {
   const quitApps = "Claude Desktop・Claude Code・Codex などの LLM のアプリをすべて終了してから（Claude Desktop はタスクトレイのアイコンから終了）、もう一度実行してください。";
   if (opts.dryRun) {
-    out.push(step("skip", "legacy_bridge", `ポート ${port} で改名前（mxstudio）の橋渡しが動いています。止めます（--dry-run なので止めていません）。`));
+    out.push(step("skip", "legacy_bridge", `ポート ${port} で改名前（mxstudio）のブリッジが動いています。止めます（--dry-run なので止めていません）。`));
     return false;
   }
   const owner = inspectProcess({ port });
@@ -3189,7 +3189,7 @@ async function stopLegacyBridge(opts, port, entries, install, out) {
         step(
           install ? "error" : "warn",
           "legacy_bridge",
-          `ポート ${port} の改名前の橋渡し（プロセス ${pid}）を止められませんでした（${stopped.ok ? "応答が続いています" : stopped.reason}）。${install ? "設定は何も書き換えずに止めます。" : ""}`,
+          `ポート ${port} の改名前のブリッジ（プロセス ${pid}）を止められませんでした（${stopped.ok ? "応答が続いています" : stopped.reason}）。${install ? "設定は何も書き換えずに止めます。" : ""}`,
           "タスクマネージャーの「詳細」タブで node.exe（コマンドラインに src\\bridge\\cli.ts と --no-mcp を含むもの）を終了してから、もう一度実行してください。",
         ),
       );
@@ -3201,13 +3201,13 @@ async function stopLegacyBridge(opts, port, entries, install, out) {
         step(
           install ? "error" : "warn",
           "legacy_bridge",
-          `ポート ${port} の改名前の橋渡し（プロセス ${pid}）を止めましたが、LLM のアプリが起動した改名前の橋渡しがポートを引き継ぎました。${install ? "設定は何も書き換えずに止めます。" : ""}`,
+          `ポート ${port} の改名前のブリッジ（プロセス ${pid}）を止めましたが、LLM のアプリが起動した改名前のブリッジがポートを引き継ぎました。${install ? "設定は何も書き換えずに止めます。" : ""}`,
           quitApps,
         ),
       );
       return install;
     }
-    out.push(step("ok", "legacy_bridge", `ポート ${port} の改名前の橋渡しを止めました（プロセス ${pid}）。`));
+    out.push(step("ok", "legacy_bridge", `ポート ${port} の改名前のブリッジを止めました（プロセス ${pid}）。`));
     return false;
   }
   const who = pid ? `（プロセス ${pid}）` : "";
@@ -3216,13 +3216,13 @@ async function stopLegacyBridge(opts, port, entries, install, out) {
       step(
         "error",
         "legacy_bridge",
-        `ポート ${port} では、LLM のアプリが起動した（または手で起動した）改名前（mxstudio）の橋渡し${who}が動いています。新しい橋渡しがポートを取れないので、設定は何も書き換えずに止めます。`,
-        `${quitApps}手で起動したものなら、そのウィンドウを閉じてください。`,
+        `ポート ${port} では、LLM のアプリが起動した（または手動で起動した）改名前（mxstudio）のブリッジ${who}が動いています。新しいブリッジがポートを取れないので、設定は何も書き換えずに止めます。`,
+        `${quitApps}手動で起動したものなら、そのウィンドウを閉じてください。`,
       ),
     );
     return true;
   }
-  out.push(step("warn", "legacy_bridge", `ポート ${port} の改名前（mxstudio）の橋渡し${who}は LLM のアプリが起動したものなので、止めていません。`, "LLM のアプリを終了すると止まります（登録はこのあと外します）。"));
+  out.push(step("warn", "legacy_bridge", `ポート ${port} の改名前（mxstudio）のブリッジ${who}は LLM のアプリが起動したものなので、止めていません。`, "LLM のアプリを終了すると止まります（登録はこのあと削除します）。"));
   return false;
 }
 
@@ -3246,7 +3246,7 @@ function retireLegacySkills(opts, paths, legacyState, leftovers, install, provid
     if (recorded.length === 0) continue;
     const dir = previousSkillDir(legacyState, t);
     if (!known.has(pathKey(dir))) {
-      out.push(step("warn", t.id, `改名前の導入が Skill を写した場所（${dir}）は今の置き場所と違うので、触りません。`, `要らなければ手で消してください（${recorded.map((sk) => sk.name).join(", ")}）。`));
+      out.push(step("warn", t.id, `改名前の導入が Skill をコピーした場所（${dir}）は今の置き場所と違うので、触りません。`, `要らなければ手動で消してください（${recorded.map((sk) => sk.name).join(", ")}）。`));
       continue;
     }
     const rewrites = rewritten.has(pathKey(dir));
@@ -3260,18 +3260,18 @@ function retireLegacySkills(opts, paths, legacyState, leftovers, install, provid
       step(
         "warn",
         "legacy_skill_copies",
-        `改名前の既定の Skill の写しが残っています（改名前の導入の記録に無いので、中身を確かめられず消していません）: ${unrecorded.map((l) => path.dirname(l.path)).join(" / ")}`,
-        `新しい既定の Skill（mxstage-workbench）が入るので要りません。書き換えていなければ、手で消してください。`,
+        `改名前の既定の Skill のコピーが残っています（改名前の導入の記録に無いので、中身を確認できず消していません）: ${unrecorded.map((l) => path.dirname(l.path)).join(" / ")}`,
+        `新しい既定の Skill（mxstage-workbench）が入るので不要です。書き換えていなければ、手動で消してください。`,
       ),
     );
   }
 }
 
-/** 改名前の置き場所から、利用者の Skill と公開前の検査の語の一覧を写す（新しい置き場所に無いものだけ。写し終えたら印を書く） */
+/** 改名前の置き場所から、利用者の Skill と公開前の検査の語の一覧をコピーする（新しい置き場所に無いものだけ。コピー終えたら印を書く） */
 function copyLegacyFiles(paths, legacyDir, pending, marker, dry, out) {
   const names = [...pending.skills, ...(pending.terms ? [LEGACY.publishTerms] : [])];
   if (dry) {
-    if (names.length > 0) out.push(step("skip", "legacy_copy", `改名前の置き場所（${legacyDir}）から新しい置き場所（${paths.stateDir}）へ写します: ${names.join(", ")}。--dry-run なので写していません。`));
+    if (names.length > 0) out.push(step("skip", "legacy_copy", `改名前の置き場所（${legacyDir}）から新しい置き場所（${paths.stateDir}）へコピーします: ${names.join(", ")}。--dry-run なのでコピーしていません。`));
     return;
   }
   const failed = [];
@@ -3291,12 +3291,12 @@ function copyLegacyFiles(paths, legacyDir, pending, marker, dry, out) {
     }
   }
   if (failed.length > 0) {
-    out.push(step("warn", "legacy_copy", `改名前の置き場所から写せなかったものがあります: ${failed.join(" / ")}`, `手で ${legacyDir} から ${paths.stateDir} へ写してください（次の導入でも、もう一度写します）。`));
+    out.push(step("warn", "legacy_copy", `改名前の置き場所から写せなかったものがあります: ${failed.join(" / ")}`, `手動で ${legacyDir} から ${paths.stateDir} へコピーしてください（次の導入でも、もう一度コピーします）。`));
     return;
   }
   writeLegacyMarker(marker, legacyDir, names);
   if (names.length > 0) {
-    out.push(step("ok", "legacy_copy", `改名前の置き場所（${legacyDir}）から新しい置き場所（${paths.stateDir}）へ写しました: ${names.join(", ")}`, "中身は書き換えていません。改名前の置き場所も残してあります。"));
+    out.push(step("ok", "legacy_copy", `改名前の置き場所（${legacyDir}）から新しい置き場所（${paths.stateDir}）へコピーしました: ${names.join(", ")}`, "中身は書き換えていません。改名前の置き場所も残してあります。"));
   }
 }
 
@@ -3318,7 +3318,7 @@ function removeLegacyShortcuts(leftovers, dry, out) {
   }
   const removed = files.filter((file) => !existsSync(file));
   if (removed.length > 0) out.push(step("ok", "legacy_shortcut", `改名前の自動起動・ショートカットを消しました（${removed.join(" / ")}）。`));
-  if (failed.length > 0) out.push(step("warn", "legacy_shortcut", `改名前の自動起動・ショートカットを消せませんでした: ${failed.join(" / ")}`, "エクスプローラーで手で消してください。"));
+  if (failed.length > 0) out.push(step("warn", "legacy_shortcut", `改名前の自動起動・ショートカットを消せませんでした: ${failed.join(" / ")}`, "エクスプローラーで手動で消してください。"));
 }
 
 /**
@@ -3385,7 +3385,7 @@ async function migrateLegacy(opts, paths, out, { port, bridgeEntry, mode }) {
     } else {
       try {
         renameSync(statePath, path.join(legacyDir, "setup.migrated.json"));
-        out.push(step("ok", "legacy_state", `改名前の記録を setup.migrated.json に改めました（${legacyDir}）。`, "改名前のフォルダ（控えを含む）は残してあります。MX Stage で動くのを確かめたら、フォルダごと消してかまいません。"));
+        out.push(step("ok", "legacy_state", `改名前の記録を setup.migrated.json に改めました（${legacyDir}）。`, "改名前のフォルダ（バックアップを含む）は残してあります。MX Stage で動くのを確認したら、フォルダごと消してかまいません。"));
       } catch (err) {
         out.push(step("warn", "legacy_state", `改名前の記録を改められませんでした: ${err instanceof Error ? err.message : String(err)}`));
       }
@@ -3409,13 +3409,13 @@ async function uninstall(opts, paths, out) {
   // --- 橋渡しを止める ---
   const port = Number.isInteger(state?.port) ? state.port : (opts.port ?? DEFAULT_PORT);
   if (dry) {
-    out.push(step("skip", "bridge_stop", `橋渡し（ポート ${port}）を止めます。--dry-run なので止めていません。`));
+    out.push(step("skip", "bridge_stop", `ブリッジ（ポート ${port}）を止めます。--dry-run なので止めていません。`));
   } else {
     const manualHint = "自動起動で動いている分は、最小化されている「node」のウィンドウを閉じれば止まります。導入の途中で起動した分はウィンドウを出さないので、タスクマネージャーの「詳細」タブで node.exe（コマンドラインに src\\bridge\\cli.ts を含むもの。コマンドラインの列は列の見出しを右クリック →「列の選択」で出します）を終了してください。";
     const reasons = [];
     const handled = new Set();
     let failed = false;
-    /** 止めたあとにポートを引き継いだ別の橋渡しのプロセス番号 */
+    /** 止めたあとにポートを引き継いだ別のブリッジのプロセス番号 */
     let takeover = null;
     /** ポートを持っていたのが Claude Code / Claude Desktop の起動した橋渡しだったとき、そのプロセス番号（止めない） */
     let claudeOwned = null;
@@ -3445,11 +3445,11 @@ async function uninstall(opts, paths, out) {
           takeover = "?";
         } else {
           failed = true;
-          reasons.push(`ポート ${port} の橋渡しがまだ応答しています。`);
+          reasons.push(`ポート ${port} のブリッジがまだ応答しています。`);
         }
       } else {
         failed = true;
-        reasons.push(stopped.ok ? `ポート ${port} の橋渡しがまだ応答しています。` : stopped.reason);
+        reasons.push(stopped.ok ? `ポート ${port} のブリッジがまだ応答しています。` : stopped.reason);
       }
     }
     // 2) 記録にある番号（古い版の導入でポートがずれて起動した分など）
@@ -3458,25 +3458,25 @@ async function uninstall(opts, paths, out) {
       // 番号が使い回されて別のプロセスになっていることがある。そのときは止めないのが正しいので失敗扱いにしない
       if (stopped.ok && stopped.stopped) reasons.push(stopped.reason);
     }
-    if (failed) out.push(step("warn", "bridge_stop", `橋渡しを止められませんでした（${reasons.join(" / ")}）。`, manualHint));
+    if (failed) out.push(step("warn", "bridge_stop", `ブリッジを止められませんでした（${reasons.join(" / ")}）。`, manualHint));
     else if (claudeOwned) {
       out.push(
         step(
           "warn",
           "bridge_stop",
-          `ポート ${port} の橋渡しは Claude Code / Claude Desktop が起動したもの（プロセス ${claudeOwned}）なので、止めていません${reasons.length > 0 ? `（${reasons.join(" / ")}）` : ""}。`,
-          "Claude の中で使っている最中のツールを切らないためです。Claude Code / Claude Desktop を終了すると止まります（Claude の設定からは、このあと MX Stage を外します）。",
+          `ポート ${port} のブリッジは Claude Code / Claude Desktop が起動したもの（プロセス ${claudeOwned}）なので、止めていません${reasons.length > 0 ? `（${reasons.join(" / ")}）` : ""}。`,
+          "Claude の中で使っている最中のツールを切らないためです。Claude Code / Claude Desktop を終了すると止まります（Claude の設定からは、このあと MX Stage を削除します）。",
         ),
       );
-    } else if (reasons.length > 0) out.push(step("ok", "bridge_stop", `橋渡しを止めました（${reasons.join(" / ")}）。`));
-    else out.push(step("ok", "bridge_stop", `ポート ${port} で橋渡しは動いていません。`));
+    } else if (reasons.length > 0) out.push(step("ok", "bridge_stop", `ブリッジを止めました（${reasons.join(" / ")}）。`));
+    else out.push(step("ok", "bridge_stop", `ポート ${port} でブリッジは動いていません。`));
     if (takeover) {
       out.push(
         step(
           "warn",
           "bridge_takeover",
-          `止めたあと、別の橋渡し（プロセス ${takeover}）がポート ${port} を引き継ぎました。止めていません。`,
-          "Claude Code / Claude Desktop が起動したものなら、Claude を終了すると止まります（Claude の設定からは、このあと MX Stage を外します）。",
+          `止めたあと、別のブリッジ（プロセス ${takeover}）がポート ${port} を引き継ぎました。止めていません。`,
+          "Claude Code / Claude Desktop が起動したものなら、Claude を終了すると止まります（Claude の設定からは、このあと MX Stage を削除します）。",
         ),
       );
     }
@@ -3537,7 +3537,7 @@ async function uninstall(opts, paths, out) {
       }
     }
     if (failed.length === 0) out.push(step("ok", id, `${label}を消しました（${targets.join(" / ")}）。`));
-    else out.push(step("warn", id, `${label}を消せませんでした: ${failed.join(" / ")}`, "エクスプローラーで手で消してください。"));
+    else out.push(step("warn", id, `${label}を消せませんでした: ${failed.join(" / ")}`, "エクスプローラーで手動で消してください。"));
   }
 
   // --- 改名前（mxstudio）の導入が残したもの（登録・Skill の写し・ショートカット）も外す ---
@@ -3550,7 +3550,7 @@ async function uninstall(opts, paths, out) {
   if (!dry && existsSync(paths.statePath)) {
     try {
       rmSync(paths.statePath, { force: true });
-      out.push(step("ok", "state", `導入の記録を消しました（${paths.statePath}）。`, `控えは ${paths.backupDir} に残してあります。`));
+      out.push(step("ok", "state", `導入の記録を消しました（${paths.statePath}）。`, `バックアップは ${paths.backupDir} に残してあります。`));
     } catch (err) {
       out.push(step("warn", "state", `導入の記録を消せませんでした: ${err instanceof Error ? err.message : String(err)}`));
     }
@@ -3558,12 +3558,12 @@ async function uninstall(opts, paths, out) {
   return state ?? {};
 }
 
-/** 起動の台本・版の記録・版ごとのフォルダを消す（利用者のデータは置いていない。動いている版のファイルが消せなければ知らせる） */
+/** 起動スクリプト・バージョンの記録・バージョンごとのフォルダを消す（利用者のデータは置いていない。動いているバージョンのファイルが消せなければ通知する） */
 function removeLauncher(paths, dry, out) {
   const targets = [launcherPathOf(paths.stateDir), path.join(paths.stateDir, VERSIONS_FILE), path.join(paths.stateDir, VERSIONS_DIR)].filter((p) => existsSync(p));
   if (targets.length === 0) return;
   if (dry) {
-    out.push(step("skip", "launcher", `起動の台本と版ごとのフォルダを消します（${targets.join(" / ")}）。--dry-run なので消していません。`));
+    out.push(step("skip", "launcher", `起動スクリプトとバージョンごとのフォルダを消します（${targets.join(" / ")}）。--dry-run なので消していません。`));
     return;
   }
   const failed = [];
@@ -3574,11 +3574,11 @@ function removeLauncher(paths, dry, out) {
       failed.push(`${p}（${err instanceof Error ? err.message : String(err)}）`);
     }
   }
-  if (failed.length === 0) out.push(step("ok", "launcher", `起動の台本と版ごとのフォルダを消しました（${targets.join(" / ")}）。`));
-  else out.push(step("warn", "launcher", `消せなかったものがあります: ${failed.join(" / ")}`, "Claude と MX Stage の橋渡しをすべて終了してから、エクスプローラーで消してください。"));
+  if (failed.length === 0) out.push(step("ok", "launcher", `起動スクリプトとバージョンごとのフォルダを消しました（${targets.join(" / ")}）。`));
+  else out.push(step("warn", "launcher", `消せなかったものがあります: ${failed.join(" / ")}`, "Claude と MX Stage のブリッジをすべて終了してから、エクスプローラーで消してください。"));
 }
 
-/** 設定から mxstage を外す（name を渡すとその名前を外す。改名前の mxstudio の片付けに使う）。置き換える前の設定があれば控えから戻す */
+/** 設定から mxstage を削除する（name を渡すとその名前を削除する。改名前の mxstudio の片付けに使う）。置き換える前の設定があればバックアップから戻す */
 function unregister(opts, paths, configPath, previous, bridgeEntry, lastWritten, id, label, out, name = MCP_NAME) {
   const read = readJsonFile(configPath);
   if (!read.exists) {
@@ -3595,33 +3595,33 @@ function unregister(opts, paths, configPath, previous, bridgeEntry, lastWritten,
     return;
   }
   if (!isOurEntry(current, bridgeEntry)) {
-    out.push(step("warn", id, `${label} の ${name} は、この導入が作ったものではないようなので残します: ${JSON.stringify(redactEntry(current))}`, "外すなら手で消してください。"));
+    out.push(step("warn", id, `${label} の ${name} は、この導入が作ったものではないようなので残します: ${JSON.stringify(redactEntry(current))}`, "削除するなら手動で消してください。"));
     return;
   }
   let restore = previous ? entryFromBackup(previous.backup, name) : null;
   if (previous && !restore) {
-    out.push(step("warn", id, `${label} の前の設定を控えから読めませんでした（${previous.backup ?? "控え無し"}）。外すだけにします。`));
+    out.push(step("warn", id, `${label} の前の設定をバックアップから読めませんでした（${previous.backup ?? "バックアップ無し"}）。削除するだけにします。`));
   }
   // 控えにあった前の設定が、この導入の書いたもの・壊れた登録なら戻さない（古い版の導入が記録してしまった分）
   if (restore) {
     const kind = classifyPrevious(restore, { bridgeEntry, lastWritten });
     if (kind.kind === "ours") {
-      out.push(step("warn", id, `${label} の控えにある前の設定は、この導入が書いたものなので戻しません。外すだけにします。`));
+      out.push(step("warn", id, `${label} のバックアップにある前の設定は、この導入が書いたものなので戻しません。削除するだけにします。`));
       restore = null;
     } else if (kind.kind === "broken") {
       out.push(
         step(
           "warn",
           id,
-          `${label} の控えにある前の設定は、指しているファイルが見つからないので戻しません（${kind.missing.join(" / ")}）。外すだけにします。`,
-          `前の設定が必要なら、控えから手で戻してください: ${previous.backup}`,
+          `${label} のバックアップにある前の設定は、指しているファイルが見つからないので戻しません（${kind.missing.join(" / ")}）。削除するだけにします。`,
+          `前の設定が必要なら、バックアップから手動で戻してください: ${previous.backup}`,
         ),
       );
       restore = null;
     }
   }
   if (opts.dryRun) {
-    out.push(step("skip", id, `${label} から ${name} を${restore ? "前の設定に戻します" : "外します"}（${configPath}）。--dry-run なので書いていません。`));
+    out.push(step("skip", id, `${label} から ${name} を${restore ? "前の設定に戻します" : "削除します"}（${configPath}）。--dry-run なので書いていません。`));
     return;
   }
   let backup = null;
@@ -3629,14 +3629,14 @@ function unregister(opts, paths, configPath, previous, bridgeEntry, lastWritten,
     backup = backupFile(configPath, paths.backupDir);
     writeJsonFileAtomic(configPath, removeMcpServer(read.json, name, restore).next);
   } catch (err) {
-    out.push(step("error", id, `${label} の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `控え: ${backup}` : undefined));
+    out.push(step("error", id, `${label} の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `バックアップ: ${backup}` : undefined));
     return;
   }
-  out.push(step("ok", id, `${label} から ${name} を${restore ? "外し、前の設定に戻しました" : "外しました"}（${configPath}）。`, backup ? `書き換える前の控え: ${backup}` : undefined));
+  out.push(step("ok", id, `${label} から ${name} を${restore ? "削除し、前の設定に戻しました" : "削除しました"}（${configPath}）。`, backup ? `書き換える前のバックアップ: ${backup}` : undefined));
   if (id === "claude_desktop" || id === "claude_desktop_msix") out.push(step("warn", "claude_desktop_restart", "Claude Desktop は再起動するまで設定の変更を読みません。"));
 }
 
-/** Codex の設定（config.toml）から mxstage の表を外す（name を渡すとその名前の表）。置き換える前の設定があれば控えから戻す */
+/** Codex の設定（config.toml）から mxstage の表を削除する（name を渡すとその名前の表）。置き換える前の設定があればバックアップから戻す */
 function unregisterCodex(opts, paths, previous, bridgeEntry, lastWritten, out, name = MCP_NAME, id = "codex") {
   const configPath = paths.codexConfig;
   if (!existsSync(configPath)) {
@@ -3656,7 +3656,7 @@ function unregisterCodex(opts, paths, previous, bridgeEntry, lastWritten, out, n
     return;
   }
   if (found.entry?.unreadable || !isOurEntry(found.entry, bridgeEntry)) {
-    out.push(step("warn", id, `Codex の ${name} は、この導入が作ったものではないようなので残します: ${JSON.stringify(redactEntry(found.entry))}`, "外すなら手で消してください。"));
+    out.push(step("warn", id, `Codex の ${name} は、この導入が作ったものではないようなので残します: ${JSON.stringify(redactEntry(found.entry))}`, "削除するなら手動で消してください。"));
     return;
   }
   let restore = null;
@@ -3666,15 +3666,15 @@ function unregisterCodex(opts, paths, previous, bridgeEntry, lastWritten, out, n
       if (saved.block !== null && !saved.entry?.unreadable) {
         const kind = classifyPrevious(saved.entry, { bridgeEntry, lastWritten });
         if (kind.kind === "user") restore = saved.block.join("\n");
-        else out.push(step("warn", id, `Codex の控えにある前の設定は、${kind.kind === "ours" ? "この導入が書いたもの" : "指しているファイルが見つからないもの"}なので戻しません。外すだけにします。`));
+        else out.push(step("warn", id, `Codex のバックアップにある前の設定は、${kind.kind === "ours" ? "この導入が書いたもの" : "指しているファイルが見つからないもの"}なので戻しません。削除するだけにします。`));
       }
     } catch {
       // 控えが無い・読めない
     }
-    if (restore === null) out.push(step("warn", id, `Codex の前の設定を控えから戻せませんでした（${previous.backup ?? "控え無し"}）。外すだけにします。`));
+    if (restore === null) out.push(step("warn", id, `Codex の前の設定をバックアップから戻せませんでした（${previous.backup ?? "バックアップ無し"}）。削除するだけにします。`));
   }
   if (opts.dryRun) {
-    out.push(step("skip", id, `Codex から ${name} を${restore ? "前の設定に戻します" : "外します"}（${configPath}）。--dry-run なので書いていません。`));
+    out.push(step("skip", id, `Codex から ${name} を${restore ? "前の設定に戻します" : "削除します"}（${configPath}）。--dry-run なので書いていません。`));
     return;
   }
   let backup = null;
@@ -3682,10 +3682,10 @@ function unregisterCodex(opts, paths, previous, bridgeEntry, lastWritten, out, n
     backup = backupFile(configPath, paths.backupDir);
     writeTextFileAtomic(configPath, removeCodexTable(text, restore, name).next);
   } catch (err) {
-    out.push(step("error", id, `Codex の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `控え: ${backup}` : undefined));
+    out.push(step("error", id, `Codex の設定を書けませんでした: ${err instanceof Error ? err.message : String(err)}`, backup ? `バックアップ: ${backup}` : undefined));
     return;
   }
-  out.push(step("ok", id, `Codex から ${name} を${restore ? "外し、前の設定に戻しました" : "外しました"}（${configPath}）。`, backup ? `書き換える前の控え: ${backup}` : undefined));
+  out.push(step("ok", id, `Codex から ${name} を${restore ? "削除し、前の設定に戻しました" : "削除しました"}（${configPath}）。`, backup ? `書き換える前のバックアップ: ${backup}` : undefined));
 }
 
 // ---------------------------------------------------------------------------
@@ -3742,7 +3742,7 @@ async function status(opts, paths, out) {
             `Claude Code: ${JSON.stringify(redactEntry(entry))}。Claude Desktop にも拡張機能（.mcpb）の ${MCP_NAME} が入っていて有効なので（${codeExtension.id}）、Claude Desktop の Code タブではツールが二重に出ます。`,
             state?.claudeCodeForced === true
               ? "--claude-code で登録したもの（ターミナルの Claude Code 用）なら、このままでかまいません。"
-              : "この導入が書いたものなら、導入をもう一度実行すると外します。手で書いたものなら claude mcp remove --scope user mxstage で外してください（ターミナルの Claude Code でも使うなら --claude-code）。",
+              : "この導入が書いたものなら、導入をもう一度実行すると削除します。手動で書いたものなら claude mcp remove --scope user mxstage で削除してください（ターミナルの Claude Code でも使うなら --claude-code）。",
           ),
         );
       }
@@ -3756,7 +3756,7 @@ async function status(opts, paths, out) {
             "warn",
             id,
             `${label}: 拡張機能（.mcpb）の ${MCP_NAME} が有効で（${extension.id}）、設定ファイルにも ${MCP_NAME} があります（二重に登録されています）: ${JSON.stringify(redactEntry(entry))}`,
-            "導入をもう一度実行すると、この導入が書いた分は設定ファイルから外します。手で書いたものなら、設定ファイルから消すか拡張機能を無効にしてください。",
+            "導入をもう一度実行すると、この導入が書いた分は設定ファイルから削除します。手動で書いたものなら、設定ファイルから消すか拡張機能を無効にしてください。",
           ),
         );
       } else {
@@ -3795,7 +3795,7 @@ async function status(opts, paths, out) {
   if (bob.ok) out.push(skillsStatusStep(paths, state, { id: "bob_skills", label: "IBM Bob の Skill", dir: paths.bobSkillsDir, record: "bobSkills" }));
   const startupPath = path.join(paths.startupDir, STARTUP_SHORTCUT);
   out.push(existsSync(startupPath) ? step("ok", "autostart", `自動起動: ${startupPath}`) : step("warn", "autostart", `自動起動: ありません（${startupPath}）`));
-  // デスクトップは .lnk（アプリ窓）か .url（既定のブラウザ）のどちらか 1 つがあればよい
+  // デスクトップは .lnk（アプリウィンドウ）か .url（既定のブラウザ）のどちらか 1 つがあればよい
   const shortcuts = [DESKTOP_SHORTCUT_LNK, DESKTOP_SHORTCUT_URL].map((name) => path.join(paths.desktopDir, name)).filter((p) => existsSync(p));
   out.push(
     shortcuts.length > 0
@@ -3826,7 +3826,7 @@ function printText(mode, steps, result, paths, dryRun) {
     if (errors === 0) {
       lines.push(warns === 0 ? "導入できました。" : `導入できました（警告 ${warns} 件。上の [警告] の行を読んでください）。`);
       if (result.appUrl) lines.push(`  作業画面: ${result.appUrl}${result.installed?.desktopShortcut ? "（デスクトップのショートカットからも開けます）" : ""}`);
-      if (result.port) lines.push(`  橋渡し: ポート ${result.port} の 1 つだけ（作業画面と Claude Code / Claude Desktop / Antigravity / Codex / IBM Bob で共有します）`);
+      if (result.port) lines.push(`  ブリッジ: ポート ${result.port} の 1 つだけ（作業画面と Claude Code / Claude Desktop / Antigravity / Codex / IBM Bob で共有します）`);
       if (result.installed?.claudeCode) lines.push("  Claude Code: 起動し直すと MX Stage のツールが使えます。");
       else if (result.installed?.claudeDesktopExtension) lines.push("  Claude Code: 登録していません（Claude Desktop の Code タブは拡張機能から MX Stage を受け取ります。ターミナルでも使うなら --claude-code）。");
       if (result.installed?.claudeDesktop || result.installed?.claudeDesktopMsix) lines.push("  Claude Desktop: いったん終了して開き直してください（再起動するまで設定を読みません）。");
@@ -3841,8 +3841,8 @@ function printText(mode, steps, result, paths, dryRun) {
       lines.push(`  途中まで入ったものを取り消す: ${undo}`);
     }
   } else if (mode === "uninstall") {
-    lines.push(errors === 0 && warns === 0 ? "取り消しました。" : errors === 0 ? `取り消しました（警告 ${warns} 件。上の [警告] の行を読んでください）。` : `NG ${errors} 件（警告 ${warns} 件）。残っているものは「→」の手順で手で消してください。`);
-    lines.push(`  控え（バックアップ）: ${paths.backupDir}（元の設定ファイルのまるごとの写しなので、トークンも含みます。要らなくなったら消してください）`);
+    lines.push(errors === 0 && warns === 0 ? "取り消しました。" : errors === 0 ? `取り消しました（警告 ${warns} 件。上の [警告] の行を読んでください）。` : `NG ${errors} 件（警告 ${warns} 件）。残っているものは「→」の手順で手動で消してください。`);
+    lines.push(`  バックアップ（バックアップ）: ${paths.backupDir}（元の設定ファイルのまるごとのコピーなので、トークンも含みます。要らなくなったら消してください）`);
   } else {
     lines.push(`警告 ${warns} 件・NG ${errors} 件。`);
   }
@@ -3871,7 +3871,7 @@ export async function main(argv) {
   if (isTestGuard()) {
     const problem = testSandboxProblem(opts);
     if (problem) {
-      console.error(`${TEST_GUARD_ENV}=1（試験中）なので止めました: ${problem}`);
+      console.error(`${TEST_GUARD_ENV}=1（テスト中）なので止めました: ${problem}`);
       return 2;
     }
   }
@@ -3882,7 +3882,7 @@ export async function main(argv) {
     const found = resolveBridgeEntry(paths.repoRoot, opts.bridge);
     const plan = found.entry ? planLaunchState({ repoRoot: paths.repoRoot, stateDir: paths.stateDir, entry: found.entry, state: readVersions(paths.stateDir) }) : null;
     if (plan?.forward) {
-      console.error(`このフォルダ（${paths.repoRoot}）より新しい版（${plan.forward}）を使っているので、その版の導入を実行します。`);
+      console.error(`このフォルダ（${paths.repoRoot}）より新しいバージョン（${plan.forward}）を使っているので、そのバージョンの導入を実行します。`);
       const run = spawnSync(process.execPath, [path.join(plan.forward, "scripts", "setup-local.mjs"), ...argv], { stdio: "inherit", env: process.env, windowsHide: true });
       return typeof run.status === "number" ? run.status : 1;
     }

@@ -64,7 +64,7 @@ function saveStatus(r: Extract<SkillSaveResult, { ok: false }>): number {
   }
 }
 
-/** ほかの接続先の名前が本文にあれば、その名前（客先の名前を別の客先の Skill に書かないため。止めずに知らせる） */
+/** ほかの接続先の名前が本文にあれば、その名前（客先の名前を別の客先の Skill に書かないため。止めずに通知する） */
 function otherCustomerNames(store: DictionaryStore, scopeKey: string | null, text: string): string[] {
   const found: string[] = [];
   const hay = text.normalize("NFKC").toLowerCase();

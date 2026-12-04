@@ -9,13 +9,13 @@ import { defineMessages, getLocale, type MessagesOf } from "@mxstage/eam-connect
 /** 言語の名前（どちらの言語でも、その言語自身の書き方で出す） */
 export const LANGUAGE_NAMES = { en: "English", ja: "日本語" } as const;
 
-/** proxy 方式の中継役（このパソコンの橋渡し）。日本語の文の組み立てに使う */
-const JA_PROXY = "橋渡し（このパソコンの MX Stage）";
+/** proxy 方式の中継役（このパソコンのブリッジ）。日本語の文の組み立てに使う */
+const JA_PROXY = "ブリッジ（このパソコンの MX Stage）";
 const EN_PROXY = "the bridge (MX Stage on this PC)";
 const EN_PROXY_START = "The bridge (MX Stage on this PC)";
 
 const JA_RELOAD_HINT =
-  "作業画面を読み込み直してから、もう一度接続してください。直らないときは、作業画面と橋渡しの版が合っていない可能性があります（導入をやり直してください）。";
+  "作業画面を読み込み直してから、もう一度接続してください。直らないときは、作業画面とブリッジのバージョンが合っていない可能性があります（導入をやり直してください）。";
 const EN_RELOAD_HINT =
   "Reload the work screen and connect again. If that does not help, the work screen and the bridge may be different versions (run the setup again).";
 
@@ -39,13 +39,13 @@ const UPDATE_ERRORS_EN = {
         no_release: "No release was found on GitHub.",
       };
 const UPDATE_ERRORS_JA: Record<keyof typeof UPDATE_ERRORS_EN, string> = {
-        busy: "作業中（シートのある窓があるか、AI がツールを実行中）なので、今は入れ替えていません。作業が終わったら入れ替えます。",
-        not_main: "この写しは main ではないので、自動では更新しません。",
-        local_changes: "この写しに手元の変更があるので、自動では更新しません。",
-        other_origin: "この写しの取得元が github.com/mxstage/mxstage ではないので、自動では更新しません。",
-        not_git: "git で入れたものではないので、自分では更新できません。",
-        git_failed: "git で新しい版を取れませんでした。ネットワークを確かめるか、手で更新してください。",
-        setup_failed: "新しい版は取れましたが、導入に失敗しました。手で導入をやり直してください。",
+        busy: "作業中（シートのあるウィンドウがあるか、AI がツールを実行中）なので、今は入れ替えていません。作業が終わったら入れ替えます。",
+        not_main: "このコピーは main ではないので、自動では更新しません。",
+        local_changes: "このコピーにローカルの変更があるので、自動では更新しません。",
+        other_origin: "このコピーの取得元が github.com/mxstage/mxstage ではないので、自動では更新しません。",
+        not_git: "git でインストールしたものではないので、自分では更新できません。",
+        git_failed: "git で新しいバージョンを取れませんでした。ネットワークを確認するか、手動で更新してください。",
+        setup_failed: "新しいバージョンは取れましたが、導入に失敗しました。手動で導入をやり直してください。",
         no_asset: "リリースに拡張機能のファイル（.mcpb）がありません。",
         no_checksum: "拡張機能のファイルの SHA-256 を読めませんでした。",
         checksum_mismatch: "ダウンロードしたファイルが SHA-256 と合わなかったので、捨てました。",
@@ -271,31 +271,31 @@ export const settingsMessages = defineMessages(
     updates: {
       title: "更新",
       loading: "読み込んでいます…",
-      unavailable: "この橋渡しは更新を確かめられません。古い版かもしれません。",
-      current: (version, kind) => `版 ${version}（${kind}）`,
-      kindGit: "導入スクリプトで入れたもの",
+      unavailable: "このブリッジは更新を確認できません。古いバージョンかもしれません。",
+      current: (version, kind) => `バージョン ${version}（${kind}）`,
+      kindGit: "導入スクリプトでインストールしたもの",
       kindBundle: "Claude Desktop の拡張機能",
       autoLabel: "自動で更新する",
       on: "オン",
       off: "オフ",
       autoHelpGit:
-        "橋渡しの起動のときと 6 時間ごとに、GitHub に新しい版があるかを問い合わせます。あれば、動いている MX Stage はそのままで別のフォルダに用意し、次に AI アシスタントを開き直したときに切り替わります（Claude Desktop はタスクトレイのアイコンから終了）。チャットで「MX Stage を更新して」と頼むこともできます。",
+        "ブリッジの起動のときと 6 時間ごとに、GitHub に新しいバージョンがあるかを問い合わせます。あれば、動いている MX Stage はそのままで別のフォルダに用意し、次に AI アシスタントを再起動したときに切り替わります（Claude Desktop はタスクトレイのアイコンから終了）。チャットで「MX Stage を更新して」と頼むこともできます。",
       autoHelpBundle:
-        "1 日 1 回、GitHub に新しい版があるかを問い合わせ、あればここでお知らせします。拡張機能は Claude Desktop が管理しているので、新しいファイルはボタン 1 つで入れられるようにします。",
-      privacy: "問い合わせるのは最新の版の番号だけで、あなたや作業のデータは送りません。オフの間は GitHub に問い合わせません（「今すぐ確かめる」を押したときだけ）。",
-      neverChecked: "まだ確かめていません。",
-      lastChecked: (when) => `最後に確かめた日時: ${when}`,
-      checkNow: "今すぐ確かめる",
-      checking: "確かめています…",
-      upToDate: "最新の版です。",
-      available: (version) => `新しい版 ${version} があります。`,
+        "1 日 1 回、GitHub に新しいバージョンがあるかを問い合わせ、あればここでお知らせします。拡張機能は Claude Desktop が管理しているので、新しいファイルはボタン 1 つで入れられるようにします。",
+      privacy: "問い合わせるのは最新のバージョンの番号だけで、あなたや作業のデータは送りません。オフの間は GitHub に問い合わせません（「今すぐ確認する」を押したときだけ）。",
+      neverChecked: "まだ確認していません。",
+      lastChecked: (when) => `最後に確認した日時: ${when}`,
+      checkNow: "今すぐ確認する",
+      checking: "確認しています…",
+      upToDate: "最新のバージョンです。",
+      available: (version) => `新しいバージョン ${version} があります。`,
       whatsNew: "変更点",
       installGit: "今すぐ更新する",
-      installBundle: "ダウンロードして入れる",
-      applying: "更新しています…（数分かかります）。終わると橋渡しが起動し直すので、この画面を開き直してください。",
+      installBundle: "ダウンロードしてインストール",
+      applying: "更新しています…（数分かかります）。終わるとブリッジが起動し直すので、この画面を開き直してください。",
       downloading: "ダウンロードしています…",
-      restartNeeded: "新しい版を用意しました。AI アシスタントを開き直すと新しい版になります（Claude Desktop はタスクトレイのアイコンから終了します。ウィンドウの × では終わりません）。",
-      downloaded: "新しい拡張機能のファイルをダウンロードし、確かめました:",
+      restartNeeded: "新しいバージョンを用意しました。AI アシスタントを再起動すると新しいバージョンになります（Claude Desktop はタスクトレイのアイコンから終了します。ウィンドウの × では終わりません）。",
+      downloaded: "新しい拡張機能のファイルをダウンロードし、確認しました:",
       installSteps: "Claude Desktop の「Settings → Extensions」で「Advanced settings → Install Extension…」を押し、このファイルを選んでください。",
       folderHint: "フォルダが開かなかったときは、コピーした場所をエクスプローラーのアドレス欄に貼り付けてください。",
       copyPath: "場所をコピー",
@@ -336,13 +336,13 @@ export const settingsMessages = defineMessages(
     },
     saved: {
       title: "保存した接続先",
-      intro: "この PC に保存しています。この PC で開いた作業画面は、どの窓（インストールしたアプリ・ブラウザのタブ・AI アシスタントの中のブラウザ）でも、PC を再起動したあとでも、自動でつながります。",
+      intro: "この PC に保存しています。この PC で開いた作業画面は、どのウィンドウ（インストールしたアプリ・ブラウザのタブ・AI アシスタントの中のブラウザ）でも、PC を再起動したあとでも、自動でつながります。",
       protection: (kind) =>
         kind === "dpapi"
-          ? "API キーは、橋渡しが Windows のデータ保護（DPAPI）で、あなたの Windows ユーザーにだけ開けるように暗号化しています。ブラウザには渡しません。"
+          ? "API キーは、ブリッジが Windows のデータ保護（DPAPI）で、あなたの Windows ユーザーにだけ開けるように暗号化しています。ブラウザには渡しません。"
           : kind === "keychain"
-            ? "API キーは、橋渡しが macOS のキーチェーンに置いた鍵で暗号化しています。ブラウザには渡しません。"
-            : "API キーは、橋渡しが、あなただけが読めるファイルの鍵で暗号化しています。ブラウザには渡しません。",
+            ? "API キーは、ブリッジが macOS のキーチェーンに置いた鍵で暗号化しています。ブラウザには渡しません。"
+            : "API キーは、ブリッジが、あなただけが読めるファイルの鍵で暗号化しています。ブラウザには渡しません。",
       empty: "保存した接続先はまだありません。下で「この PC に保存する」を選んで接続してください。",
       use: "接続",
       inUse: "接続中",
@@ -361,20 +361,20 @@ export const settingsMessages = defineMessages(
       unsavedKeyNote:
         "保存しない場合: API キーはこのタブのメモリ（専用の Web Worker）にだけ置き、タブを読み込み直したときと、30 分操作が無いときに消えます。",
       problem: {
-        invalid_name: "接続名を 128 文字以内で入れてください。",
+        invalid_name: "接続名を 128 文字以内で入力してください。",
         invalid_url: "Maximo URL は https://host[:port] の形にしてください（パスを含めない）。",
         invalid_key: "API キーに使えない文字が含まれています。",
-        key_required: "API キーを入れてください。",
-        not_found: "この接続先はもうありません。別の窓で削除されたかもしれません。",
+        key_required: "API キーを入力してください。",
+        not_found: "この接続先はもうありません。別のウィンドウで削除されたかもしれません。",
         too_many: "保存できる接続先は 50 までです。使わないものを削除してください。",
         unavailable: "この PC で API キーを保護できなかったので、保存しませんでした。保存せずに接続してください。",
-        unreadable: "保存した API キーをこの PC では開けません（別のユーザーか別の PC で保存したものです）。API キーを入れ直してください。",
-        bridge_unavailable: "橋渡しが接続先を保存できません。古い版かもしれません。導入をやり直すか、保存せずに接続してください。",
+        unreadable: "保存した API キーをこの PC では開けません（別のユーザーか別の PC で保存したものです）。API キーを入力し直してください。",
+        bridge_unavailable: "ブリッジが接続先を保存できません。古いバージョンかもしれません。導入をやり直すか、保存せずに接続してください。",
       },
     },
     via: {
       direct: "直結（ブラウザから直接。Maximo 側の CORS 設定が必要）",
-      proxy: "proxy（このパソコンの橋渡し経由。既定）",
+      proxy: "proxy（このパソコンのブリッジ経由。既定）",
     },
     validation: {
       via: "接続方式を選んでください。",
@@ -396,7 +396,7 @@ export const settingsMessages = defineMessages(
       pathNotAllowed: `${JA_PROXY}が転送しないパスへの要求でした（転送するのは /maximo/api/ と /maximo/oslc/ で始まるパスだけです）。API キーの誤りではありません。${JA_RELOAD_HINT}`,
       invalidPath: `要求のパスに使えない文字（%2e・%2f・;・.. など）が含まれていたので、${JA_PROXY}が転送を止めました。API キーの誤りではありません。${JA_RELOAD_HINT}`,
       missingApikey: `${JA_PROXY}に API キーが届きませんでした。設定画面で API キーを入れ直してから、もう一度接続してください。`,
-      apikeyInQuery: `API キーを URL のクエリ（?apikey=）に入れた要求だったので、${JA_PROXY}が転送を止めました（キーが履歴やログに残らないようにするためです）。API キーは設定画面の API キー欄にだけ入れ、Maximo URL に ? を含めないでください。`,
+      apikeyInQuery: `API キーを URL のクエリ（?apikey=）に含めた要求だったので、${JA_PROXY}が転送を止めました（キーが履歴やログに残らないようにするためです）。API キーは設定画面の API キー欄にだけ入れ、Maximo URL に ? を含めないでください。`,
       methodNotAllowed: `${JA_PROXY}が受け付けない方式の要求でした（転送するのは GET と POST だけです）。API キーの誤りではありません。${JA_RELOAD_HINT}`,
       upstreamTimeout: `${JA_PROXY}から Maximo への要求が、時間内に返りませんでした。Maximo が動いているか、VPN やプロキシなどのネットワークを確認してから、もう一度接続してください。`,
       timeout: "Maximo の応答がタイムアウトしました。",
@@ -404,15 +404,15 @@ export const settingsMessages = defineMessages(
         "ブラウザから Maximo に直接届きませんでした。Maximo 側の CORS 設定（このツールのオリジンと apikey ヘッダの許可）と証明書を確認するか、接続方式を proxy にしてください。",
       proxyUnreachable: `Maximo に接続できませんでした。${JA_PROXY}が動いているか、ネットワークを確認してください。`,
       hostNotAllowed:
-        "この Maximo ホストへの接続は許可されていません（橋渡しの起動引数 --allow-host の許可ホスト外）。橋渡しを起動するときの --allow-host にこのホストを足してください。",
-      unauthorized: "橋渡しが要求を受け付けませんでした。橋渡しを起動し直してから、もう一度接続してください。",
+        "この Maximo ホストへの接続は許可されていません（ブリッジの起動引数 --allow-host の許可ホスト外）。ブリッジを起動するときの --allow-host にこのホストを追加してください。",
+      unauthorized: "ブリッジが要求を受け付けませんでした。ブリッジを起動し直してから、もう一度接続してください。",
       invalidBase: "Maximo URL は https://host[:port] の形にしてください（パスを含めない）。",
       vaultLocked: "API キーがロックされました。もう一度接続してください。",
       vaultForbiddenDestination: "この送り先には API キーを付けて送れません。Maximo URL と接続方式を確認してください。",
       vaultBadRequest: "API キーまたは URL に使えない文字が含まれています。",
       connectionNotFound: "この接続先は、この PC にもうありません。別の接続先を選ぶか、接続し直してください。",
-      connectionUnreadable: "保存した API キーをこの PC では開けません（別のユーザーか別の PC で保存したものです）。接続先を「直す」で API キーを入れ直してください。",
-      connectionUnavailable: "橋渡しが保存した接続先を使えません。導入をやり直すか、保存せずに接続してください。",
+      connectionUnreadable: "保存した API キーをこの PC では開けません（別のユーザーか別の PC で保存したものです）。接続先を「直す」で API キーを入力し直してください。",
+      connectionUnavailable: "ブリッジが保存した接続先を使えません。導入をやり直すか、保存せずに接続してください。",
       invalidKey: "API キーが無効か、この接続に権限がありません。",
       gatewayTimeout: (status) => `Maximo の応答が時間内に返りませんでした（HTTP ${status}）。`,
       whoamiNotFound: "whoami が見つかりません。Maximo URL（/maximo の手前まで）を確認してください。",
@@ -423,9 +423,9 @@ export const settingsMessages = defineMessages(
     llm: {
       title: "AI アシスタントの接続",
       summary: "導入のときに、この PC の AI アシスタント（Claude Desktop・Claude Code・Antigravity・Codex・IBM Bob）に MX Stage を登録します。",
-      relayNote: "AI アシスタントが起動する橋渡し（stdio の MCP サーバ）は、この画面を配っている橋渡しに中継します。URL もトークンも要りません。",
-      reinstallNote: "AI アシスタントのツールに MX Stage が出てこないときは、導入をもう一度実行してください（Claude Code なら「MX Stage を入れ直して」と頼めます）。アシスタントごとの確かめ方は README にあります。",
-      check: "登録を確かめる（Claude Code）",
+      relayNote: "AI アシスタントが起動するブリッジ（stdio の MCP サーバ）は、この画面を配っているブリッジに中継します。URL もトークンも不要です。",
+      reinstallNote: "AI アシスタントのツールに MX Stage が出てこないときは、導入をもう一度実行してください（Claude Code なら「MX Stage を入れ直して」と頼めます）。アシスタントごとの確認方法は README にあります。",
+      check: "登録を確認する（Claude Code）",
       copy: "コピー",
       copied: "コピーしました",
     },
@@ -436,11 +436,11 @@ export const settingsMessages = defineMessages(
       defaultsTitle: "アプリ既定",
       defaultsHelp: "MX Stage と一緒に入り、MX Stage を更新すると置き換わります。書き換えないでください。",
       defaultsEmpty: "ありません。",
-      groupIndex: "目次（決まりと、どの場面で何を読むか）",
+      groupIndex: "目次（ルールと、どの場面で何を読むか）",
       groupCore: "基本動作",
       groupObject: "Maximo の標準オブジェクト",
       userTitle: "利用者の Skill",
-      userIntro: "客先の環境ごとの手順（カスタムのオブジェクト・属性・決まり）と、繰り返す作業の手順です。mxstage で始まる名前はアプリ既定の Skill 専用です。",
+      userIntro: "客先の環境ごとの手順（カスタムのオブジェクト・属性・ルール）と、繰り返す作業の手順です。mxstage で始まる名前はアプリ既定の Skill 専用です。",
       userPlaceBefore: "",
       userPlaceMiddle: " の下に ",
       userPlaceAfter: " で置きます。",
@@ -449,8 +449,8 @@ export const settingsMessages = defineMessages(
       userEmpty: "まだありません。",
       problemError: "読み込めません: ",
       problemWarn: "注意: ",
-      version: (version) => ` 版 ${version}`,
-      listFailed: (status) => `Skill の一覧を読めませんでした（${status}）。橋渡しの版が古い可能性があります。導入をやり直してください。`,
+      version: (version) => ` バージョン ${version}`,
+      listFailed: (status) => `Skill の一覧を読めませんでした（${status}）。ブリッジのバージョンが古い可能性があります。導入をやり直してください。`,
     },
   },
 );
@@ -501,7 +501,7 @@ const VAULT_JA: MessagesOf<typeof VAULT_EN> = {
   method: "GET と POST だけを送ります。",
   destUnparsable: "送り先の URL を解析できません。",
   destExtras: "送り先の URL に認証情報や # を含めないでください。",
-  sentinel: "キーの置き換え用の文字列を URL や本文に入れないでください。",
+  sentinel: "キーの置き換え用の文字列を URL や本文に含めないでください。",
   proxyDestination: "proxy 方式では、同一オリジンの /mx/ 配下にだけ API キーを付けて送ります。",
   otherMaximo: "接続した Maximo 以外へは API キーを付けて送りません。",
   directDestination: "direct 方式では、接続した Maximo のオリジンにだけ API キーを付けて送ります。",
@@ -509,7 +509,7 @@ const VAULT_JA: MessagesOf<typeof VAULT_EN> = {
   headerDuplicate: (name) => `ヘッダ ${name} が重複しています。`,
   keyHeaderInvalid: "API キーのヘッダが正しくありません。",
   headerNotAllowed: (name) => `ヘッダ ${name} は付けられません。`,
-  sentinelInHeader: "キーの置き換え用の文字列を別のヘッダに入れないでください。",
+  sentinelInHeader: "キーの置き換え用の文字列を別のヘッダに含めないでください。",
   keyHeaderMissing: "API キーのヘッダがありません。",
   aborted: "中止しました。",
   network: "Maximo へ通信できません。",
@@ -521,7 +521,7 @@ const VAULT_JA: MessagesOf<typeof VAULT_EN> = {
 /** Worker（core.ts）が返す文言 */
 export const vaultMessages = defineMessages(VAULT_EN, VAULT_JA);
 
-/** メインスレッドの窓口（client.ts）の文言 */
+/** メインスレッドのウィンドウ口（client.ts）の文言 */
 export const vaultClientMessages = defineMessages(
   {
     workerUnavailable: "Could not start the Worker that holds the API key. Reload the page.",
@@ -597,7 +597,7 @@ export const catalogMessages = defineMessages(
     idbAborted: "IndexedDB の書き込みが中断されました",
     idbWrite: "IndexedDB の書き込みに失敗しました",
     idbOpen: "IndexedDB を開けませんでした",
-    idbBlocked: "IndexedDB が別のタブの古い版に使われているため開けませんでした",
+    idbBlocked: "IndexedDB が別のタブの古いバージョンに使われているため開けませんでした",
   },
 );
 

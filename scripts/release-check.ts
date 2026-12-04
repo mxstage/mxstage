@@ -26,7 +26,7 @@ function step(title: string, command: string): void {
 }
 
 async function smokeTestBundle(): Promise<void> {
-  process.stdout.write(`\n== .mcpb の橋渡しを起動して確かめる（ポート ${SMOKE_PORT}）\n`);
+  process.stdout.write(`\n== .mcpb のブリッジを起動して確認する（ポート ${SMOKE_PORT}）\n`);
   const stateDir = mkdtempSync(join(tmpdir(), "mxs-release-"));
   const stage = join(ROOT, "dist", "mcpb", "stage");
   const child = spawn(process.execPath, [join(stage, "server", "mxstage-bridge.mjs"), "--port", String(SMOKE_PORT), "--app-dir", join(stage, "app")], {
@@ -81,14 +81,14 @@ async function smokeTestBundle(): Promise<void> {
 }
 
 step("型検査", "npm run typecheck");
-step("試験", "npx vitest run");
-step("導入の試験", "npm run test:setup");
+step("テスト", "npx vitest run");
+step("導入のテスト", "npm run test:setup");
 step("画面のビルド", "npm run build");
 step(".mcpb の作成", "npm run build:mcpb");
 try {
   await smokeTestBundle();
 } catch (e) {
-  process.stderr.write(`\n失敗: .mcpb の橋渡し: ${e instanceof Error ? e.message : String(e)}\n`);
+  process.stderr.write(`\n失敗: .mcpb のブリッジ: ${e instanceof Error ? e.message : String(e)}\n`);
   process.exit(1);
 }
 step("npm のパッケージの作成", "npm run build:npm");

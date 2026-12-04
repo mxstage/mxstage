@@ -46,7 +46,7 @@ export function createServices(): AppServices {
   const license = new LicenseClient({ storage: browserStorage() });
   void license.refresh();
   if (typeof window !== "undefined") window.addEventListener("focus", () => void license.refresh());
-  // 保存した接続先（API キーは橋渡しが OS の保護付きで預かる）。どの窓で開いても、前に使った接続先へ自動でつなぐ
+  // 保存した接続先（API キーは橋渡しが OS の保護付きで預かる）。どのウィンドウで開いても、前に使った接続先へ自動でつなぐ
   const connections = new SavedConnectionsClient({ storage: browserStorage() });
   const autoConnect = new AutoConnector({ saved: connections, vault, license, win: typeof window === "undefined" ? null : window });
   void autoConnect.start();

@@ -439,7 +439,7 @@ describe("buildPatchRequest", () => {
     });
   });
 
-  it("I1: MERGE・PATCH を外した要求、送信先の差し替えは送信前の検査で止める", async () => {
+  it("I1: MERGE・PATCH を削除した要求、送信先の差し替えは送信前の検査で止める", async () => {
     const { meta, records } = await setup();
     const plan = planCommit(meta, records, typicalChanges())[0]!;
     const req = buildPatchRequest(plan, "tx-1");
@@ -1240,7 +1240,7 @@ describe("新規作成", () => {
     expect(plans[0]!.attrs).not.toHaveProperty("CHANGEBY");
   });
 
-  it("一覧へ x-method-override なしで POST し、キーで探し直して確かめ、作ったレコードの href を返す", async () => {
+  it("一覧へ x-method-override なしで POST し、キーで探し直して確認し、作ったレコードの href を返す", async () => {
     const s = await setup();
     const plans = planCommit(s.meta, s.records, { ...none(), addedRows: [newWo("WO9001"), newChild("WO9001", 1, "L1")] });
     const [r] = await run(s, plans);

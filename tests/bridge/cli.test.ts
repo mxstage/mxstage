@@ -47,7 +47,7 @@ describe("引数の解釈", () => {
     expect(res).toMatchObject({ kind: "run", options: { port: DEFAULT_PORT, open: false, insecure: false, mcp: true, allowHosts: [], devLicense: false } });
   });
 
-  it("--dev-license（開発・試験用のキーを読む）", () => {
+  it("--dev-license（開発・テスト用のキーを読む）", () => {
     expect(parseArgs(["--dev-license"])).toMatchObject({ kind: "run", options: { devLicense: true } });
   });
 
@@ -57,7 +57,7 @@ describe("引数の解釈", () => {
     expect(parseArgs(["--open", "--no-open"])).toMatchObject({ kind: "run", options: { open: false } });
   });
 
-  it("ツールが作業画面を要るときに開くのは既定で入。--no-open と --open-work-screen false で切る（読めない値では止めない）", () => {
+  it("ツールが作業画面を必要なときに開くのは既定で入。--no-open と --open-work-screen false で切る（読めない値では止めない）", () => {
     expect(parseArgs([])).toMatchObject({ kind: "run", options: { open: false, openWhenNeeded: true } });
     expect(parseArgs(["--no-open"])).toMatchObject({ kind: "run", options: { open: false, openWhenNeeded: false } });
     expect(parseArgs(["--open"])).toMatchObject({ kind: "run", options: { open: true, openWhenNeeded: true } });
@@ -155,7 +155,7 @@ describe("stdio の MCP サーバ", () => {
 
     // チャットから Skill を保存すると、AI の案として隔離環境の状態フォルダの skill-drafts/ に入る（作業画面が無いので PC の案）。
     // 人が設定で保存するまでは使わない（get_skill で読めない・この PC の skills/ に入らない）
-    const saveArgs = { name: "permit-date-update", description: "mxstage で許可申請の完了日を一括で変えるときに使う。", body: "# 手順\n\nget_status から始め、get_diff で確かめてから request_commit する。" };
+    const saveArgs = { name: "permit-date-update", description: "mxstage で許可申請の完了日を一括で変えるときに使う。", body: "# 手順\n\nget_status から始め、get_diff で確認してから request_commit する。" };
     const saved = (await cli.call(6, "tools/call", { name: "save_skill", arguments: saveArgs })).result as ToolCallResult;
     expect(saved.isError ?? false).toBe(false);
     expect(saved.structuredContent).toMatchObject({ draft: "permit-date-update", version: "0.1.0", connection: null });
@@ -186,7 +186,7 @@ describe("stdio の MCP サーバ", () => {
     expect(cli.stdout).toContain("--port");
   }, 20_000);
 
-  it("--version は版だけを出す", async () => {
+  it("--version はバージョンだけを出す", async () => {
     const cli = new CliProcess(["--version"], sandbox as Sandbox);
     const code = await cli.exited;
     expect(code).toBe(0);

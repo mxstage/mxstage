@@ -1,6 +1,6 @@
 // 作業画面（ブラウザのタブ）が要るツールが呼ばれたのにタブが 1 つもつながっていないとき、この PC の既定のブラウザで
 // 作業画面（<origin>/app）を開く。開くのは橋渡しで、AI が URL を打たせなくて済む。
-// 開き方はデスクトップの mxstage.lnk と同じ: Windows で Chrome か Edge があればアプリ窓（--app=<URL>）、どちらも無ければ既定のブラウザ。
+// 開き方はデスクトップの mxstage.lnk と同じ: Windows で Chrome か Edge があればアプリウィンドウ（--app=<URL>）、どちらも無ければ既定のブラウザ。
 //
 // 新しいタブを何枚も開かない:
 //   - タブがつながっているあいだは開かない（呼ぶ側が Hub の状態を見てから頼む）。
@@ -102,7 +102,7 @@ type SpawnLike = (command: string, args: readonly string[], options: SpawnOption
   unref(): void;
 };
 
-/** 作業画面をアプリ窓で開くブラウザ（Chrome → Edge の順。scripts/setup-local.mjs の findBrowser と同じ選び方） */
+/** 作業画面をアプリウィンドウで開くブラウザ（Chrome → Edge の順。scripts/setup-local.mjs の findBrowser と同じ選び方） */
 export interface AppBrowser {
   kind: "chrome" | "edge";
   exe: string;
@@ -117,7 +117,7 @@ function isFile(p: string): boolean {
 }
 
 /**
- * Windows で、作業画面をアプリ窓で開くための実行ファイルを探す。
+ * Windows で、作業画面をアプリウィンドウで開くための実行ファイルを探す。
  * 導入（scripts/setup-local.mjs の findBrowser）がデスクトップの mxstage.lnk を作るときと同じ候補・同じ順にする
  * （tests/bridge/workScreen.test.ts で同じ答えになるかを確かめる）。どちらも無ければ null（既定のブラウザで開く）
  */
@@ -140,19 +140,19 @@ export function findAppBrowser(
   return null;
 }
 
-/** どう開くか。chrome-app / edge-app: デスクトップの mxstage.lnk と同じアプリ窓、default: 既定のブラウザ（mxstage.url と同じ） */
+/** どう開くか。chrome-app / edge-app: デスクトップの mxstage.lnk と同じアプリウィンドウ、default: 既定のブラウザ（mxstage.url と同じ） */
 export type OpenHow = "chrome-app" | "edge-app" | "default";
 
 export interface WorkScreenCommand {
   how: OpenHow;
   file: string;
   args: string[];
-  /** アプリ窓は隠さない（windowsHide を付けると最初の窓が出ないことがある。導入の openApp と同じ） */
+  /** アプリウィンドウは隠さない（windowsHide を付けると最初のウィンドウが出ないことがある。導入の openApp と同じ） */
   windowsHide: boolean;
 }
 
 /**
- * 作業画面を開く命令。Windows では、Chrome か Edge があれば --app=<URL> でアプリ窓にする（デスクトップの mxstage.lnk と同じ）。
+ * 作業画面を開く命令。Windows では、Chrome か Edge があれば --app=<URL> でアプリウィンドウにする（デスクトップの mxstage.lnk と同じ）。
  * どちらも無いとき・Windows 以外では既定のブラウザ（Windows は cmd /c start、macOS は open、ほかは xdg-open）
  */
 export function workScreenCommand(
@@ -163,7 +163,7 @@ export function workScreenCommand(
   if (platform === "win32") {
     const browser = opts.browser === undefined ? findAppBrowser() : opts.browser;
     if (browser !== null) return { how: browser.kind === "chrome" ? "chrome-app" : "edge-app", file: browser.exe, args: [`--app=${url}`], windowsHide: false };
-    // windowsHide: cmd /c start のために黒いコンソール窓を一瞬出さない
+    // windowsHide: cmd /c start のために黒いコンソールウィンドウを一瞬出さない
     return { how: "default", file: "cmd", args: ["/c", "start", "", url], windowsHide: true };
   }
   return { how: "default", file: platform === "darwin" ? "open" : "xdg-open", args: [url], windowsHide: true };

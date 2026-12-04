@@ -68,11 +68,11 @@ export interface RuleOptions extends EditOptions {
   dryRun?: boolean;
 }
 
-/** apply_rule が作る変更。fileValue は別のシート・ファイルから写した値（日付を和暦・年月だけでも読む） */
+/** apply_rule が作る変更。fileValue は別のシート・ファイルからコピーした値（日付を和暦・年月だけでも読む） */
 type PlannedEdit = CellEdit & { fileValue?: boolean };
 
 export interface AddRowsOptions extends EditOptions {
-  /** 別のシート（取り込んだファイル）から写した行（add_rows の from）。日付を和暦・年月だけでも読む */
+  /** 別のシート（取り込んだファイル）からコピーした行（add_rows の from）。日付を和暦・年月だけでも読む */
   fileValues?: boolean;
   /** 子行として追加するときの親の行キー（親行・子行のどちらでもよい） */
   parentRowKey?: string;
@@ -96,14 +96,14 @@ export interface ChildRowsFromSpec {
 export interface ChildRowsFromStats {
   /** filter に合った元の行 */
   sourceRows: number;
-  /** 写す列がすべて空 */
+  /** コピーする列がすべて空 */
   noValue: number;
   /** 親の列の値が空 */
   noParent: number;
   parentNotFound: number;
-  /** 同じ値の親が複数（キーを足して絞る） */
+  /** 同じ値の親が複数（キーを追加して絞る） */
   parentAmbiguous: number;
-  /** 子行を足す候補になった親 */
+  /** 子行を追加する候補になった親 */
   parents: number;
   added: number;
   /** 同じ値の子行がすでにある */
@@ -122,7 +122,7 @@ export interface UndoOptions {
   author?: BatchAuthor;
 }
 
-/** 突き合わせの行ごとの結果（Workspace.matchDetail） */
+/** 照合の行ごとの結果（Workspace.matchDetail） */
 export interface MatchDetail {
   /** 左側の行（同じ親の子行は 1 行に代表させる）と、その結果。match の id は相手側の ID */
   rows: Array<{ rowKey: string; match: RowMatch }>;
@@ -729,7 +729,7 @@ export class Workspace {
     return this.finish(sheet, opts, ops, conflicts, "rows_added");
   }
 
-  /** 1 つの親に子行を足す計画（addRows・addChildRows） */
+  /** 1 つの親に子行を追加する計画（addRows・addChildRows） */
   private planChildren(
     sheet: Sheet,
     parentRowKey: string,
@@ -1113,7 +1113,7 @@ export class Workspace {
     return { op: { kind: "addRow", rowKey, parentKey: rowKey, childName: null, values: out } };
   }
 
-  /** 子行の追加。親の列は親の現在の値を写し、入力で違う値を指定したら invalid_value にする */
+  /** 子行の追加。親の列は親の現在の値をコピーし、入力で違う値を指定したら invalid_value にする */
   private planChildRow(
     sheet: Sheet,
     parent: RowState,
@@ -1552,7 +1552,7 @@ export class Workspace {
     return summary;
   }
 
-  /** 突き合わせの行ごとの結果（作業画面の「突き合わせ先」の列と、match_sheets の件数の元） */
+  /** 照合の行ごとの結果（作業画面の「照合先」の列と、match_sheets の件数の元） */
   matchDetail(
     leftName: string,
     rightName: string,

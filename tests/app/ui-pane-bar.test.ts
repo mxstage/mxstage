@@ -32,7 +32,7 @@ function pane(key: string, title: string, shown: boolean, extra = false): Arrang
 }
 
 describe("表示する表の帯（PaneBar）", () => {
-  it("組の表と足した表を並べ、押すと出す・隠す。「表を足す」から組に無い表を選べる", async () => {
+  it("組の表と追加した表を並べ、押すと出す・隠す。「表を追加する」から組に無い表を選べる", async () => {
     const onToggle = vi.fn();
     const onAdd = vi.fn();
     const addable: PaneSpec[] = [{ key: "点検結果::all", title: "点検結果", subtitle: "点検.xlsx", sheet: "点検結果", scope: { kind: "all" } }];
@@ -67,7 +67,7 @@ describe("表示する表の帯（PaneBar）", () => {
     expect(menu()).toBeNull();
   });
 
-  it("足せる表が無ければ「表を足す」を出さない", async () => {
+  it("追加できる表が無ければ「表を追加する」を出さない", async () => {
     await act(async () => root.render(createElement(PaneBar, { panes: [pane("a::all", "A", true), pane("b::all", "B", true)], addable: [], onToggle: () => {}, onAdd: () => {} })));
     expect(q(".pane-add")).toBeNull();
   });
@@ -100,7 +100,7 @@ describe("ペインの見出しの隠す・つかむ所（PaneHeader）", () => 
   });
 });
 
-describe("窓の間の境目（PaneSplitters）", () => {
+describe("ウィンドウの間の境目（PaneSplitters）", () => {
   const split = { col: 0.5, row: 0.5 };
 
   it("枚数に応じて境目を出す（1 枚は無し、2 枚は左右、3・4 枚は左右と上下）", async () => {

@@ -12,7 +12,7 @@ const MAX_MESSAGE_TEXT = 4_000;
 export const MAX_TAB_ID_LENGTH = 128;
 export const MAX_APP_VERSION_LENGTH = 64;
 export const MAX_WORKSPACE_LENGTH = 256;
-/** hello の diag（タブが知らせる直前の様子）の上限 */
+/** hello の diag（タブが通知する直前の様子）の上限 */
 export const MAX_DIAG_LENGTH = 1_000;
 /** 接続先（保存した接続先の ID・デモの ID・Maximo の URL）の長さの上限 */
 export const MAX_CONNECTION_LENGTH = 512;

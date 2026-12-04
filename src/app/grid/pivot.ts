@@ -4,7 +4,7 @@
 // 人が読む・直すときは、機器を行、項目を列にした横持ちのほうが見やすい。
 // - データは縦持ちのまま（反映・差分・取り消し・LLM のツールは縦持ちの行を単位に動く）。横持ちは見せ方だけ。
 // - 横持ちのセルを直すと、対応する縦持ちの行の値の列（数値なら NUMVALUE、文字なら ALNVALUE）が変わる。
-// - 縦持ちの行が無い項目のセルは空で、値を入れると縦持ちの行を足す。
+// - 縦持ちの行が無い項目のセルは空で、値を入力すると縦持ちの行を足す。
 
 import type { CellValue, ColumnSchema } from "@mxstage/eam-connectors";
 import type { SheetMeta } from "@mxstage/eam-connectors";
@@ -268,7 +268,7 @@ export function parentClassColumn(meta: Pick<SheetMeta, "columns">): string | nu
   return meta.columns.find((c) => c.child === undefined && upper(c.name) === CLASS_COL)?.name ?? null;
 }
 
-/** 横持ちのセルの状態。present: 行がある / missing: 分類にあるのに行が無い（欠け。値を入れると行を足す） / notInClass: 分類に無い項目 / unknown: 分類が分からない */
+/** 横持ちのセルの状態。present: 行がある / missing: 分類にあるのに行が無い（欠け。値を入力すると行を足す） / notInClass: 分類に無い項目 / unknown: 分類が分からない */
 export type PivotCellState = "present" | "missing" | "notInClass" | "unknown";
 
 export interface PivotClassInfo {
@@ -309,7 +309,7 @@ export function addClassColumns(table: PivotTable, spec: PivotSpec, info: PivotC
   return { rows: table.rows, columns: [...table.columns, ...[...extra.values()].sort((a, b) => a.attr.localeCompare(b.attr))] };
 }
 
-/** 新しく足す行の値の列（属性の型 → 横持ちの列で多く使われている列 → 単位があれば数値 → 文字） */
+/** 新しく追加する行の値の列（属性の型 → 横持ちの列で多く使われている列 → 単位があれば数値 → 文字） */
 export function valueColumnFor(spec: PivotSpec, attr: string, unit: string | null, info: PivotClassInfo | null, column: PivotColumn | null): string {
   const byType = info?.attrTypes.get(attr);
   const fromType = byType === undefined ? undefined : spec.valueCols.find((c) => upper(c).endsWith(`.${TYPE_TO_VALUE_ATTR[byType] ?? ""}`));

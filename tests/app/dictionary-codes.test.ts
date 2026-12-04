@@ -36,7 +36,7 @@ describe("言葉 → コード", () => {
     expect(classifyText(rules, "部品交換（軸受の損傷）", "cause", null)).toMatchObject({ kind: "code", code: "BRGDMG" });
   });
 
-  it("言葉 → コードの項目は、項目とコードが要る", () => {
+  it("言葉 → コードの項目は、項目とコードが必要な", () => {
     expect(entryProblem({ find: "漏れ", to: "LEAK", mode: "text" }, "code")).toEqual({ code: "field_empty" });
     expect(entryProblem({ find: "漏れ", to: "", mode: "text", field: "PROBLEM" }, "code")).toEqual({ code: "code_empty" });
     expect(entryProblem({ find: "漏れ", to: "LEAK", mode: "text", field: "PROBLEM" }, "code")).toBe(null);
@@ -184,7 +184,7 @@ function linkedReport(ws: Workspace) {
 }
 
 describe("add_rows の from に parent: 別のシートの行から子行を作る", () => {
-  it("親ごとにまとめ、1 つに決まる親だけに足す。もうある行・分かれた親・違う値がある親は足さずに数える", () => {
+  it("親ごとにまとめ、1 つに決まる親だけに追加する。もうある行・分かれた親・違う値がある親は追加せずに数える", () => {
     const ws = new Workspace("作業");
     woSheet(ws);
     linkedReport(ws);
@@ -212,12 +212,12 @@ describe("add_rows の from に parent: 別のシートの行から子行を作�
   });
 });
 
-describe("lookup: 候補が複数でも、写す値が 1 つなら決まる", () => {
+describe("lookup: 候補が複数でも、コピーする値が 1 つなら決まる", () => {
   it("同じ作業指示の日報の行がどれも同じコードなら入れ、分かれたら入れない（空の行は数えない）", () => {
     const ws = new Workspace("作業");
     woSheet(ws);
     linkedReport(ws);
-    const res = ws.applyRule("作業指示", [], { DESCRIPTION: { lookup: { sheet: "日報", matchCol: "WONUM", targetMatchCol: "WONUM", sourceCol: "PROBLEM" } } }, { author: "llm", reason: "問題コードを写す" });
+    const res = ws.applyRule("作業指示", [], { DESCRIPTION: { lookup: { sheet: "日報", matchCol: "WONUM", targetMatchCol: "WONUM", sourceCol: "PROBLEM" } } }, { author: "llm", reason: "問題コードをコピーする" });
     const wo = ws.getSheet("作業指示");
     const v = (wonum: string) => wo.finalValue(wo.group(makeParentKey(["KITA", wonum]))[0]!, "DESCRIPTION");
     expect([v("100"), v("200"), v("300")]).toEqual(["LEAK", "200", "CLOG"]);
@@ -246,7 +246,7 @@ describe("正規表現の項目の全角の記号", () => {
   });
 });
 
-describe("別のシートから写す日付は、台帳の書き方（和暦・年月だけ）でも読む", () => {
+describe("別のシートからコピーする日付は、台帳の書き方（和暦・年月だけ）でも読む", () => {
   function sheets(ws: Workspace) {
     ws.createSheet(
       { name: "資産", source: { kind: "maximo", os: "MXAPIASSET", select: ["*"], where: [] }, columns: [{ name: "ASSETNUM", type: "string" }, { name: "INSTALLDATE", type: "date" }], keyColumns: ["ASSETNUM"], childIdAttrs: {} },
@@ -262,7 +262,7 @@ describe("別のシートから写す日付は、台帳の書き方（和暦・�
     );
   }
 
-  it("lookup で写すと YYYY-MM-DD（日が無ければ 1 日）。AI が直接書く値は今までどおりの書き方だけ", () => {
+  it("lookup でコピーすると YYYY-MM-DD（日が無ければ 1 日）。AI が直接書く値は今までどおりの書き方だけ", () => {
     const ws = new Workspace("作業");
     sheets(ws);
     const res = ws.applyRule("資産", [], { INSTALLDATE: { lookup: { sheet: "台帳", matchCol: "ASSETNUM", targetMatchCol: "ASSETNUM", sourceCol: "設置年月" } } }, { author: "llm" });
@@ -274,8 +274,8 @@ describe("別のシートから写す日付は、台帳の書き方（和暦・�
   });
 });
 
-describe("別のシートから写す金額・有無は、帳票の書き方でも読む", () => {
-  it("lookup で写すと ¥・カンマ・千円・万円を数に、○・× を真偽に。AI が直接書く値は今までどおり", () => {
+describe("別のシートからコピーする金額・有無は、帳票の書き方でも読む", () => {
+  it("lookup でコピーすると ¥・カンマ・千円・万円を数に、○・× を真偽に。AI が直接書く値は今までどおり", () => {
     const ws = new Workspace("作業");
     ws.createSheet(
       { name: "作業指示", source: { kind: "maximo", os: "MXAPIWO", select: ["*"], where: [] }, columns: [{ name: "WONUM", type: "string" }, { name: "EXT_ORDERAMT", type: "number" }, { name: "EXT_LEGAL", type: "boolean" }], keyColumns: ["WONUM"], childIdAttrs: {} },

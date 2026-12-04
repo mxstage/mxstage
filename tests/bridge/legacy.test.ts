@@ -28,8 +28,8 @@ async function writeSkill(dir: string, name: string, body: string): Promise<void
   await writeFile(join(dir, name, "SKILL.md"), body, "utf8");
 }
 
-describe("改名前（~/.config/mxstudio）の利用者の Skill と語の一覧を写す", () => {
-  it("新しい置き場所に無いものだけを写し、あるものは書き換えない。古い置き場所は消さない。写し終えたら印を書き、2 回目からは何もしない", async () => {
+describe("改名前（~/.config/mxstudio）の利用者の Skill と語の一覧をコピーする", () => {
+  it("新しい置き場所に無いものだけをコピーし、あるものは書き換えない。古い置き場所は消さない。コピー終えたら印を書き、2 回目からは何もしない", async () => {
     const home = await tempHome();
     const legacy = legacyUserSkillsDir(home);
     expect(legacy).toBe(join(home, ".config", LEGACY_STATE_DIR_NAME, "skills"));
@@ -68,7 +68,7 @@ describe("改名前（~/.config/mxstudio）の利用者の Skill と語の一覧
     await expect(stat(join(emptyState, LEGACY_MIGRATED_MARKER))).rejects.toThrow();
   });
 
-  it("写し終えた印の名前は、導入（scripts/setup-local.mjs）と同じ", async () => {
+  it("コピー終えた印の名前は、導入（scripts/setup-local.mjs）と同じ", async () => {
     const setup = await readFile(join(import.meta.dirname, "..", "..", "scripts", "setup-local.mjs"), "utf8");
     expect(setup).toContain(`migratedMarker: "${LEGACY_MIGRATED_MARKER}"`);
     expect(setup).toContain(`publishTerms: "${PUBLISH_TERMS_FILE}"`);
@@ -76,7 +76,7 @@ describe("改名前（~/.config/mxstudio）の利用者の Skill と語の一覧
   });
 });
 
-describe("ポートを改名前の mxstudio の橋渡しが持っているとき", () => {
+describe("ポートを改名前の mxstudio のブリッジが持っているとき", () => {
   async function legacyBridge(): Promise<number> {
     const server = createServer((req, res) => {
       if (req.url === LEGACY_PEER_HEALTH_PATH) {
@@ -93,19 +93,19 @@ describe("ポートを改名前の mxstudio の橋渡しが持っているとき
     return (server.address() as AddressInfo).port;
   }
 
-  it("probeBridgeHealth は renamed を返す（版の文字は表示できる ASCII だけ）", async () => {
+  it("probeBridgeHealth は renamed を返す（バージョンの文字は表示できる ASCII だけ）", async () => {
     const port = await legacyBridge();
     expect(await probeBridgeHealth(port)).toEqual({ kind: "renamed", version: "0.1.0[31m" });
   });
 
-  it("橋渡しは起動をやめ、LLM のアプリを終了して導入をやり直すよう知らせる", async () => {
+  it("ブリッジは起動をやめ、LLM のアプリを終了して導入をやり直すよう通知する", async () => {
     const port = await legacyBridge();
     const home = await tempHome();
     const coordinator = new BridgeCoordinator({ port, root: home, keyStore: new BridgeKeyStore(join(home, "bridge.key")), version: "test", log: () => undefined });
     const started = await coordinator.start();
     expect(started.kind).toBe("conflict");
     if (started.kind === "conflict") {
-      expect(started.message).toContain("改名前の mxstudio の橋渡し");
+      expect(started.message).toContain("改名前の mxstudio のブリッジ");
       expect(started.message).toContain("mxstage.cmd");
     }
   });

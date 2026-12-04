@@ -14,7 +14,7 @@ import type { SkillCategory } from "../shared/skillFile.ts";
 import { TOOL_NAMES } from "../shared/toolDefs.ts";
 import { CONFLICT_REASONS, SKILLS as DEFAULT_SKILLS } from "./defaultSkills.ts";
 
-/** 利用者の Skill を置くフォルダ名（橋渡しの状態フォルダ ~/.config/mxstage の下） */
+/** 利用者の Skill を置くフォルダ名（ブリッジの状態フォルダ ~/.config/mxstage の下） */
 export const USER_SKILLS_DIR_NAME = "skills";
 
 export type SkillOrigin = "default" | "user" | "connection";

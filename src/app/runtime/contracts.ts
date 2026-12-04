@@ -62,11 +62,11 @@ export interface CommitPanelState {
   counts: CommitCounts;
   /** 反映前に分かっている問題（不変条件違反、未接続など）。空でない間は実行できない */
   blockers: string[];
-  /** 削除件数が上限を超えるため、人の確認が要る（I3） */
+  /** 削除件数が上限を超えるため、人の確認が必要（I3） */
   needsDeleteConfirm: boolean;
-  /** null（空）への変更を含むため、人の確認が要る（I10） */
+  /** null（空）への変更を含むため、人の確認が必要（I10） */
   needsNullConfirm: boolean;
-  /** 戻せないステータス（クローズ・取消など）への変更を含むため、人の確認が要る（I11） */
+  /** 戻せないステータス（クローズ・取消など）への変更を含むため、人の確認が必要（I11） */
   needsIrreversibleConfirm?: boolean;
   /** カナリア（最初の 1 件）の結果。人が続行を判断するまで残りを送らない */
   awaitingCanary: CommitRowResult | null;
@@ -109,7 +109,7 @@ export interface CommitController extends CommitRequester {
   /** 書き込みログ（キーと結果だけ。属性値を含めない） */
   writeLog(): readonly WriteLogEntry[];
   writeLogCsv(): string;
-  /** そのシートで最後に実行した反映の写し（差分レポート用）。まだ反映していなければ null */
+  /** そのシートで最後に実行した反映のコピー（差分レポート用）。まだ反映していなければ null */
   lastRun(sheet: string): LastRun | null;
 }
 
@@ -120,14 +120,14 @@ export interface CommitController extends CommitRequester {
 export interface LastRun {
   snapshot: ReportSnapshot;
   log: WriteLogEntry[];
-  /** 反映が終わったときの作業の revision（実行中は null）。これより後に編集があれば、写しは古い */
+  /** 反映が終わったときの作業の revision（実行中は null）。これより後に編集があれば、コピーは古い */
   endRevision: number | null;
 }
 
 export interface CommitControllerDeps {
   workspace: Workspace;
   connection: ConnectionProvider;
-  /** 作業画面に保存したオブジェクト構造。シートを読み込んだ後に定義が変わっていないかを反映の前に確かめる */
+  /** 作業画面に保存したオブジェクト構造。シートを読み込んだ後に定義が変わっていないかを反映の前に確認する */
   catalog?: ObjectStructureCatalog;
   now?: () => number;
   /** 反映パネルの再計算の間引き時間（ミリ秒。既定 200） */
@@ -150,9 +150,9 @@ export interface ToolRegistryDeps {
   catalog: ObjectStructureCatalog;
   /** 作業画面に届いた Excel・CSV（describe_import・apply_mapping が読む） */
   imports?: ImportStore;
-  /** 客先の辞書（open_dictionary・create_dictionary、突き合わせの dictionaries） */
+  /** 客先の辞書（open_dictionary・create_dictionary、照合の dictionaries） */
   dictionaries?: DictionaryService;
-  /** 突き合わせの結果（match_sheets の結果を作業画面に出す） */
+  /** 照合の結果（match_sheets の結果を作業画面に出す） */
   matches?: MatchViewStore;
   /** 環境（本番／テスト）とライセンス。get_status に載せる */
   license?: LicenseGate;
@@ -171,7 +171,7 @@ export interface ToolRegistryDeps {
 }
 
 export interface TabToolRegistry {
-  /** hello で Hub に知らせるツール名（実装済みのものだけ） */
+  /** hello で Hub に通知するツール名（実装済みのものだけ） */
   tools: string[];
   handler: ToolHandler;
 }

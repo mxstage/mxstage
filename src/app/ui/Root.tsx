@@ -68,8 +68,8 @@ export function Root({ services }: { services: AppServices }) {
   }, [services]);
 
   /**
-   * 作業（runtime）を作り直す。initial があれば、別の窓から移してきた作業で始める。
-   * この窓の作業が別の窓へ移り終わったら（onReleased）、空の作業で作り直す
+   * 作業（runtime）を作り直す。initial があれば、別のウィンドウから移してきた作業で始める。
+   * このウィンドウの作業が別のウィンドウへ移り終わったら（onReleased）、空の作業で作り直す
    */
   const startRuntime = useCallback(
     (initial?: Workspace): Runtime => {
@@ -124,7 +124,7 @@ export function Root({ services }: { services: AppServices }) {
     services.toasts.show(uiMessages().workEnded);
   }, [services, startRuntime]);
 
-  /** 別の窓にある作業をこの窓へ移す（作業画面の「この窓に移す」） */
+  /** 別のウィンドウにある作業をこのウィンドウへ移す（作業画面の「このウィンドウに移動」） */
   const moveWorkHere = useCallback(async () => {
     const current = runtimeRef.current;
     if (!current) return;

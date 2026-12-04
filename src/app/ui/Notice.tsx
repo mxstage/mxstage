@@ -13,7 +13,7 @@ export interface NoticeProps {
   /** 太字の見出し（省略可） */
   title?: string;
   children?: ReactNode;
-  /** 既定は status（読み上げは控えめ）。すぐに知らせる誤りは alert */
+  /** 既定は status（読み上げはバックアップめ）。すぐに通知する誤りは alert */
   role?: "status" | "alert";
   className?: string;
 }

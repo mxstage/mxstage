@@ -6,7 +6,7 @@
 
 /** キャッシュ名の接頭辞。ここで始まる古いキャッシュは activate で消す */
 export const CACHE_PREFIX = "mxstage-app-";
-/** 改名前（mxstudio）のキャッシュ名の接頭辞。activate でいまの版と一緒に消す */
+/** 改名前（mxstudio）のキャッシュ名の接頭辞。activate でいまのバージョンと一緒に消す */
 export const LEGACY_CACHE_PREFIXES: readonly string[] = ["mxstudio-app-"];
 
 /** オフラインのときに画面の枠として返すファイル */
@@ -69,7 +69,7 @@ export function precacheList(fileNames: readonly string[], statics: readonly str
   return Array.from(urls).sort();
 }
 
-/** 先読みする一覧から版を決める（中身が変わればキャッシュ名が変わる）。FNV-1a・32bit */
+/** 先読みする一覧からバージョンを決める（中身が変わればキャッシュ名が変わる）。FNV-1a・32bit */
 export function buildIdFrom(urls: readonly string[]): string {
   let hash = 0x811c9dc5;
   for (const url of [...urls].sort()) {
@@ -87,13 +87,13 @@ export function cacheNameOf(buildId: string): string {
   return `${CACHE_PREFIX}${buildId}`;
 }
 
-/** activate で消すキャッシュか（このツールのもので、いまの版ではないもの。改名前の名前のものも含む） */
+/** activate で消すキャッシュか（このツールのもので、いまのバージョンではないもの。改名前の名前のものも含む） */
 export function isStaleCache(name: string, current: string): boolean {
   if (LEGACY_CACHE_PREFIXES.some((prefix) => name.startsWith(prefix))) return true;
   return name.startsWith(CACHE_PREFIX) && name !== current;
 }
 
-/** ビルド時に差し込まれなかったときに備えて、値の形を確かめる */
+/** ビルド時に差し込まれなかったときに備えて、値の形を確認する */
 export function asFileList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.startsWith("/")) : [];
 }

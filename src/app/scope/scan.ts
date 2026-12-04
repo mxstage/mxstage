@@ -14,7 +14,7 @@ import type { ScopeAxis, ScopeAxisKind } from "./axes";
 
 export const SCAN_PAGE_SIZE = 1_000;
 export const DEFAULT_MAX_SCAN = 20_000;
-/** これより値の種類が多い軸は、選ばせる意味が薄いので候補から外す（skipped に出す） */
+/** これより値の種類が多い軸は、選ばせる意味が薄いので候補から除外する（skipped に出す） */
 export const MAX_DISTINCT = 200;
 
 export interface ScopeValueCount {
@@ -102,7 +102,7 @@ function top(map: Map<string, { value: CellValue; count: number }>, limit: numbe
     .map((v) => ({ value: v.value, count: v.count }));
 }
 
-/** 軸の列だけを Maximo から読み、軸ごとに数える（試験と、シートを作らない呼び出し元のため） */
+/** 軸の列だけを Maximo から読み、軸ごとに数える（テストと、シートを作らない呼び出し元のため） */
 export async function scanScope(client: MaximoClient, info: ObjectStructureInfo, axes: readonly ScopeAxis[], opts: ScopeScanOptions = {}): Promise<ScopeScanResult> {
   const maxScan = Math.max(1, opts.maxScan ?? DEFAULT_MAX_SCAN);
   const knownAttrs = new Set(info.columns.map((c) => c.name));

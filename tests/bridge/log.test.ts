@@ -39,7 +39,7 @@ describe("createBridgeLogger", () => {
     expect(readFileSync(path, "utf8")).toContain("新しい行");
   });
 
-  it("ファイルに書けなくても橋渡しは動かし続ける（画面への出力は続く）", () => {
+  it("ファイルに書けなくてもブリッジは動かし続ける（画面への出力は続く）", () => {
     const dir = tempDir();
     // フォルダを作れない場所（ファイルの下）を指す
     const blocked = join(dir, "not-a-dir");

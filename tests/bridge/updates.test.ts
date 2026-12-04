@@ -66,7 +66,7 @@ function manager(over: Partial<ConstructorParameters<typeof UpdateManager>[0]> =
   return new UpdateManager({ dir, current: "0.2.2", kind: "git", repoRoot: dir, isBusy: () => false, isPrimary: () => true, ...over });
 }
 
-describe("版の比べ方と GitHub の応答", () => {
+describe("バージョンの比べ方と GitHub の応答", () => {
   it("番号で比べる", () => {
     expect(compareVersions("0.2.10", "0.2.9")).toBeGreaterThan(0);
     expect(compareVersions("v0.3.0", "0.3.0")).toBe(0);
@@ -91,7 +91,7 @@ describe("自動の更新", () => {
     expect(urls).toEqual([]);
   });
 
-  it("オンにするとすぐ確かめ、作業中でなければ git で入れ替えて起動し直す", async () => {
+  it("オンにするとすぐ確認し、作業中でなければ git で入れ替えて起動し直す", async () => {
     const { fetchImpl } = fakeGitHub();
     const { run, calls } = fakeRun();
     const restart = vi.fn();
@@ -132,7 +132,7 @@ describe("自動の更新", () => {
     expect(m.status().available).toBe(false);
   });
 
-  it("main 以外・手元の変更・別の取得元の写しは触らない", async () => {
+  it("main 以外・ローカルの変更・別の取得元のコピーは触らない", async () => {
     for (const [answers, code] of [
       [{ branch: "feature\n" }, "not_main"],
       [{ status: " M src/x.ts\n" }, "local_changes"],
@@ -153,7 +153,7 @@ describe("自動の更新", () => {
     }
   });
 
-  it("primary でない橋渡しは何もしない", async () => {
+  it("primary でないブリッジは何もしない", async () => {
     const { fetchImpl, urls } = fakeGitHub();
     const m = manager({ fetch: fetchImpl, isPrimary: () => false });
     await m.setAutoUpdate(true);
@@ -164,7 +164,7 @@ describe("自動の更新", () => {
 });
 
 describe("Claude Desktop の拡張機能（.mcpb）", () => {
-  it("自分では入れ替えず、押したらダウンロードして SHA-256 を確かめ、置き場所を開く", async () => {
+  it("自分では入れ替えず、押したらダウンロードして SHA-256 を確認し、置き場所を開く", async () => {
     const { fetchImpl } = fakeGitHub();
     const reveal = vi.fn();
     const m = manager({ kind: "bundle", fetch: fetchImpl, reveal });

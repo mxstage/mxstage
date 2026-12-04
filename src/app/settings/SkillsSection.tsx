@@ -24,7 +24,7 @@ export interface SkillsSectionProps {
   dictionaryClient?: DictionaryClient;
   /** 辞書を作業画面で開く（省くと［開く］を出さない） */
   openDictionary?: (name: string) => void;
-  /** 終わったことを知らせる（省くと出さない） */
+  /** 終わったことを通知する（省くと出さない） */
   notify?: (text: string, tone?: "info" | "error") => void;
 }
 
